@@ -32361,7 +32361,6 @@ function handleTaxPaymentMethodChange() {
 /* ===== CLOSE TAX PAYMENT MODAL ===== */
 function closeTaxPaymentModal() {
   const modal = document.getElementById("taxPaymentModal");
-
   if (modal) {
     modal.classList.add("hidden");
     modal.classList.remove("flex");
@@ -32448,6 +32447,234 @@ async function saveTaxPayment() {
   }
 }
 
+
+/* == TAX PAYMENT PROOF == */
+
+const TAX_PAYMENT_PROOF_BUCKET = "tax-proofs";
+const TAX_PAYMENT_PROOF_MAX_SIZE = 5 * 1024 * 1024; // 5 MB
+
+let currentTaxProofPaymentId = null;
+
+
+/* == OPEN MODAL == */
+
+function openTaxPaymentProofModal(paymentId) {
+  if (!paymentId) {
+    alert("Payment ID tidak ditemukan.");
+    return;
+  }
+
+  currentTaxProofPaymentId = paymentId;
+
+  const modal = document.getElementById("taxPaymentProofModal");
+  const paymentIdElement = document.getElementById("taxProofPaymentId");
+  const fileInput = document.getElementById("taxPaymentProofFile");
+  const preview = document.getElementById("taxPaymentProofPreview");
+  const submitButton = document.getElementById("btnSubmitTaxPaymentProof");
+
+  if (!modal || !paymentIdElement || !fileInput || !preview) {
+    console.error("Tax Payment Proof Modal element tidak lengkap.");
+    return;
+  }
+
+  paymentIdElement.textContent = paymentId;
+  fileInput.value = "";
+
+  preview.innerHTML = "";
+  preview.classList.add("hidden");
+
+  if (submitButton) {
+    submitButton.disabled = false;
+    submitButton.innerHTML = `
+      <span class="material-symbols-outlined text-lg">upload</span>
+      Submit Proof
+    `;
+  }
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+
+/* == CLOSE MODAL == */
+
+function closeTaxPaymentProofModal() {
+  const modal = document.getElementById("taxPaymentProofModal");
+  const fileInput = document.getElementById("taxPaymentProofFile");
+  const preview = document.getElementById("taxPaymentProofPreview");
+
+  if (modal) {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+
+  if (fileInput) fileInput.value = "";
+
+  if (preview) {
+    preview.innerHTML = "";
+    preview.classList.add("hidden");
+  }
+
+  currentTaxProofPaymentId = null;
+}
+
+
+/* == FILE PREVIEW == */
+
+document.getElementById("taxPaymentProofFile")
+  ?.addEventListener("change", function () {
+
+    const file = this.files?.[0];
+    const preview = document.getElementById("taxPaymentProofPreview");
+
+    if (!preview) return;
+
+    if (!file) {
+      preview.innerHTML = "";
+      preview.classList.add("hidden");
+      return;
+    }
+
+    preview.classList.remove("hidden");
+
+    preview.textContent = `
+      File: ${file.name}
+      | Size: ${(file.size / 1024 / 1024).toFixed(2)} MB
+    `;
+});
+
+
+/* == SUBMIT PAYMENT PROOF == */
+
+async function submitTaxPaymentProof() {
+  if (!currentTaxProofPaymentId) {
+    alert("Payment ID tidak ditemukan.");
+    return;
+  }
+
+  const sessionId = localStorage.getItem("pos_session_id");
+
+  if (!sessionId) {
+    alert("Session tidak ditemukan.");
+    return;
+  }
+
+  const fileInput = document.getElementById("taxPaymentProofFile");
+  const submitButton = document.getElementById("btnSubmitTaxPaymentProof");
+
+  const file = fileInput?.files?.[0];
+
+  if (!file) {
+    alert("Silakan pilih file bukti pembayaran.");
+    return;
+  }
+
+  // VALIDATE FILE TYPE
+  const allowedTypes = [
+    "application/pdf",
+    "image/jpeg",
+    "image/png"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    alert("Format file harus PDF, JPG, JPEG, atau PNG.");
+    return;
+  }
+
+  // VALIDATE FILE SIZE
+  if (file.size > TAX_PAYMENT_PROOF_MAX_SIZE) {
+    alert("Ukuran file maksimal 5 MB.");
+    return;
+  }
+
+  const paymentId = currentTaxProofPaymentId;
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.innerHTML = `
+      <span class="material-symbols-outlined text-lg animate-spin">progress_activity</span>
+      Uploading...
+    `;
+  }
+
+  let uploadedPath = null;
+
+  try {
+    // SAFE FILE NAME
+    const originalName = file.name;
+
+    const safeFileName = originalName
+      .normalize("NFKD")
+      .replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const safePaymentId = paymentId.replace(/[^a-zA-Z0-9_-]/g, "_");
+
+    const uniqueName = `${Date.now()}_${safeFileName}`;
+
+    // STORAGE PATH
+    const filePath = `${safePaymentId}/${uniqueName}`;
+
+    // UPLOAD TO SUPABASE STORAGE
+    const { data: uploadData, error: uploadError } =
+      await supabaseClient.storage
+        .from(TAX_PAYMENT_PROOF_BUCKET)
+        .upload(filePath, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+    if (uploadError) throw uploadError;
+
+    uploadedPath = uploadData.path;
+
+    // SAVE STORAGE PATH TO DATABASE THROUGH RPC
+    const { data: saveData, error: saveError } =
+      await supabaseClient.rpc("update_tax_payment_proof", {
+        p_session_id: sessionId,
+        p_payment_id: paymentId,
+        p_proof_path: uploadedPath,
+        p_proof_name: originalName
+      });
+
+    if (saveError) throw saveError;
+
+    if (saveData?.success === false) {
+      throw new Error(saveData.message || "Gagal menyimpan bukti pembayaran.");
+    }
+
+    alert("Bukti pembayaran berhasil diupload.");
+
+    closeTaxPaymentProofModal();
+
+    // Refresh halaman agar bukti terbaru tampil.
+    location.reload();
+
+  } catch (error) {
+    console.error("Submit Tax Payment Proof Error:", error);
+
+    // REMOVE UPLOADED FILE IF DATABASE SAVE FAILED
+    if (uploadedPath) {
+      const { error: removeError } = await supabaseClient.storage
+        .from(TAX_PAYMENT_PROOF_BUCKET)
+        .remove([uploadedPath]);
+
+      if (removeError) {
+        console.error("Failed to remove uploaded proof:", removeError);
+      }
+    }
+
+    alert(error.message || "Gagal mengupload bukti pembayaran.");
+
+  } finally {
+    if (submitButton && currentTaxProofPaymentId) {
+      submitButton.disabled = false;
+      submitButton.innerHTML = `
+        <span class="material-symbols-outlined text-lg">upload</span>
+        Submit Proof
+      `;
+    }
+  }
+}
 
 
 
