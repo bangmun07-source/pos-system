@@ -31167,19 +31167,23 @@ function renderSupplierPaymentHistory() {
         <td class="px-4 py-3 text-right"> ${formatAccountingCurrency(payment.amount)} </td>
         <td class="px-4 py-3"> ${escapeHtml(payment.payment_method || "-")} </td>
         <td class="px-4 py-3"> ${escapeHtml(payment.reference_no || "-")} </td>
-        <td class="px-4 py-3">
-          ${ proofName
-						? `<span class="text-xs text-green-700">${escapeHtml(proofName)}</span>`
-						: `<span class="text-xs text-muted">Belum ada bukti</span>`
-          }
-        </td>
+        <td class="px-4 py-3 max-w-[160px]">
+				  ${proofName
+				    ? `<span
+				        class="block text-xs text-green-700 truncate"
+				        title="${escapeHtml(proofName)}">
+				        ${escapeHtml(proofName)}
+				      </span>`
+				    : `<span class="text-xs text-muted">Belum ada bukti</span>`
+				  }
+				</td>
         <td class="px-4 py-3 text-center">
 				  <div class="flex items-center justify-center gap-3">
 				    ${payment.payment_proof_path ? `
 				      <button
 				        type="button"
 				        onclick="previewSupplierPaymentProof('${escapeJs(paymentId)}')"
-				        class="text-muted hover:text-primary"
+				        class="text-muted hover:text-foreground"
 				        title="Preview bukti pembayaran">
 				        <span class="material-symbols-outlined text-xl">visibility</span>
 				      </button>
@@ -31188,7 +31192,7 @@ function renderSupplierPaymentHistory() {
 				    <button
 				      type="button"
 				      onclick="uploadSupplierPaymentProof('${escapeJs(paymentId)}')"
-				      class="text-muted hover:text-primary"
+				      class="text-muted hover:text-foreground"
 				      title="${proofName ? "Ganti bukti pembayaran" : "Upload bukti pembayaran"}">
 				      <span class="material-symbols-outlined text-xl">
 				        ${proofName ? "edit" : "upload_file"}
@@ -32240,7 +32244,7 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
       if (!payments.length) {
         paymentBody.innerHTML = `
           <tr>
-            <td colspan="8" class="px-4 py-6 text-center text-muted">
+            <td colspan="9" class="px-4 py-6 text-center text-muted">
               No payment history found.
             </td>
           </tr>
@@ -32270,20 +32274,35 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
             <td class="px-4 py-3"> ${escapeHTML(payment.Payment_Method || "-")} </td>
             <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatMoney(payment.Amount)} </td>
             <td class="px-4 py-3"> ${escapeHTML(payment.Status)} </td>
+						<td class="px-4 py-3 max-w-[160px]">
+						  ${proofName
+						    ? `<span class="block text-xs text-green-700 truncate"
+						        title="${escapeHTML(proofName)}">
+						        ${escapeHTML(proofName)}
+						      </span>`
+						    : `<span class="text-xs text-muted">Belum ada bukti</span>`
+						  }
+						</td>
 						<td class="px-4 py-3">
-							${ proofPath
-								? ` <button
-											type="button"
-											onclick="viewTaxPaymentProof('${escapeHTML(payment.Payment_ID)}')"
-											class="text-sm text-primary hover:underline">
-												${escapeHTML(proofName || "View Proof")}
-										</button> `
-								: ` <button type="button"
-											onclick="openTaxPaymentProofModal('${escapeHTML(payment.Payment_ID)}')"
-											class="text-sm text-primary hover:underline">
-												Upload Bukti
-										</button> `
-							}
+						  <div class="flex items-center justify-center gap-3">
+						    ${proofPath ? `
+						      <button type="button"
+						        onclick="viewTaxPaymentProof('${escapeHTML(payment.Payment_ID)}')"
+						        class="text-muted hover:text-primary"
+						        title="Preview">
+						        <span class="material-symbols-outlined text-xl">visibility</span>
+						      </button>
+						    ` : ""}
+						
+						    <button type="button"
+						      onclick="openTaxPaymentProofModal('${escapeHTML(payment.Payment_ID)}')"
+						      class="text-muted hover:text-primary"
+						      title="${proofPath ? "Replace Proof" : "Upload Proof"}">
+						      <span class="material-symbols-outlined text-xl">
+						        ${proofPath ? "edit" : "upload_file"}
+						      </span>
+						    </button>
+						  </div>
 						</td>
           </tr>
         `;
@@ -32317,7 +32336,7 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
     if (paymentBody) {
       paymentBody.innerHTML = `
         <tr>
-          <td colspan="8" class="px-4 py-6 text-center text-error">
+          <td colspan="9" class="px-4 py-6 text-center text-error">
             Failed to load payment history.
           </td>
         </tr>
@@ -32783,6 +32802,7 @@ async function submitTaxPaymentProof() {
     const formData = new FormData();
 
     formData.append("session_id", sessionId);
+		formData.append("payment_type", "TAX");
     formData.append("payment_id", paymentId);
     formData.append("original_name", file.name);
     formData.append("file", file);
@@ -32842,7 +32862,6 @@ async function viewTaxPaymentProof(paymentId) {
 
   try {
     container.classList.remove("hidden");
-
     content.innerHTML = `
       <div class="py-10 text-sm text-muted">
         Loading preview...
@@ -32852,19 +32871,12 @@ async function viewTaxPaymentProof(paymentId) {
     const sessionId = localStorage.getItem("pos_session_id");
     const formData = new FormData();
     formData.append("action", "preview");
+		formData.append("payment_type", "TAX");
     formData.append("session_id", sessionId);
     formData.append("payment_id", paymentId);
 
-    const { data, error } = await supabaseClient.functions.invoke(
-      "tax-payment-proof",
-      { body: formData }
-    );
-
-    if (error || !data?.success) {
-      throw new Error(
-        data?.message || error?.message || "Gagal membuka bukti pembayaran."
-      );
-    }
+    const { data, error } = await supabaseClient.functions.invoke("tax-payment-proof", { body: formData });
+    if (error || !data?.success) { throw new Error( data?.message || error?.message || "Gagal membuka bukti pembayaran." ); }
 
     const url = data.signed_url;
     const name = data.file_name || "Payment Proof";
@@ -32872,7 +32884,6 @@ async function viewTaxPaymentProof(paymentId) {
     fileName.textContent = name;
 
     const isPDF = name.toLowerCase().endsWith(".pdf");
-
     if (isPDF) {
       content.innerHTML = `
         <iframe
@@ -32883,8 +32894,7 @@ async function viewTaxPaymentProof(paymentId) {
       `;
     } else {
       content.innerHTML = `
-        <img
-          src="${url}"
+        <img src="${url}"
           class="max-w-full max-h-[550px] object-contain rounded-md"
           alt="Payment Proof">
       `;
