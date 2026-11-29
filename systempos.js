@@ -36650,18 +36650,16 @@ function renderLiabilityPaymentHistory() {
 				<td class="px-4 py-3 text-right text-on-surface"> ${formatRupiah(payment.other_amount)} </td>
 				<td class="px-4 py-3 text-on-surface"> ${escapeHtml(payment.payment_method || "-")} </td>
 				<td class="px-4 py-3 text-right font-semibold text-on-surface"> ${formatRupiah(payment.total_amount)} </td>
-				<td class="px-4 py-3 text-on-surface">
-					${ proofPath
-						? ` <button type="button"
-									onclick="previewLiabilityPaymentProof('${escapeJs(id)}')"
-									class="text-primary hover:underline text-xs inline-flex items-center gap-1">
-									<span class="material-symbols-outlined text-[16px]">
-											visibility
-									</span>
-									${escapeHtml(proofName || "View Proof")}
-								</button> `
-						: `<span class="text-xs text-on-surface-variant">No proof</span>`
-					}
+				<td class="px-4 py-3 max-w-[160px]">
+				  ${proofPath
+				    ? `<button type="button"
+				        onclick="previewLiabilityPaymentProof('${escapeJs(id)}')"
+				        class="text-green-700 hover:underline text-xs inline-flex items-center gap-1 max-w-full"
+				        title="${escapeHtml(proofName || "View Proof")}">
+				        <span class="truncate">${escapeHtml(proofName || "View Proof")}</span>
+				      </button>`
+				    : `<span class="text-xs text-on-surface-variant">No proof</span>`
+				  }
 				</td>
 				<td class="px-4 py-3 text-center">
 					<div class="flex items-center justify-center gap-1">
