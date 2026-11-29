@@ -35542,13 +35542,8 @@ function filterLiabilities() {
 		
 		if (type && itemType !== type.toUpperCase()) { return false; }
 		if (status && itemStatus !== status.toUpperCase()) { return false; }
-		if ( search &&
-			!creditor.includes(search) &&
-			!description.includes(search) &&
-			!itemType.toLowerCase().includes(search)
-		) {
-			return false;
-		}
+		if ( search && !creditor.includes(search) && !description.includes(search) && !itemType.toLowerCase().includes(search)
+		) { return false; }
 		return true;
 	});
     liabilityCurrentPage = 1;
@@ -35560,7 +35555,6 @@ function renderLiabilities() {
 	if (!tbody) return;
 
 	const totalPages = Math.max( 1, Math.ceil(filteredLiabilities.length / liabilityPageSize) );
-
 	if (liabilityCurrentPage > totalPages) { liabilityCurrentPage = totalPages; }
 
 	const start = (liabilityCurrentPage - 1) * liabilityPageSize;
@@ -35582,11 +35576,7 @@ function renderLiabilities() {
 	tbody.innerHTML = rows.map(item => {
 		const id = item.liability_id;
 		const type = getLiabilityTypeLabel(item.liability_type);
-		const branchId = String(
-			item.branch_id ||
-			item.Branch_ID ||
-			item.branchId ||
-			"" ).trim();
+		const branchId = String( item.branch_id || item.Branch_ID || item.branchId || "" ).trim();
 		const branchName = (accountingDebtBranches || []).find(branch => String(branch.id || "").trim() === branchId )?.name || branchId || "-";
 		const creditor = escapeHtml(item.creditor || "-");
 		const startDate = formatLiabilityDate(item.start_date);
@@ -35598,10 +35588,9 @@ function renderLiabilities() {
 		const outstanding = formatRupiah(item.outstanding_principal);
 		const status = String( item.status || "ACTIVE" ).toUpperCase();
 
-		let statusClass = "bg-blue-500/10 text-blue-400";
-
-		if (status === "PAID") { statusClass = "bg-emerald-500/10 text-emerald-400"; }
-		if (status === "CANCELLED") { statusClass = "bg-red-500/10 text-red-400"; }
+		let statusClass = "text-blue-400";
+		if (status === "PAID") { statusClass = "text-emerald-400"; }
+		if (status === "CANCELLED") { statusClass = "text-red-400"; }
 
 		return `
 			<tr class="border-b border-outline-variant hover:bg-outline-variant">
@@ -35617,7 +35606,7 @@ function renderLiabilities() {
 				<td class="px-5 py-3 text-right text-on-surface"> ${paid} </td>
 				<td class="px-5 py-3 text-right font-semibold text-on-surface"> ${outstanding} </td>
 				<td class="px-5 py-3 text-center">
-					<span class="liability-status inline-flex text-center px-2.5 py-1 bottom-theme text-xs font-medium ${statusClass}">
+					<span class="liability-status inline-flex text-center px-2.5 py-1 text-sm font-medium ${statusClass}">
 						${status}
 					</span>
 				</td>
@@ -35801,10 +35790,11 @@ function setDebtValue(id, value) {
 function openNewLiabilityModal() {
 	const modal = document.getElementById("newLiabilityModal");
 	if (!modal) return;
+
 	const dateEl = document.getElementById("newLiabilityDate");
 	if (dateEl && !dateEl.value) { dateEl.value = new Date().toISOString().split("T")[0]; }
+
 	const accountEl = document.getElementById("newLiabilityAccount");
- 
 	if (accountEl) {
 		accountEl.innerHTML = `
 			<option value="">Pilih sumber dana</option>
@@ -35813,8 +35803,23 @@ function openNewLiabilityModal() {
 		`;
 		accountEl.value = "BANK";
 	}
+
+	const interestTypeEl = document.getElementById("newLiabilityInterestType");
+	if (interestTypeEl) { interestTypeEl.value = "NONE"; }
+
+	handleNewLiabilityInterestType();
+
 	modal.classList.remove("hidden");
 	modal.classList.add("flex");
+}
+
+function handleNewLiabilityInterestType() {
+	const type = document.getElementById("newLiabilityInterestType")?.value;
+	const amountContainer = document.getElementById("newLiabilityInterestAmountContainer");
+	const rateContainer = document.getElementById("newLiabilityInterestRateContainer");
+
+	if (amountContainer) { amountContainer.classList.toggle("hidden", type !== "FIXED"); }
+	if (rateContainer) { rateContainer.classList.toggle("hidden", type !== "PERCENT"); }
 }
 
 function closeNewLiabilityModal() {
@@ -35831,64 +35836,78 @@ async function saveNewLiability() {
 	const creditor = document.getElementById("newLiabilityCreditor")?.value.trim();
 	const date = document.getElementById("newLiabilityDate")?.value;
 	const dueDate = document.getElementById("newLiabilityDueDate")?.value || null;
-	const amount = Number( document.getElementById("newLiabilityAmount")?.value || 0 );
+	const amount = Number(document.getElementById("newLiabilityAmount")?.value || 0);
 	const fundingMethod = document.getElementById("newLiabilityAccount")?.value;
 	const note = document.getElementById("newLiabilityNote")?.value.trim() || null;
+	// Interest
+	const interestType = document.getElementById("newLiabilityInterestType")?.value || "NONE";
+	const interestAmount = interestType === "FIXED"
+		? Number(document.getElementById("newLiabilityInterestAmount")?.value || 0)
+		: 0;
+	const interestRate = interestType === "PERCENT"
+		? Number(document.getElementById("newLiabilityInterestRate")?.value || 0)
+		: null;
 
-	if (!sessionId || !branchId) { showAccountingDebtMessage( "Session tidak ditemukan", "error" ); return; }
-	if (!type) { showAccountingDebtMessage( "Jenis liability wajib dipilih", "error" ); return; }
-	if (!creditor) { showAccountingDebtMessage( "Creditor wajib diisi", "error" ); return;}
-	if (!date) { showAccountingDebtMessage( "Tanggal wajib diisi", "error" ); return; }
-	if (!amount || amount <= 0) { showAccountingDebtMessage( "Jumlah liability harus lebih dari 0", "error" ); return; }
-	if (!["BANK", "CASH"].includes(fundingMethod)) { showAccountingDebtMessage( "Sumber dana wajib dipilih", "error" ); return; }
-	
-  const saveBtn = document.querySelector( '#newLiabilityModal button[onclick*="saveNewLiability"]' );
-	
-  try {
-		if (saveBtn) {
-			saveBtn.disabled = true;
-			saveBtn.dataset.originalText =
-			saveBtn.innerHTML;
-			saveBtn.innerHTML = "Menyimpan...";
-		}
-		const { data, error } =
-	    await supabaseClient.rpc(
-				"create_liability",
-				{
-					p_session_id: sessionId,
-					p_branch_id: branchId,
-					p_liability_type: type,
-					p_creditor: creditor,
-					p_description: note,
-					p_start_date: date,
-					p_due_date: dueDate,
-					p_original_amount: amount,
-					p_funding_method: fundingMethod,
-					p_interest_type: null,
-					p_interest_rate: null,
-					p_interest_amount: 0
-				}
-	    );
+	// Validasi utama
+	if (!sessionId || !branchId) { showAccountingDebtMessage("Session tidak ditemukan", "error"); return; }
+	if (!type) { showAccountingDebtMessage("Jenis liability wajib dipilih", "error"); return; }
+	if (!creditor) { showAccountingDebtMessage("Creditor wajib diisi", "error"); return; }
+	if (!date) { showAccountingDebtMessage("Tanggal wajib diisi", "error"); return; }
+	if (!amount || amount <= 0) { showAccountingDebtMessage("Jumlah liability harus lebih dari 0", "error"); return; }
+	if (!["BANK", "CASH"].includes(fundingMethod)) { showAccountingDebtMessage("Sumber dana wajib dipilih", "error"); return; }
+	// Validasi bunga
+	if (!["NONE", "FIXED", "PERCENT"].includes(interestType)) { showAccountingDebtMessage("Jenis bunga tidak valid", "error"); return; }
+	if (interestType === "FIXED" && interestAmount <= 0) { showAccountingDebtMessage("Interest amount harus lebih dari 0", "error"); return; }
+	if (interestType === "PERCENT" && interestRate <= 0) { showAccountingDebtMessage("Interest rate harus lebih dari 0", "error"); return; }
 
-		if (error) { throw error; }  
-		if (!data?.success) { throw new Error( data?.message || "Gagal membuat liability" ); }
-		
-		state.accountingLiabilitiesData = null;
-		state.accountingLiabilitiesFilter = null;
-		state.accountingReportsData = null;
-		state.accountingReportsFilter = null;
-		closeNewLiabilityModal();
-		resetNewLiabilityForm();
-		await loadLiabilities();
-		showAccountingDebtMessage(
-			"Liability berhasil ditambahkan",
-			"success" );
+	const saveBtn = document.getElementById("saveNewLiabilityButton");
+	try {
+			if (saveBtn) {
+				saveBtn.disabled = true;
+				saveBtn.dataset.originalText = saveBtn.innerHTML;
+				saveBtn.innerHTML = "Menyimpan...";
+			}
+			const { data, error } = 
+				await supabaseClient.rpc(
+					"create_liability",
+					{
+						p_session_id: sessionId,
+						p_branch_id: branchId,
+						p_liability_type: type,
+						p_creditor: creditor,
+						p_description: note,
+						p_start_date: date,
+						p_due_date: dueDate,
+						p_original_amount: amount,
+						p_funding_method: fundingMethod,
+						p_interest_type: interestType,
+						p_interest_rate: interestRate,
+						p_interest_amount: interestAmount
+					}
+			);
+
+			if (error) throw error;
+			if (!data?.success) { throw new Error(data?.message || "Gagal membuat liability"); }
+
+			state.accountingLiabilitiesData = null;
+			state.accountingLiabilitiesFilter = null;
+			state.accountingReportsData = null;
+			state.accountingReportsFilter = null;
+
+			closeNewLiabilityModal();
+			resetNewLiabilityForm();
+
+			await loadLiabilities();
+			showAccountingDebtMessage( "Liability berhasil ditambahkan", "success" );
+
 	} catch (err) {
 		showAccountingDebtMessage( err.message || "Gagal menyimpan liability", "error" );
+
 	} finally {
-		if (saveBtn) { saveBtn.disabled = false;
-		if (saveBtn.dataset.originalText) {
-			saveBtn.innerHTML = saveBtn.dataset.originalText;
+		if (saveBtn) {
+			saveBtn.disabled = false;
+			if (saveBtn.dataset.originalText) { 
+				saveBtn.innerHTML = saveBtn.dataset.originalText; 
 			}
 		}
 	}
@@ -35899,15 +35918,26 @@ function resetNewLiabilityForm() {
 		"newLiabilityCreditor",
 		"newLiabilityDueDate",
 		"newLiabilityAmount",
-		"newLiabilityNote"
+		"newLiabilityNote",
+		"newLiabilityInterestRate"
 	].forEach(id => {
 		const el = document.getElementById(id);
 		if (el) el.value = "";
 	});
+
 	const dateEl = document.getElementById("newLiabilityDate");
 	if (dateEl) { dateEl.value = new Date().toISOString().split("T")[0]; }
+
 	const fundingEl = document.getElementById("newLiabilityAccount");
 	if (fundingEl) { fundingEl.value = "BANK"; }
+
+	const interestTypeEl = document.getElementById("newLiabilityInterestType");
+	if (interestTypeEl) { interestTypeEl.value = "NONE"; }
+
+	const interestAmountEl = document.getElementById("newLiabilityInterestAmount");
+	if (interestAmountEl) { interestAmountEl.value = "0"; }
+
+	handleNewLiabilityInterestType();
 }
 
 function openLiabilityPaymentModal(liabilityId) {
