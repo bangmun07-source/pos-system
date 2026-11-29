@@ -32033,13 +32033,17 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
             <td class="px-4 py-3"> ${escapeHTML(payment.Payment_Method || "-")} </td>
             <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatMoney(payment.Amount)} </td>
             <td class="px-4 py-3"> ${escapeHTML(payment.Status)} </td>
-            <td class="px-4 py-3">
-              ${
-                proofPath
-                  ? `<span class="text-sm">${escapeHTML(proofName || "Bukti tersedia")}</span>`
-                  : `<span class="text-xs text-muted">Belum ada bukti</span>`
-              }
-            </td>
+						<td class="px-4 py-3">
+						  ${
+						    proofPath
+						      ? ` <span class="text-sm">${escapeHTML(proofName || "Bukti tersedia")}</span> `
+						      : ` <button type="button"
+						          onclick="openTaxPaymentProofUpload('${escapeHTML(payment.Payment_ID)}')"
+						          class="text-sm text-primary hover:underline" >
+						          	Upload Bukti
+						        </button> `
+						  }
+						</td>
           </tr>
         `;
       }).join("");
