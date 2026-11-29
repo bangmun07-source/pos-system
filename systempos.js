@@ -30601,6 +30601,9 @@ let supplierDebtFiltered = [];
 let supplierDebtCurrentPage = 1;
 const supplierDebtPageSize = 10;
 let currentSupplierPaymentPurchase = null;
+let currentSupplierDebtDetail = null;
+let supplierPaymentHistory = [];
+let currentSupplierProofPaymentId = null;
 
 async function initAccountingDebtPage() {
   supplierDebtCurrentPage = 1;
@@ -30758,7 +30761,7 @@ async function loadSupplierDebt() {
 	if (tbody) {
 		tbody.innerHTML = `
 			<tr>
-				<td colspan="8"
+				<td colspan="9"
 					class="text-center py-8 text-on-surface-variant">
 					Memuat data hutang supplier...
 				</td>
@@ -30972,19 +30975,24 @@ function renderSupplierDebtTable() {
 				const statusClass = item.status === "PAID"
 					? "text-green-700"
 					: "text-amber-700";
-				const action = item.status === "PENDING"
-					? `
-						<button type="button"
-							onclick="openSupplierPaymentModal('${escapeJs(item.id)}')"
-							class="px-3 py-1.5 text-on-surface-variant text-xs font-medium hover:text-on-surface">
-							PAY
-						</button>
-					`
-					: `
-						<span class="text-xs text-on-surface-variant">
-							DONE
-						</span>
-					`;
+				const action = `
+				  <div class="flex items-center justify-center gap-2">
+				    <button type="button"
+				      onclick="openSupplierDebtDetail('${escapeJs(item.id)}')"
+				      class="px-3 py-1.5 text-xs font-medium text-primary hover:underline">
+				      	DETAIL
+				    </button>
+				    ${ item.status === "PENDING"
+							? ` <button type="button"
+										onclick="openSupplierPaymentModal('${escapeJs(item.id)}')"
+										class="px-3 py-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface">
+											PAY
+									</button>
+							`
+							: ""
+				    }
+				  </div>
+				`;
 				return `
 					<tr class="border-b border-outline-variant hover:bg-outline-variant">
 						<td class="px-4 py-3 text-sm font-medium"> ${escapeHtml(item.id)} </td>
@@ -31040,6 +31048,248 @@ function updateSupplierDebtPagination( total, totalPages ) {
 		};
 	}
 }
+
+/* == SUPPLIER DEBT DETAIL == */
+async function openSupplierDebtDetail(purchaseId) {
+  const sessionId = localStorage.getItem("pos_session_id");
+  if (!sessionId) { alert("Session tidak ditemukan."); return; }
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "get_supplier_debt_detail",
+      {
+        p_session_id: sessionId,
+        p_purchase_id: purchaseId
+      }
+    );
+
+    if (error) throw error;
+    if (!data || data.success !== true || !data.purchase) {throw new Error(data?.message || "Detail purchase tidak ditemukan.");}
+
+    currentSupplierDebtDetail = data.purchase;
+    supplierPaymentHistory = Array.isArray(data.payments)
+      ? data.payments
+      : [];
+
+    const purchase = currentSupplierDebtDetail;
+    const branchId = String(purchase.branch_id || "").trim();
+    const branchName = accountingDebtBranches.find(branch => String(branch.id || "").trim() === branchId)?.name || branchId || "-";
+    const setText = (id, value) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value ?? "-";
+    };
+
+    setText("detailSupplierPurchaseId", purchase.purchase_id);
+    setText("detailSupplierName", purchase.supplier);
+    setText("detailSupplierBranch", branchName);
+    setText("detailSupplierDate", formatAccountingDate(purchase.date));
+    setText("detailSupplierStatus", purchase.status);
+    setText("detailSupplierIngredient", purchase.ingredient);
+    setText("detailSupplierTotal", formatAccountingCurrency(purchase.total));
+    setText("detailSupplierPaid", formatAccountingCurrency(purchase.paid));
+    setText("detailSupplierOutstanding", formatAccountingCurrency(purchase.outstanding));
+
+    renderSupplierPaymentHistory();
+
+    const modal = document.getElementById("supplierDebtDetailModal");
+    if (modal) {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+  } catch (error) {
+    console.error("Open Supplier Debt Detail Error:", error);
+    alert(error?.message || "Gagal memuat detail hutang supplier.");
+  }
+}
+
+function renderSupplierPaymentHistory() {
+  const tbody = document.getElementById("supplierPaymentHistoryBody");
+  if (!tbody) return;
+
+  if (!supplierPaymentHistory.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6"
+          class="px-4 py-8 text-center text-muted">
+          Belum ada riwayat pembayaran
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = supplierPaymentHistory.map(payment => {
+    const paymentId = String(payment.payment_id || "");
+    const proofName = payment.payment_proof_name || "";
+    return `
+      <tr class="border-b border-outline-variant">
+        <td class="px-4 py-3"> ${escapeHtml(formatAccountingDate(payment.payment_date))} </td>
+        <td class="px-4 py-3 text-right"> ${formatAccountingCurrency(payment.amount)} </td>
+        <td class="px-4 py-3"> ${escapeHtml(payment.payment_method || "-")} </td>
+        <td class="px-4 py-3"> ${escapeHtml(payment.reference_no || "-")} </td>
+        <td class="px-4 py-3">
+          ${ proofName
+						? `<span class="text-xs text-green-700">${escapeHtml(proofName)}</span>`
+						: `<span class="text-xs text-muted">Belum ada bukti</span>`
+          }
+        </td>
+
+        <td class="px-4 py-3 text-center">
+          <div class="flex items-center justify-center gap-2">
+            ${ payment.payment_proof_path
+							? `
+								<button type="button"
+									onclick="previewSupplierPaymentProof('${escapeJs(paymentId)}')"
+									class="text-xs text-primary hover:underline">
+									PREVIEW
+								</button>
+							`
+							: ""
+            }
+
+            <button type="button"
+              onclick="uploadSupplierPaymentProof('${escapeJs(paymentId)}')"
+              class="text-xs text-primary hover:underline">
+              ${proofName ? "REPLACE" : "UPLOAD"}
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/* == SUPPLIER PAYMENT PROOF == */
+async function uploadSupplierPaymentProof(paymentId) {
+  const sessionId = localStorage.getItem("pos_session_id");
+  if (!sessionId) { alert("Session tidak ditemukan."); return; }
+
+  const payment = supplierPaymentHistory.find(item => item.payment_id === paymentId);
+  if (!payment) { alert("Data pembayaran tidak ditemukan."); return; }
+
+  const fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "application/pdf,image/jpeg,image/png,image/webp";
+
+  fileInput.onchange = async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { alert("Ukuran file maksimal 5 MB."); return; }
+
+    const formData = new FormData();
+    formData.append("action", "upload");
+    formData.append("payment_type", "SUPPLIER");
+    formData.append("session_id", sessionId);
+    formData.append("payment_id", paymentId);
+    formData.append("original_name", file.name);
+    formData.append("file", file);
+
+    try {
+      const { data, error } = await supabaseClient.functions.invoke( "tax-payment-proof", { body: formData } );
+
+      if (error) throw error;
+      if (!data || data.success !== true) { throw new Error(data?.message || "Upload bukti pembayaran gagal."); }
+
+      alert(data.message || "Bukti pembayaran berhasil diupload.");
+      // Refresh detail agar nama dan path bukti terbaru ditampilkan.
+      await openSupplierDebtDetail(currentSupplierDebtDetail.purchase_id);
+      // Refresh cache daftar hutang jika diperlukan.
+      state.accountingSupplierDebtData = null;
+      state.accountingSupplierDebtFilter = null;
+
+    } catch (error) {
+      console.error("Upload Supplier Payment Proof Error:", error);
+      alert(error?.message || "Gagal mengupload bukti pembayaran.");
+    }
+  };
+  fileInput.click();
+}
+
+async function previewSupplierPaymentProof(paymentId) {
+  const sessionId = localStorage.getItem("pos_session_id");
+  if (!sessionId) { alert("Session tidak ditemukan."); return; }
+
+  const payment = supplierPaymentHistory.find(item => item.payment_id === paymentId);
+  if (!payment || !payment.payment_proof_path) { alert("Bukti pembayaran tidak ditemukan."); return; }
+
+  const formData = new FormData();
+  formData.append("action", "preview");
+  formData.append("payment_type", "SUPPLIER");
+  formData.append("session_id", sessionId);
+  formData.append("payment_id", paymentId);
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("tax-payment-proof", { body: formData });
+
+    if (error) throw error;
+    if (!data || data.success !== true) { throw new Error(data?.message || "Gagal membuka bukti pembayaran."); }
+
+    const signedUrl = data.signed_url || data.signedUrl || data.url;
+    if (!signedUrl) { throw new Error("URL preview tidak ditemukan dari server."); }
+
+    const container = document.getElementById( "supplierPaymentProofViewContainer" );
+    const content = document.getElementById( "supplierPaymentProofViewContent" );
+    const name = document.getElementById( "supplierPaymentProofViewName" );
+
+    if (!container || !content) return;
+    if (name) { name.textContent = payment.payment_proof_name || "Payment Proof"; }
+		
+    const extension = ( payment.payment_proof_name || "" ).split(".").pop().toLowerCase();
+
+    if (["jpg", "jpeg", "png", "webp"].includes(extension)) {
+      content.innerHTML = `
+        <img
+          src="${escapeHtml(signedUrl)}"
+          alt="Payment Proof"
+          class="max-w-full max-h-[500px] object-contain"
+        >
+      `;
+    } else if (extension === "pdf") {
+      content.innerHTML = `
+        <iframe
+          src="${escapeHtml(signedUrl)}"
+          class="w-full h-[500px] border-0"
+          title="Payment Proof">
+        </iframe>
+      `;
+    } else {
+      content.innerHTML = `
+        <a href="${escapeHtml(signedUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-primary underline">
+          Buka file bukti pembayaran
+        </a>
+      `;
+    }
+    container.classList.remove("hidden");
+  } catch (error) {
+    console.error("Preview Supplier Payment Proof Error:", error);
+    alert(error?.message || "Gagal menampilkan bukti pembayaran.");
+  }
+}
+
+function closeSupplierPaymentProofView() {
+  const container = document.getElementById( "supplierPaymentProofViewContainer" );
+  const content = document.getElementById( "supplierPaymentProofViewContent" );
+
+  if (container) container.classList.add("hidden");
+  if (content) content.innerHTML = "";
+}
+
+function closeSupplierDebtDetail() {
+  currentSupplierDebtDetail = null;
+  supplierPaymentHistory = [];
+
+  closeSupplierPaymentProofView();
+
+  const modal = document.getElementById("supplierDebtDetailModal");
+  if (modal) {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+}
+
 
 /* ===== OPEN SUPPLIER PAYMENT MODAL ====== */
 function openSupplierPaymentModal(purchaseId) {
