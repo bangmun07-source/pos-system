@@ -36466,19 +36466,15 @@ function closeLiabilityDetail() {
 		modal.classList.remove("flex");
 	}
 
-	closeLiabilityPaymentProofView();
-
-	const detail = document.getElementById( "liabilityPaymentDetailContainer" );
+	const detail = document.getElementById("liabilityPaymentDetailContainer");
 	if (detail) {
 		detail.classList.add("hidden");
 		detail.dataset.paymentId = "";
 	}
-
 	currentLiabilityDetail = null;
 	liabilityPaymentHistory = [];
 	liabilityPaymentCurrentPage = 1;
 }
-
 /* =========================================================
    ACCOUNTING TAX PAGE
 ========================================================= */
