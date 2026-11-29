@@ -31081,14 +31081,11 @@ function closeSupplierDebtActionMenus() {
 }
 
 document.addEventListener("click", function (event) {
-  if (!event.target.closest('[id^="supplierDebtActionMenu-"]') &&
-      !event.target.closest('[onclick^="toggleSupplierDebtActionMenu"]')) {
+  if (
+    !event.target.closest('[id^="supplierDebtActionMenu-"]') &&
+    !event.target.closest('[onclick^="toggleSupplierDebtActionMenu"]')
+  ) {
     closeSupplierDebtActionMenus();
-  }
-
-  if (!event.target.closest('[id^="supplierPaymentActionMenu-"]') &&
-      !event.target.closest('[onclick^="toggleSupplierPaymentActionMenu"]')) {
-    closeSupplierPaymentActionMenus();
   }
 });
 
