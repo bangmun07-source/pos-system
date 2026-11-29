@@ -35617,7 +35617,7 @@ function renderLiabilities() {
 				<td class="px-5 py-3 text-right text-on-surface"> ${paid} </td>
 				<td class="px-5 py-3 text-right font-semibold text-on-surface"> ${outstanding} </td>
 				<td class="px-5 py-3 text-center">
-					<span class="inline-flex text-center px-2.5 py-1 bottom-theme text-xs font-medium ${statusClass}">
+					<span class="liability-status inline-flex text-center px-2.5 py-1 bottom-theme text-xs font-medium ${statusClass}">
 						${status}
 					</span>
 				</td>
@@ -35626,17 +35626,17 @@ function renderLiabilities() {
 						<button
 								type="button"
 								onclick="toggleLiabilityActionMenu(this)"
-								class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant"
+								class="p-1.5 hover:text-on-surface text-on-surface-variant"
 								title="Actions">
 								<span class="material-symbols-outlined text-[20px]">
 										more_vert
 								</span>
 						</button>
 			
-						<div class="hidden absolute right-0 top-full mt-1 w-36 bg-surface border border-outline-variant rounded-lg shadow-lg z-30 text-left">
+						<div class="hidden absolute right-0 top-full mt-1 w-36 bg-surface border border-outline-variant rounded-md shadow-lg z-30 text-left">
 							<button type="button"
 									onclick="openLiabilityDetail('${escapeJs(id)}')"
-									class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-container text-on-surface">
+									class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-outline-variant text-on-surface">
 									<span class="material-symbols-outlined text-[18px]">
 											visibility
 									</span>
@@ -35646,7 +35646,7 @@ function renderLiabilities() {
 							${status === "ACTIVE" ? `
 								<button type="button"
 									onclick="openLiabilityPaymentModal('${escapeJs(id)}')"
-									class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-container text-on-surface">
+									class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-outline-variant text-on-surface">
 									<span class="material-symbols-outlined text-[18px]">
 											payments
 									</span>
@@ -35724,19 +35724,57 @@ function changeLiabilityPage(page) {
 }
 
 function toggleLiabilityActionMenu(button) {
-	const menu = button.nextElementSibling;
-	const isHidden = menu.classList.contains("hidden");
-	// Tutup semua popup action lainnya
-	document.querySelectorAll( "#otherLiabilitiesTableBody .relative > div" ).forEach(el => el.classList.add("hidden"));
+	const id = button.closest("tr")
+		?.querySelector('button[onclick*="openLiabilityDetail"]')
+		?.getAttribute("onclick")
+		?.match(/openLiabilityDetail\('(.+?)'\)/)?.[1];
+	const status = button.closest("tr")
+		?.querySelector(".liability-status")?.textContent?.trim();
 
-	if (isHidden) { menu.classList.remove("hidden"); }
+	// Tutup popup sebelumnya
+	document.getElementById("liabilityActionPopup")?.remove();
+
+	const popup = document.createElement("div");
+	popup.id = "liabilityActionPopup";
+	popup.className = "fixed z-[9999] w-36 bg-surface border border-outline-variant rounded-md shadow-lg text-left";
+	popup.innerHTML = `
+		<button type="button"
+			onclick="document.getElementById('liabilityActionPopup')?.remove(); openLiabilityDetail('${id}')"
+			class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-outline-variant text-on-surface">
+			<span class="material-symbols-outlined text-[18px]">visibility</span>
+				Detail
+		</button>
+
+		${status === "ACTIVE" ? `
+			<button type="button"
+				onclick="document.getElementById('liabilityActionPopup')?.remove(); openLiabilityPaymentModal('${id}')"
+				class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-outline-variant text-on-surface">
+				<span class="material-symbols-outlined text-[18px]">payments</span>
+					Pay
+			</button>
+		` : ""}
+	`;
+
+	document.body.appendChild(popup);
+
+	const rect = button.getBoundingClientRect();
+	const popupHeight = popup.offsetHeight;
+	const popupWidth = popup.offsetWidth;
+
+	let top = rect.bottom + 4;
+	if (top + popupHeight > window.innerHeight - 10) { top = rect.top - popupHeight - 4; }
+
+	let left = rect.right - popupWidth;
+	left = Math.max(8, Math.min(left, window.innerWidth - popupWidth - 8));
+
+	popup.style.top = `${top}px`;
+	popup.style.left = `${left}px`;
 }
 
 // Tutup popup saat klik di luar
 document.addEventListener("click", function(e) {
-	if (!e.target.closest("#otherLiabilitiesTableBody .relative")) {
-		document.querySelectorAll( "#otherLiabilitiesTableBody .relative > div" ).forEach(el => el.classList.add("hidden"));
-	}
+	if ( !e.target.closest("#liabilityActionPopup") && !e.target.closest("#otherLiabilitiesTableBody button[onclick*='toggleLiabilityActionMenu']")
+	) { document.getElementById("liabilityActionPopup")?.remove(); }
 });
 
 function updateDebtSummary() {
