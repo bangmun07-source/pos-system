@@ -31497,22 +31497,15 @@ function renderTaxTransactions() {
       const taxDate = transaction.tax_date
         ? new Date(transaction.tax_date + "T00:00:00").toLocaleDateString("id-ID")
         : "-";
-
       const transactionId = escapeHtml(transaction.transaction_id || "-");
       const taxId = escapeHtml(transaction.tax_id || "");
-
       const branchId = String(transaction.branch_id || "").trim();
-      const branchName =
-        (accountingDebtBranches || []).find(
-          branch => String(branch.id || "").trim() === branchId
-        )?.name || branchId || "-";
-
+      const branchName = (accountingDebtBranches || []).find(branch => String(branch.id || "").trim() === branchId)?.name || branchId || "-";
       const taxType = String(transaction.tax_type || "").toUpperCase();
       const taxRate = Number(transaction.tax_rate) || 0;
       const taxBase = Number(transaction.tax_base) || 0;
       const amount = Number(transaction.tax_amount) || 0;
       const direction = String(transaction.tax_direction || "-").toUpperCase();
-
       const taxTypeClass = taxType === "PPN"
         ? "bg-blue-600/10 text-blue-700"
         : "bg-purple-600/10 text-purple-700";
@@ -31520,43 +31513,22 @@ function renderTaxTransactions() {
       return `
         <tr class="hover:bg-outline-variant">
           <td class="px-5 py-3 whitespace-nowrap">${taxDate}</td>
-
-          <td class="px-5 py-3 whitespace-nowrap">
-            ${transactionId}
-          </td>
-
-          <td class="px-5 py-3">
-            ${escapeHtml(branchName)}
-          </td>
-
+          <td class="px-5 py-3 whitespace-nowrap"> ${transactionId} </td>
+          <td class="px-5 py-3"> ${escapeHtml(branchName)} </td>
           <td class="px-5 py-3 text-center">
-            <span class="inline-flex px-2.5 py-1 rounded-md text-xs font-medium ${taxTypeClass}">
-              ${escapeHtml(taxType)}
-            </span>
+            <span class="inline-flex px-2.5 py-1 rounded-md text-xs font-medium ${taxTypeClass}"> ${escapeHtml(taxType)} </span>
           </td>
-
           <td class="px-5 py-3 text-right whitespace-nowrap">
             ${taxRate.toLocaleString("id-ID", {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2
             })}%
           </td>
-
-          <td class="px-5 py-3 text-right whitespace-nowrap">
-            ${formatAccountingCurrency(taxBase)}
-          </td>
-
-          <td class="px-5 py-3 text-right font-medium whitespace-nowrap">
-            ${formatAccountingCurrency(amount)}
-          </td>
-
+          <td class="px-5 py-3 text-right whitespace-nowrap"> ${formatAccountingCurrency(taxBase)} </td>
+          <td class="px-5 py-3 text-right font-medium whitespace-nowrap"> ${formatAccountingCurrency(amount)} </td>
+          <td class="px-5 py-3 text-center"> ${escapeHtml(direction)} </td>
           <td class="px-5 py-3 text-center">
-            ${escapeHtml(direction)}
-          </td>
-
-          <td class="px-5 py-3 text-center">
-            <button
-              type="button"
+            <button type="button"
               onclick="toggleTaxTransactionMenu(this, '${taxId}')"
               class="p-2 text-muted hover:text-foreground transition"
               title="Actions">
@@ -35455,8 +35427,6 @@ window.exportEmployeeHealthData = async function () {
 };
 
 
-
-
 /* ======================
 		OTHER LIABILITY 
 ======================= */
@@ -35652,19 +35622,39 @@ function renderLiabilities() {
 					</span>
 				</td>
 				<td class="px-5 py-3 text-center">
-					${status === "ACTIVE"
-						? `
-							<button type="button"
-								onclick="openLiabilityPaymentModal('${escapeJs(id)}')"
-								class="p-1.5 rounded-md hover:text-on-surface text-on-surface-variant"
-								title="Bayar">
-								<span class="material-symbols-outlined text-[18px]">
-									payments
+			    <div class="relative inline-block">
+						<button
+								type="button"
+								onclick="toggleLiabilityActionMenu(this)"
+								class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant"
+								title="Actions">
+								<span class="material-symbols-outlined text-[20px]">
+										more_vert
 								</span>
+						</button>
+			
+						<div class="hidden absolute right-0 top-full mt-1 w-36 bg-surface border border-outline-variant rounded-lg shadow-lg z-30 text-left">
+							<button type="button"
+									onclick="openLiabilityDetail('${escapeJs(id)}')"
+									class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-container text-on-surface">
+									<span class="material-symbols-outlined text-[18px]">
+											visibility
+									</span>
+									Detail
 							</button>
-						`
-						: ""
-					}
+		
+							${status === "ACTIVE" ? `
+								<button type="button"
+									onclick="openLiabilityPaymentModal('${escapeJs(id)}')"
+									class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-surface-container text-on-surface">
+									<span class="material-symbols-outlined text-[18px]">
+											payments
+									</span>
+									Pay
+								</button>
+							` : ""}
+						</div>
+			    </div>
 				</td>
 			</tr>
 		`;
@@ -35706,9 +35696,7 @@ function renderLiabilityPagination(total, totalPages) {
 					</span>
 				</button>
 
-				<span class="px-3 text-xs text-on-surface-variant">
-					${liabilityCurrentPage} / ${totalPages}
-				</span>
+				<span class="px-3 text-xs text-on-surface-variant"> ${liabilityCurrentPage} / ${totalPages} </span>
 
 				<button type="button"
 					onclick="changeLiabilityPage(${liabilityCurrentPage + 1})"
@@ -35734,6 +35722,22 @@ function changeLiabilityPage(page) {
 	liabilityCurrentPage = page;
 	renderLiabilities();
 }
+
+function toggleLiabilityActionMenu(button) {
+	const menu = button.nextElementSibling;
+	const isHidden = menu.classList.contains("hidden");
+	// Tutup semua popup action lainnya
+	document.querySelectorAll( "#otherLiabilitiesTableBody .relative > div" ).forEach(el => el.classList.add("hidden"));
+
+	if (isHidden) { menu.classList.remove("hidden"); }
+}
+
+// Tutup popup saat klik di luar
+document.addEventListener("click", function(e) {
+	if (!e.target.closest("#otherLiabilitiesTableBody .relative")) {
+		document.querySelectorAll( "#otherLiabilitiesTableBody .relative > div" ).forEach(el => el.classList.add("hidden"));
+	}
+});
 
 function updateDebtSummary() {
 	const totalLiability = liabilityData
@@ -36156,6 +36160,286 @@ function showAccountingDebtMessage( message, type = "success" ) {
 	}, 3500);
 }
 
+/* == LIABILITY DETAIL == */
+let currentLiabilityDetail = null;
+let liabilityPaymentHistory = [];
+let liabilityPaymentCurrentPage = 1;
+const liabilityPaymentPageSize = 10;
+
+async function openLiabilityDetail(liabilityId) {
+	const modal = document.getElementById("liabilityDetailModal");
+	if (!modal) return;
+
+	const sessionId = localStorage.getItem("pos_session_id");
+	if (!sessionId) { showAccountingDebtMessage("Session tidak ditemukan", "error"); return; }
+
+	modal.classList.remove("hidden");
+	modal.classList.add("flex");
+
+	const tbody = document.getElementById("liabilityPaymentHistoryBody");
+	if (tbody) {
+		tbody.innerHTML = `
+			<tr>
+				<td colspan="8" class="px-4 py-8 text-center text-on-surface-variant">
+					Memuat payment history...
+				</td>
+			</tr>
+		`;
+	}
+
+	try {
+		const { data, error } = await supabaseClient.rpc(
+			"get_liability_detail",
+			{
+				p_session_id: sessionId,
+				p_liability_id: liabilityId
+			}
+		);
+
+		if (error) throw error;
+		if (!data?.success) { throw new Error(data?.message || "Gagal mengambil detail liability"); }
+
+		currentLiabilityDetail = data.liability;
+		liabilityPaymentHistory = Array.isArray(data.payments)
+			? data.payments
+			: [];
+
+		liabilityPaymentCurrentPage = 1;
+
+		renderLiabilityDetail(data.liability);
+		renderLiabilityPaymentHistory();
+	} catch (error) {
+		console.error("LIABILITY DETAIL ERROR:", error);
+		if (tbody) {
+			tbody.innerHTML = `
+				<tr>
+					<td colspan="8" class="px-4 py-8 text-center text-red-500">
+							Gagal memuat payment history
+					</td>
+				</tr>
+			`;
+		}
+		showAccountingDebtMessage( error.message || "Gagal membuka detail liability", "error" );
+	}
+}
+
+function renderLiabilityDetail(item) {
+	if (!item) return;
+
+	const setText = (id, value) => {
+		const el = document.getElementById(id);
+		if (el) el.textContent = value ?? "-";
+	};
+	const type = getLiabilityTypeLabel(item.liability_type);
+	const branchId = String(item.branch_id || "").trim();
+	const branchName = (accountingDebtBranches || []).find(branch => String(branch.id || "").trim() === branchId)?.name || branchId || "-";
+	const status = String(item.status || "ACTIVE").toUpperCase();
+	const interestType = String(item.interest_type || "").toUpperCase();
+
+	let interestLabel = "-";
+	if (interestType === "NONE") interestLabel = "None";
+	if (interestType === "FIXED") interestLabel = "Fixed";
+	if (interestType === "PERCENT") interestLabel = "Percentage";
+
+	let interestRate = "-";
+	if (item.interest_rate !== null && item.interest_rate !== undefined) { interestRate = `${Number(item.interest_rate)}%`; }
+
+	// Liability Information
+	setText("detailLiabilityType", type);
+	setText("detailLiabilityCreditor", item.creditor);
+	setText("detailLiabilityBranch", branchName);
+	setText("detailLiabilityStartDate", formatLiabilityDate(item.start_date));
+	setText("detailLiabilityDueDate", formatLiabilityDate(item.due_date));
+	setText("detailLiabilityStatus", status);
+	setText("detailLiabilityDescription", item.description || "-");
+	setText("detailLiabilityInterestType", interestLabel);
+	setText("detailLiabilityInterestRate", interestRate);
+	setText("detailLiabilityInterestAmount", formatRupiah(item.interest_amount));
+
+	// Liability Summary
+	const original = Number(item.original_amount || 0);
+	const paidPrincipal = Number(item.paid_principal || 0);
+	const paidInterest = Number(item.paid_interest || 0);
+	const outstanding = Number(item.outstanding_principal || 0);
+
+	setText("detailLiabilityOriginal", formatRupiah(original));
+	// Total paid includes principal and interest, excludes other charges.
+	setText("detailLiabilityPaid", formatRupiah(paidPrincipal + paidInterest));
+	setText("detailLiabilityOutstanding", formatRupiah(outstanding));
+}
+
+function renderLiabilityPaymentHistory() {
+	const tbody = document.getElementById("liabilityPaymentHistoryBody");
+	if (!tbody) return;
+
+	const total = liabilityPaymentHistory.length;
+	const totalPages = Math.max( 1, Math.ceil(total / liabilityPaymentPageSize));
+	
+	if (liabilityPaymentCurrentPage > totalPages) { liabilityPaymentCurrentPage = totalPages; }
+	
+	const start = (liabilityPaymentCurrentPage - 1) * liabilityPaymentPageSize;
+	const rows = liabilityPaymentHistory.slice(start, start + liabilityPaymentPageSize);
+
+	if (!rows.length) {
+		tbody.innerHTML = `
+			<tr>
+				<td colspan="8" class="px-4 py-8 text-center text-on-surface-variant">
+					No payment history
+				</td>
+			</tr>
+		`;
+
+		renderLiabilityPaymentPagination(0, 0);
+		return;
+	}
+
+	tbody.innerHTML = rows.map(payment => {
+		const id = payment.payment_id;
+		const proofName = payment.payment_proof_name;
+		const proofPath = payment.payment_proof_path;
+
+		return `
+			<tr class="border-b border-outline-variant hover:bg-outline-variant">
+				<td class="px-4 py-3 text-on-surface whitespace-nowrap"> ${formatLiabilityDate(payment.payment_date)} </td>
+				<td class="px-4 py-3 text-right text-on-surface"> ${formatRupiah(payment.principal_amount)} </td>
+				<td class="px-4 py-3 text-right text-on-surface"> ${formatRupiah(payment.interest_amount)} </td>
+				<td class="px-4 py-3 text-right text-on-surface"> ${formatRupiah(payment.other_amount)} </td>
+				<td class="px-4 py-3 text-on-surface"> ${escapeHtml(payment.payment_method || "-")} </td>
+				<td class="px-4 py-3 text-right font-semibold text-on-surface"> ${formatRupiah(payment.total_amount)} </td>
+				<td class="px-4 py-3 text-on-surface">
+					${ proofPath
+						? ` <button type="button"
+									onclick="previewLiabilityPaymentProof('${escapeJs(id)}')"
+									class="text-primary hover:underline text-xs inline-flex items-center gap-1">
+									<span class="material-symbols-outlined text-[16px]">
+											visibility
+									</span>
+									${escapeHtml(proofName || "View Proof")}
+								</button> `
+						: `<span class="text-xs text-on-surface-variant">No proof</span>`
+					}
+				</td>
+				<td class="px-4 py-3 text-center">
+					<div class="flex items-center justify-center gap-1">
+						<button type="button"
+							onclick="toggleLiabilityPaymentDetail('${escapeJs(id)}')"
+							class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant"
+							title="Detail">
+							<span class="material-symbols-outlined text-[18px]">
+									visibility
+							</span>
+						</button>
+
+						<button type="button"
+							onclick="openLiabilityProofUpload('${escapeJs(id)}')"
+							class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant"
+							title="${proofPath ? "Ganti Bukti" : "Upload Bukti"}">
+							<span class="material-symbols-outlined text-[18px]">
+									${proofPath ? "edit" : "upload_file"}
+							</span>
+						</button>
+					</div>
+				</td>
+			</tr>
+		`;
+	}).join("");
+
+	renderLiabilityPaymentPagination(total, totalPages);
+}
+
+function renderLiabilityPaymentPagination(total, totalPages) {
+	const container = document.getElementById( "liabilityPaymentHistoryPagination" );
+
+	if (!container) return;
+	if (!total) { container.innerHTML = ""; return; }
+
+	const start = (liabilityPaymentCurrentPage - 1) * liabilityPaymentPageSize + 1;
+	const end = Math.min( liabilityPaymentCurrentPage * liabilityPaymentPageSize, total );
+
+	container.innerHTML = `
+		<div class="flex items-center justify-between w-full">
+			<div class="text-xs text-on-surface-variant"> Menampilkan ${start}-${end} dari ${total} </div>
+			<div class="flex items-center gap-1">
+				<button type="button"
+					onclick="changeLiabilityPaymentPage(${liabilityPaymentCurrentPage - 1})"
+					${liabilityPaymentCurrentPage <= 1 ? "disabled" : ""}
+					class="px-2.5 py-1.5 rounded-md border border-outline-variant text-on-surface-variant disabled:opacity-30">
+					<span class="material-symbols-outlined text-[18px]">
+							chevron_left
+					</span>
+				</button>
+
+				<span class="px-3 text-xs text-on-surface-variant"> ${liabilityPaymentCurrentPage} / ${totalPages} </span>
+
+				<button type="button"
+					onclick="changeLiabilityPaymentPage(${liabilityPaymentCurrentPage + 1})"
+					${liabilityPaymentCurrentPage >= totalPages ? "disabled" : ""}
+					class="px-2.5 py-1.5 rounded-md border border-outline-variant text-on-surface-variant disabled:opacity-30">
+					<span class="material-symbols-outlined text-[18px]">
+							chevron_right
+					</span>
+				</button>
+			</div>
+		</div>
+	`;
+}
+
+function changeLiabilityPaymentPage(page) {
+	const totalPages = Math.max( 1, Math.ceil( liabilityPaymentHistory.length / liabilityPaymentPageSize ));
+
+	if (page < 1 || page > totalPages) return;
+
+	liabilityPaymentCurrentPage = page;
+	renderLiabilityPaymentHistory();
+}
+
+function toggleLiabilityPaymentDetail(paymentId) {
+	const payment = liabilityPaymentHistory.find(x => String(x.payment_id) === String(paymentId));
+	if (!payment) return;
+
+	const container = document.getElementById("liabilityPaymentDetailContainer");
+	if (!container) return;
+
+	const isSamePayment = container.dataset.paymentId === String(paymentId);
+	if (!container.classList.contains("hidden") && isSamePayment) {
+		container.classList.add("hidden");
+		container.dataset.paymentId = "";
+		return;
+	}
+
+	container.dataset.paymentId = String(paymentId);
+
+	const setText = (id, value) => {
+		const el = document.getElementById(id);
+		if (el) el.textContent = value ?? "-";
+	};
+
+	setText("detailLiabilityPaymentId", payment.payment_id);
+	setText("detailLiabilityPaymentReference", payment.reference_no || "-");
+	setText("detailLiabilityPaymentNote", payment.note || "-");
+
+	container.classList.remove("hidden");
+}
+
+function closeLiabilityDetail() {
+	const modal = document.getElementById("liabilityDetailModal");
+	if (modal) {
+		modal.classList.add("hidden");
+		modal.classList.remove("flex");
+	}
+
+	closeLiabilityPaymentProofView();
+
+	const detail = document.getElementById( "liabilityPaymentDetailContainer" );
+	if (detail) {
+		detail.classList.add("hidden");
+		detail.dataset.paymentId = "";
+	}
+
+	currentLiabilityDetail = null;
+	liabilityPaymentHistory = [];
+	liabilityPaymentCurrentPage = 1;
+}
 
 /* =========================================================
    ACCOUNTING TAX PAGE
@@ -36792,7 +37076,6 @@ function closeTaxObligationPaymentModal() {
   modal.classList.add("hidden");
   modal.classList.remove("flex");
 }
-
 
 /* ==== SAVE TAX OBLIGATION PAYMENT ==== */
 async function saveTaxObligationPayment() {
