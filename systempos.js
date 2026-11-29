@@ -31173,27 +31173,29 @@ function renderSupplierPaymentHistory() {
 						: `<span class="text-xs text-muted">Belum ada bukti</span>`
           }
         </td>
-
         <td class="px-4 py-3 text-center">
-          <div class="flex items-center justify-center gap-2">
-            ${ payment.payment_proof_path
-							? `
-								<button type="button"
-									onclick="previewSupplierPaymentProof('${escapeJs(paymentId)}')"
-									class="text-xs text-primary hover:underline">
-									PREVIEW
-								</button>
-							`
-							: ""
-            }
-
-            <button type="button"
-              onclick="uploadSupplierPaymentProof('${escapeJs(paymentId)}')"
-              class="text-xs text-primary hover:underline">
-              ${proofName ? "REPLACE" : "UPLOAD"}
-            </button>
-          </div>
-        </td>
+				  <div class="flex items-center justify-center gap-3">
+				    ${payment.payment_proof_path ? `
+				      <button
+				        type="button"
+				        onclick="previewSupplierPaymentProof('${escapeJs(paymentId)}')"
+				        class="text-muted hover:text-primary"
+				        title="Preview bukti pembayaran">
+				        <span class="material-symbols-outlined text-xl">visibility</span>
+				      </button>
+				    ` : ""}
+				
+				    <button
+				      type="button"
+				      onclick="uploadSupplierPaymentProof('${escapeJs(paymentId)}')"
+				      class="text-muted hover:text-primary"
+				      title="${proofName ? "Ganti bukti pembayaran" : "Upload bukti pembayaran"}">
+				      <span class="material-symbols-outlined text-xl">
+				        ${proofName ? "edit" : "upload_file"}
+				      </span>
+				    </button>
+				  </div>
+				</td>
       </tr>
     `;
   }).join("");
