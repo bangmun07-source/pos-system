@@ -31714,7 +31714,9 @@ function getTaxOutletName(branchId) {
 }
 
 /* == LOAD TAX PAYABLE DETAIL == */
-
+formData.append("action", "preview");
+formData.append("session_id", sessionId);
+formData.append("payment_id", paymentId);
 async function loadTaxPayableDetail(taxType, forceRefresh = false) {
   const sessionId = localStorage.getItem("pos_session_id");
   if (!sessionId) { alert("Session tidak ditemukan."); return; }
@@ -32034,13 +32036,14 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
             <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatMoney(payment.Amount)} </td>
             <td class="px-4 py-3"> ${escapeHTML(payment.Status)} </td>
 						<td class="px-4 py-3">
-							${ proofPath
-									? ` <span class="text-sm"> ${escapeHTML(proofName || "Bukti tersedia")} </span> `
-									: ` <button type="button"
-												onclick="openTaxPaymentProofModal('${escapeHTML(payment.Payment_ID)}')"
-												class="text-sm text-primary hover:underline">
-													Upload Bukti
-											</button> ` }
+						  ${ proofPath
+						    ? ` <span class="text-sm"> ${escapeHTML(proofName || "Bukti tersedia")} </span> `
+						    : ` <button type="button"
+						        onclick="openTaxPaymentProofModal('${escapeHTML(payment.Payment_ID)}')"
+						        class="text-sm text-primary hover:underline">
+						          Upload Bukti
+						      </button> `
+						  }
 						</td>
           </tr>
         `;
@@ -32592,6 +32595,82 @@ async function submitTaxPaymentProof() {
   }
 }
 
+async function viewTaxPaymentProof(paymentId) {
+  const container = document.getElementById("taxPaymentProofViewContainer");
+  const content = document.getElementById("taxPaymentProofViewContent");
+  const fileName = document.getElementById("taxPaymentProofViewName");
+
+  try {
+    container.classList.remove("hidden");
+
+    content.innerHTML = `
+      <div class="py-10 text-sm text-muted">
+        Loading preview...
+      </div>
+    `;
+
+    const sessionId = localStorage.getItem("pos_session_id");
+
+    const formData = new FormData();
+    formData.append("action", "preview");
+    formData.append("session_id", sessionId);
+    formData.append("payment_id", paymentId);
+
+    const { data, error } = await supabaseClient.functions.invoke(
+      "tax-payment-proof",
+      { body: formData }
+    );
+
+    if (error || !data?.success) {
+      throw new Error(
+        data?.message || error?.message || "Gagal membuka bukti pembayaran."
+      );
+    }
+
+    const url = data.signed_url;
+    const name = data.file_name || "Payment Proof";
+
+    fileName.textContent = name;
+
+    const isPDF = name.toLowerCase().endsWith(".pdf");
+
+    if (isPDF) {
+      content.innerHTML = `
+        <iframe
+          src="${url}"
+          class="w-full h-[550px] rounded-md border border-outline-variant"
+          title="Payment Proof PDF">
+        </iframe>
+      `;
+    } else {
+      content.innerHTML = `
+        <img
+          src="${url}"
+          class="max-w-full max-h-[550px] object-contain rounded-md"
+          alt="Payment Proof">
+      `;
+    }
+
+    container.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest"
+    });
+
+  } catch (error) {
+    console.error("Preview payment proof error:", error);
+    content.innerHTML = `
+      <p class="text-sm text-red-500">
+        ${escapeHtml(error.message)}
+      </p>
+    `;
+  }
+}
+
+function closeTaxPaymentProofView() {
+  document.getElementById("taxPaymentProofViewContainer") ?.classList.add("hidden");
+  document.getElementById("taxPaymentProofViewContent").innerHTML = "";
+  document.getElementById("taxPaymentProofViewName").textContent = "-";
+}
 
 
 
