@@ -31714,9 +31714,6 @@ function getTaxOutletName(branchId) {
 }
 
 /* == LOAD TAX PAYABLE DETAIL == */
-formData.append("action", "preview");
-formData.append("session_id", sessionId);
-formData.append("payment_id", paymentId);
 async function loadTaxPayableDetail(taxType, forceRefresh = false) {
   const sessionId = localStorage.getItem("pos_session_id");
   if (!sessionId) { alert("Session tidak ditemukan."); return; }
@@ -32036,14 +32033,19 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
             <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatMoney(payment.Amount)} </td>
             <td class="px-4 py-3"> ${escapeHTML(payment.Status)} </td>
 						<td class="px-4 py-3">
-						  ${ proofPath
-						    ? ` <span class="text-sm"> ${escapeHTML(proofName || "Bukti tersedia")} </span> `
-						    : ` <button type="button"
-						        onclick="openTaxPaymentProofModal('${escapeHTML(payment.Payment_ID)}')"
-						        class="text-sm text-primary hover:underline">
-						          Upload Bukti
-						      </button> `
-						  }
+							${ proofPath
+								? ` <button
+											type="button"
+											onclick="viewTaxPaymentProof('${escapeHTML(payment.Payment_ID)}')"
+											class="text-sm text-primary hover:underline">
+												${escapeHTML(proofName || "View Proof")}
+										</button> `
+								: ` <button type="button"
+											onclick="openTaxPaymentProofModal('${escapeHTML(payment.Payment_ID)}')"
+											class="text-sm text-primary hover:underline">
+												Upload Bukti
+										</button> `
+							}
 						</td>
           </tr>
         `;
@@ -32610,7 +32612,6 @@ async function viewTaxPaymentProof(paymentId) {
     `;
 
     const sessionId = localStorage.getItem("pos_session_id");
-
     const formData = new FormData();
     formData.append("action", "preview");
     formData.append("session_id", sessionId);
