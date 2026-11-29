@@ -32034,15 +32034,13 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
             <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatMoney(payment.Amount)} </td>
             <td class="px-4 py-3"> ${escapeHTML(payment.Status)} </td>
 						<td class="px-4 py-3">
-						  ${
-						    proofPath
-						      ? ` <span class="text-sm">${escapeHTML(proofName || "Bukti tersedia")}</span> `
-						      : ` <button type="button"
-						          onclick="openTaxPaymentProofUpload('${escapeHTML(payment.Payment_ID)}')"
-						          class="text-sm text-primary hover:underline" >
-						          	Upload Bukti
-						        </button> `
-						  }
+							${ proofPath
+									? ` <span class="text-sm"> ${escapeHTML(proofName || "Bukti tersedia")} </span> `
+									: ` <button type="button"
+												onclick="openTaxPaymentProofModal('${escapeHTML(payment.Payment_ID)}')"
+												class="text-sm text-primary hover:underline">
+													Upload Bukti
+											</button> ` }
 						</td>
           </tr>
         `;
@@ -32076,7 +32074,7 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
     if (paymentBody) {
       paymentBody.innerHTML = `
         <tr>
-          <td colspan="7" class="px-4 py-6 text-center text-error">
+          <td colspan="8" class="px-4 py-6 text-center text-error">
             Failed to load payment history.
           </td>
         </tr>
