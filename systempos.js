@@ -30987,7 +30987,7 @@ function renderSupplierDebtTable() {
 				
 						<div
 							id="supplierDebtActionMenu-${escapeHtml(item.id)}"
-							class="hidden absolute right-0 top-full z-50 mt-1 w-36 bg-background border border-outline-variant rounded-md shadow-lg text-left">
+							class="hidden absolute right-0 bottom-full z-50 mb-1 w-36 bg-background border border-outline-variant rounded-md shadow-lg text-left">
 				
 							<button type="button"
 								onclick="openSupplierDebtDetail('${escapeJs(item.id)}'); closeSupplierDebtActionMenus();"
@@ -31063,27 +31063,34 @@ function updateSupplierDebtPagination( total, totalPages ) {
 	}
 }
 
-function toggleSupplierPaymentActionMenu(paymentId) {
-  const menu = document.getElementById(
-    `supplierPaymentActionMenu-${paymentId}`
-  );
-
+function toggleSupplierDebtActionMenu(purchaseId) {
+  const menu = document.getElementById( `supplierDebtActionMenu-${purchaseId}` );
   if (!menu) return;
 
   const isHidden = menu.classList.contains("hidden");
 
-  closeSupplierPaymentActionMenus();
+  closeSupplierDebtActionMenus();
 
-  if (isHidden) {
-    menu.classList.remove("hidden");
-  }
+  if (isHidden) { menu.classList.remove("hidden"); }
 }
 
-function closeSupplierPaymentActionMenus() {
+function closeSupplierDebtActionMenus() {
   document.querySelectorAll(
-    '[id^="supplierPaymentActionMenu-"]'
+    '[id^="supplierDebtActionMenu-"]'
   ).forEach(menu => menu.classList.add("hidden"));
 }
+
+document.addEventListener("click", function (event) {
+  if (!event.target.closest('[id^="supplierDebtActionMenu-"]') &&
+      !event.target.closest('[onclick^="toggleSupplierDebtActionMenu"]')) {
+    closeSupplierDebtActionMenus();
+  }
+
+  if (!event.target.closest('[id^="supplierPaymentActionMenu-"]') &&
+      !event.target.closest('[onclick^="toggleSupplierPaymentActionMenu"]')) {
+    closeSupplierPaymentActionMenus();
+  }
+});
 
 /* == SUPPLIER DEBT DETAIL == */
 async function openSupplierDebtDetail(purchaseId) {
