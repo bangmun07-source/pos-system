@@ -36479,6 +36479,229 @@ function closeLiabilityDetail() {
 	liabilityPaymentHistory = [];
 	liabilityPaymentCurrentPage = 1;
 }
+
+let currentLiabilityProofPaymentId = null;
+let liabilityProofSelectedFile = null;
+
+function openLiabilityProofUpload(paymentId) {
+	currentLiabilityProofPaymentId = paymentId;
+	liabilityProofSelectedFile = null;
+
+	let modal = document.getElementById("liabilityProofUploadModal");
+	if (!modal) {
+		modal = document.createElement("div");
+		modal.id = "liabilityProofUploadModal";
+		modal.className = "fixed inset-0 z-[12000] hidden items-center justify-center bg-background p-4";
+		modal.innerHTML = `
+			<div class="w-full max-w-md bg-background border border-outline-variant rounded-md shadow-xl">
+				<div class="p-5 border-b border-outline-variant flex justify-between items-center">
+					<h3 class="font-semibold text-foreground">
+						Upload Payment Proof
+					</h3>
+					<button type="button"
+						onclick="closeLiabilityProofUpload()"
+						class="text-muted hover:text-foreground">
+						<span class="material-symbols-outlined">close</span>
+					</button>
+				</div>
+
+				<div class="p-5 space-y-4">
+					<div>
+						<label class="block text-xs text-muted mb-2">
+							Pilih Bukti Pembayaran
+						</label>
+
+						<input type="file"
+							id="liabilityProofFile"
+							accept=".pdf,.jpg,.jpeg,.png,.webp"
+							class="w-full text-sm text-foreground"
+							onchange="handleLiabilityProofFile(this)" />
+
+						<p class="text-xs text-muted mt-2">
+							PDF, JPG, PNG, WEBP. Maksimal 5 MB.
+						</p>
+					</div>
+
+					<div id="liabilityProofFileInfo"
+						class="hidden p-3 border border-outline-variant rounded-md text-sm text-foreground break-all">
+					</div>
+				</div>
+
+				<div class="p-5 border-t border-outline-variant flex justify-end gap-2">
+					<button type="button"
+						onclick="closeLiabilityProofUpload()"
+						class="px-4 py-2 text-sm text-muted">
+						Batal
+					</button>
+
+					<button type="button"
+						id="saveLiabilityProofBtn"
+						onclick="submitLiabilityPaymentProof()"
+						class="px-4 py-2 text-sm bottom-theme font-medium">
+						Upload Bukti
+					</button>
+				</div>
+			</div>
+		`;
+		document.body.appendChild(modal);
+	}
+	document.getElementById("liabilityProofFile").value = "";
+	document.getElementById("liabilityProofFileInfo").classList.add("hidden");
+	modal.classList.remove("hidden");
+	modal.classList.add("flex");
+}
+
+function handleLiabilityProofFile(input) {
+	const file = input.files?.[0];
+	const info = document.getElementById("liabilityProofFileInfo");
+
+	liabilityProofSelectedFile = null;
+
+	if (!file) return;
+	const allowedTypes = [
+		"application/pdf",
+		"image/jpeg",
+		"image/png",
+		"image/webp"
+	];
+	if (!allowedTypes.includes(file.type)) {
+		showAccountingDebtMessage("Format file tidak diperbolehkan", "error");
+		input.value = "";
+		return;
+	}
+
+	if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+		showAccountingDebtMessage("Ukuran file maksimal 5 MB", "error");
+		input.value = "";
+		return;
+	}
+
+	liabilityProofSelectedFile = file;
+	info.textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+	info.classList.remove("hidden");
+}
+
+function closeLiabilityProofUpload() {
+	const modal = document.getElementById("liabilityProofUploadModal");
+	if (!modal) return;
+
+	modal.classList.add("hidden");
+	modal.classList.remove("flex");
+
+	currentLiabilityProofPaymentId = null;
+	liabilityProofSelectedFile = null;
+}
+
+async function submitLiabilityPaymentProof() {
+	const sessionId = localStorage.getItem("pos_session_id");
+	const paymentId = currentLiabilityProofPaymentId;
+	const file = liabilityProofSelectedFile;
+
+	if (!sessionId) { showAccountingDebtMessage("Session tidak ditemukan", "error"); return; }
+	if (!paymentId || !file) { showAccountingDebtMessage("Pilih file bukti pembayaran", "error"); return; }
+
+	const btn = document.getElementById("saveLiabilityProofBtn");
+
+	try {
+		btn.disabled = true;
+		btn.textContent = "Mengupload...";
+
+		const formData = new FormData();
+
+		formData.append("action", "upload");
+		formData.append("payment_type", "LIABILITY");
+		formData.append("session_id", sessionId);
+		formData.append("payment_id", paymentId);
+		formData.append("original_name", file.name);
+		formData.append("file", file);
+
+		const { data, error } = await supabaseClient.functions.invoke("tax-payment-proof", { body: formData });
+
+		if (error) throw error;
+		if (!data?.success) { throw new Error(data?.message || "Gagal mengupload bukti pembayaran"); }
+
+		// Update data lokal tanpa reload halaman.
+		const payment = liabilityPaymentHistory.find(x => String(x.payment_id) === String(paymentId));
+		if (payment) {
+			payment.payment_proof_path = data.proof_path;
+			payment.payment_proof_name = data.proof_name;
+		}
+
+		closeLiabilityProofUpload();
+		renderLiabilityPaymentHistory();
+
+		showAccountingDebtMessage( "Bukti pembayaran berhasil diupload", "success" );
+
+	} catch (error) {
+		console.error("LIABILITY PROOF UPLOAD ERROR:", error);
+		showAccountingDebtMessage( error.message || "Gagal mengupload bukti pembayaran", "error" );
+
+	} finally {
+		if (btn) {
+			btn.disabled = false;
+			btn.textContent = "Upload Bukti";
+		}
+	}
+}
+
+async function previewLiabilityPaymentProof(paymentId) {
+	const sessionId = localStorage.getItem("pos_session_id");
+	if (!sessionId) { showAccountingDebtMessage("Session tidak ditemukan", "error"); return; }
+
+	const container = document.getElementById( "liabilityPaymentProofViewContainer" );
+	const nameEl = document.getElementById( "liabilityPaymentProofViewName" );
+	const content = document.getElementById( "liabilityPaymentProofViewContent" );
+
+	try {
+		content.innerHTML = ` <p class="text-sm text-muted">Memuat bukti pembayaran...</p> `;
+		container.classList.remove("hidden");
+
+		const formData = new FormData();
+		formData.append("action", "preview");
+		formData.append("payment_type", "LIABILITY");
+		formData.append("session_id", sessionId);
+		formData.append("payment_id", paymentId);
+
+		const { data, error } = await supabaseClient.functions.invoke("tax-payment-proof", { body: formData });
+
+		if (error) throw error;
+		if (!data?.success) { throw new Error(data?.message || "Gagal membuka bukti pembayaran"); }
+
+		nameEl.textContent = data.file_name || "Payment Proof";
+
+		const extension = String(data.file_name || "") .split(".").pop().toLowerCase();
+
+		if (extension === "pdf") {
+			content.innerHTML = `
+				<iframe
+					src="${data.signed_url}"
+					class="w-full h-[600px] border-0"
+					title="Payment Proof">
+				</iframe>
+			`;
+		} else {
+			const image = document.createElement("img");
+			image.src = data.signed_url;
+			image.alt = "Payment Proof";
+			image.className = "max-w-full max-h-[600px] object-contain";
+			content.replaceChildren(image);
+		}
+
+	} catch (error) {
+		console.error("LIABILITY PROOF PREVIEW ERROR:", error);
+		content.textContent = "Gagal menampilkan bukti pembayaran.";
+		showAccountingDebtMessage( error.message || "Gagal membuka bukti pembayaran", "error" );
+	}
+}
+
+function closeLiabilityPaymentProofView() {
+	const container = document.getElementById("liabilityPaymentProofViewContainer");
+	const content = document.getElementById( "liabilityPaymentProofViewContent");
+
+	container?.classList.add("hidden");
+	if (content) content.replaceChildren();
+}
+
 /* =========================================================
    ACCOUNTING TAX PAGE
 ========================================================= */
