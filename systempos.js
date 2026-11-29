@@ -30976,22 +30976,36 @@ function renderSupplierDebtTable() {
 					? "text-green-700"
 					: "text-amber-700";
 				const action = `
-				  <div class="flex items-center justify-center gap-2">
-				    <button type="button"
-				      onclick="openSupplierDebtDetail('${escapeJs(item.id)}')"
-				      class="px-3 py-1.5 text-xs font-medium text-primary hover:underline">
-				      	DETAIL
-				    </button>
-				    ${ item.status === "PENDING"
-							? ` <button type="button"
-										onclick="openSupplierPaymentModal('${escapeJs(item.id)}')"
-										class="px-3 py-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface">
-											PAY
-									</button>
-							`
-							: ""
-				    }
-				  </div>
+					<div class="relative inline-block">
+						<button
+							type="button"
+							onclick="toggleSupplierDebtActionMenu('${escapeJs(item.id)}')"
+							class="w-8 h-8 flex items-center justify-center rounded-md text-muted hover:bg-outline-variant hover:text-foreground"
+							title="More actions">
+							<span class="material-symbols-outlined">more_vert</span>
+						</button>
+				
+						<div
+							id="supplierDebtActionMenu-${escapeHtml(item.id)}"
+							class="hidden absolute right-0 top-full z-50 mt-1 w-36 bg-background border border-outline-variant rounded-md shadow-lg text-left">
+				
+							<button type="button"
+								onclick="openSupplierDebtDetail('${escapeJs(item.id)}'); closeSupplierDebtActionMenus();"
+								class="w-full px-3 py-2.5 text-xs text-foreground hover:bg-outline-variant text-left">
+								<span class="material-symbols-outlined text-sm align-middle mr-2">visibility</span>
+									Detail
+							</button>
+				
+							${item.status === "PENDING" ? `
+								<button type="button"
+									onclick="openSupplierPaymentModal('${escapeJs(item.id)}'); closeSupplierDebtActionMenus();"
+									class="w-full px-3 py-2.5 text-xs text-foreground hover:bg-outline-variant text-left">
+									<span class="material-symbols-outlined text-sm align-middle mr-2">payments</span>
+										Pay
+								</button>
+							` : ""}
+						</div>
+					</div>
 				`;
 				return `
 					<tr class="border-b border-outline-variant hover:bg-outline-variant">
@@ -31008,7 +31022,7 @@ function renderSupplierDebtTable() {
 							</span>
 						</td>
 						<td class="px-4 py-3 text-center">
-							${action}
+						  ${action}
 						</td>
 					</tr>
 			`;
@@ -31047,6 +31061,28 @@ function updateSupplierDebtPagination( total, totalPages ) {
 			}
 		};
 	}
+}
+
+function toggleSupplierPaymentActionMenu(paymentId) {
+  const menu = document.getElementById(
+    `supplierPaymentActionMenu-${paymentId}`
+  );
+
+  if (!menu) return;
+
+  const isHidden = menu.classList.contains("hidden");
+
+  closeSupplierPaymentActionMenus();
+
+  if (isHidden) {
+    menu.classList.remove("hidden");
+  }
+}
+
+function closeSupplierPaymentActionMenus() {
+  document.querySelectorAll(
+    '[id^="supplierPaymentActionMenu-"]'
+  ).forEach(menu => menu.classList.add("hidden"));
 }
 
 /* == SUPPLIER DEBT DETAIL == */
