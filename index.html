@@ -21200,6 +21200,108 @@
 	  </div>
 	</div>
 
+	<!-- TAX PAYMENT PROOF MODAL -->
+	<div id="taxPaymentProofModal"
+	  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
+	  <div class="w-full max-w-xl bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col">
+	    <!-- HEADER -->
+	    <div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+	      <div class="flex items-center gap-3">
+	        <div class="main-icon-box">
+	          <span class="material-symbols-outlined text-3xl">upload_file</span>
+	        </div>
+	
+	        <div>
+	          <h2 class="text-lg font-bold font-headline text-foreground">
+	            Upload Payment Proof
+	          </h2>
+	          <p class="text-xs text-muted mt-1">
+	            Submit payment receipt or transfer evidence
+	          </p>
+	        </div>
+	      </div>
+	
+	      <button type="button"
+	        onclick="closeTaxPaymentProofModal()"
+	        class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground transition">
+	        <span class="material-symbols-outlined">close</span>
+	      </button>
+	    </div>
+	    <!-- CONTENT -->
+	    <div class="p-5 space-y-5">
+	      <!-- PAYMENT INFORMATION -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">
+	            Payment Information
+	          </h3>
+	          <p class="text-xs text-muted mt-1">
+	            Payment transaction identification
+	          </p>
+	        </div>
+	
+	        <div>
+	          <label class="block text-xs text-muted mb-2">
+	            Payment ID
+	          </label>
+	
+	          <div id="taxProofPaymentId"
+	            class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground break-words">
+	            -
+	          </div>
+	        </div>
+	      </section>
+	      <!-- PAYMENT PROOF -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">
+	            Payment Proof
+	          </h3>
+	          <p class="text-xs text-muted mt-1">
+	            Select the payment receipt or transfer evidence
+	          </p>
+	        </div>
+	
+	        <div>
+	          <label class="block text-xs text-muted mb-2">
+	            Select File
+	          </label>
+	
+	          <input
+	            type="file"
+	            id="taxPaymentProofFile"
+	            accept="image/jpeg,image/png,image/webp,application/pdf"
+	            class="block w-full text-sm text-foreground border border-outline-variant rounded-md file:mr-3 file:px-4 file:py-3 file:border-0 file:border-r file:border-outline-variant file:bg-surface-container file:text-foreground hover:file:bg-surface-container-high">
+	
+	          <p class="text-xs text-muted mt-2">
+	            Supported formats: JPG, PNG, WEBP, and PDF.
+	          </p>
+	        </div>
+	        <!-- PREVIEW -->
+	        <div id="taxPaymentProofPreview"
+	          class="hidden mt-4 p-3 border border-outline-variant rounded-md text-sm text-foreground">
+	        </div>
+	      </section>
+	    </div>
+	    <!-- FOOTER -->
+	    <div class="p-5 border-t border-outline-variant flex items-center justify-end gap-3 shrink-0">
+	      <button type="button"
+	        onclick="closeTaxPaymentProofModal()"
+	        class="h-10 px-4 text-sm font-medium text-muted hover:text-foreground transition">
+	        Cancel
+	      </button>
+	
+	      <button type="button"
+	        id="btnSubmitTaxPaymentProof"
+	        onclick="submitTaxPaymentProof()"
+	        class="h-10 px-5 text-sm font-medium bg-primary text-on-primary rounded-md hover:opacity-90 transition flex items-center gap-2">
+	        <span class="material-symbols-outlined text-lg">upload</span>
+	        Submit Proof
+	      </button>
+	    </div>
+	  </div>
+	</div>
+
   <!-- NEW LIABILITY MODAL -->
   <div id="newLiabilityModal"
     class="fixed inset-0 z-[100] hidden items-center justify-center bg-background px-4">
