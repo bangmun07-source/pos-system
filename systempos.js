@@ -32089,14 +32089,12 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
 function openTaxPayableDetail(taxType) {
   // Tutup action menu
   document.getElementById(`taxPayableMenu${taxType}`) ?.classList.add('hidden');
-
   // Isi jenis pajak
   const taxTypeEl = document.getElementById('detailTaxType');
   if (taxTypeEl) taxTypeEl.textContent = taxType;
   // Tampilkan modal
   const modal = document.getElementById('taxPayableDetailModal');
   if (modal) { modal.classList.remove('hidden'); }
-
   // Load detail sesuai jenis pajak
   loadTaxPayableDetail(taxType);
 }
@@ -32204,21 +32202,11 @@ async function loadTaxDetailPaymentHistory(taxId, branchId) {
 
     tbody.innerHTML = filteredPayments.map(payment => `
       <tr class="border-t border-outline-variant">
-        <td class="px-4 py-3 whitespace-nowrap text-foreground">
-          ${escapeHTML(payment.payment_date || "-")}
-        </td>
-        <td class="px-4 py-3 whitespace-nowrap text-foreground">
-          ${escapeHTML(payment.payment_id || "-")}
-        </td>
-        <td class="px-4 py-3 text-foreground">
-          ${escapeHTML(payment.payment_method || "-")}
-        </td>
-        <td class="px-4 py-3 text-right whitespace-nowrap font-medium text-foreground">
-          ${formatRupiah(Number(payment.amount) || 0)}
-        </td>
-        <td class="px-4 py-3 text-foreground">
-          ${escapeHTML(payment.note || "-")}
-        </td>
+        <td class="px-4 py-3 whitespace-nowrap text-foreground"> ${escapeHTML(payment.payment_date || "-")} </td>
+        <td class="px-4 py-3 whitespace-nowrap text-foreground"> ${escapeHTML(payment.payment_id || "-")} </td>
+        <td class="px-4 py-3 text-foreground"> ${escapeHTML(payment.payment_method || "-")} </td>
+        <td class="px-4 py-3 text-right whitespace-nowrap font-medium text-foreground"> ${formatRupiah(Number(payment.amount) || 0)} </td>
+        <td class="px-4 py-3 text-foreground"> ${escapeHTML(payment.note || "-")} </td>
       </tr>
     `).join("");
 
@@ -32452,10 +32440,7 @@ let currentTaxProofPaymentId = null;
 
 /* == OPEN MODAL == */
 function openTaxPaymentProofModal(paymentId) {
-  if (!paymentId) {
-    alert("Payment ID tidak ditemukan.");
-    return;
-  }
+  if (!paymentId) { alert("Payment ID tidak ditemukan."); return; }
 
   currentTaxProofPaymentId = paymentId;
 
@@ -32465,10 +32450,7 @@ function openTaxPaymentProofModal(paymentId) {
   const preview = document.getElementById("taxPaymentProofPreview");
   const submitButton = document.getElementById("btnSubmitTaxPaymentProof");
 
-  if (!modal || !paymentIdElement || !fileInput || !preview) {
-    console.error("Tax Payment Proof Modal element tidak lengkap.");
-    return; 
-	}
+  if (!modal || !paymentIdElement || !fileInput || !preview) { return; }
 
   paymentIdElement.textContent = paymentId;
   fileInput.value = "";
@@ -32482,7 +32464,6 @@ function openTaxPaymentProofModal(paymentId) {
       Submit Proof
     `;
   }
-
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 }
@@ -32497,7 +32478,6 @@ function closeTaxPaymentProofModal() {
     modal.classList.add("hidden");
     modal.classList.remove("flex");
   }
-
   if (fileInput) fileInput.value = "";
   if (preview) { preview.innerHTML = ""; preview.classList.add("hidden"); }
 
@@ -32507,7 +32487,6 @@ function closeTaxPaymentProofModal() {
 /* == FILE PREVIEW == */
 document.getElementById("taxPaymentProofFile")
   ?.addEventListener("change", function () {
-
     const file = this.files?.[0];
     const preview = document.getElementById("taxPaymentProofPreview");
 
@@ -32519,34 +32498,21 @@ document.getElementById("taxPaymentProofFile")
     }
 
     preview.classList.remove("hidden");
-    preview.textContent = `
-      File: ${file.name}
-      | Size: ${(file.size / 1024 / 1024).toFixed(2)} MB
-    `;
+    preview.textContent = ` File: ${file.name} | Size: ${(file.size / 1024 / 1024).toFixed(2)} MB `;
 });
 
 /* == SUBMIT PAYMENT PROOF VIA EDGE FUNCTION == */
 async function submitTaxPaymentProof() {
-  if (!currentTaxProofPaymentId) {
-    alert("Payment ID tidak ditemukan.");
-    return;
-  }
+  if (!currentTaxProofPaymentId) { alert("Payment ID tidak ditemukan."); return; }
 
   const sessionId = localStorage.getItem("pos_session_id");
-
-  if (!sessionId) {
-    alert("Session tidak ditemukan. Silakan login kembali.");
-    return;
-  }
+  if (!sessionId) { alert("Session tidak ditemukan. Silakan login kembali."); return; }
 
   const fileInput = document.getElementById("taxPaymentProofFile");
   const submitButton = document.getElementById("btnSubmitTaxPaymentProof");
   const file = fileInput?.files?.[0];
 
-  if (!file) {
-    alert("Silakan pilih file bukti pembayaran.");
-    return;
-  }
+  if (!file) { alert("Silakan pilih file bukti pembayaran."); return; }
 
   // VALIDATE FILE TYPE
   const allowedTypes = [
@@ -32556,19 +32522,11 @@ async function submitTaxPaymentProof() {
     "image/webp"
   ];
 
-  if (!allowedTypes.includes(file.type)) {
-    alert("Format file harus PDF, JPG, JPEG, PNG, atau WEBP.");
-    return;
-  }
-
+  if (!allowedTypes.includes(file.type)) { alert("Format file harus PDF, JPG, JPEG, PNG, atau WEBP."); return; }
   // VALIDATE FILE SIZE
-  if (file.size > TAX_PAYMENT_PROOF_MAX_SIZE) {
-    alert("Ukuran file maksimal 5 MB.");
-    return;
-  }
+  if (file.size > TAX_PAYMENT_PROOF_MAX_SIZE) { alert("Ukuran file maksimal 5 MB."); return; }
 
   const paymentId = currentTaxProofPaymentId;
-
   if (submitButton) {
     submitButton.disabled = true;
     submitButton.innerHTML = `
@@ -32585,7 +32543,6 @@ async function submitTaxPaymentProof() {
     formData.append("payment_id", paymentId);
     formData.append("original_name", file.name);
     formData.append("file", file);
-
     // CALL TENANT EDGE FUNCTION
     const { data, error } = await supabaseClient.functions.invoke(
       "tax-payment-proof",
@@ -32596,7 +32553,6 @@ async function submitTaxPaymentProof() {
 
     if (error) {
       let errorMessage = error.message || "Gagal mengupload bukti pembayaran.";
-
       // READ EDGE FUNCTION ERROR RESPONSE
       if (error.context instanceof Response) {
         try {
@@ -32607,31 +32563,24 @@ async function submitTaxPaymentProof() {
             errorMessage;
         } catch (_) {}
       }
-
       throw new Error(errorMessage);
     }
 
-    if (data?.success === false) {
-      throw new Error(
-        data.message || "Gagal menyimpan bukti pembayaran."
-      );
-    }
+    if (data?.success === false) { throw new Error( data.message || "Gagal menyimpan bukti pembayaran." ); }
 
-    alert("Bukti pembayaran berhasil diupload.");
-
-    closeTaxPaymentProofModal();
-
-    // REFRESH DATA
-    location.reload();
+		showToast("Bukti pembayaran berhasil diupload.", "success");
+		closeTaxPaymentProofModal();
+		// Bersihkan cache detail agar data terbaru diambil
+		taxPayableDetailCache.clear();
+		// Refresh detail pembayaran jika modal detail masih terbuka
+		const detailModal = document.getElementById("taxPayableDetailModal");
+		if (detailModal && !detailModal.classList.contains("hidden")) {
+		  const taxType = document.getElementById("detailTaxType")?.textContent?.trim();
+		  if (["PPN", "PBJT"].includes(taxType)) { await loadTaxPayableDetail(taxType, true); }
+		}
 
   } catch (error) {
-    console.error("Submit Tax Payment Proof Error:", error);
-
-    alert(
-      error.message ||
-      "Gagal mengupload bukti pembayaran."
-    );
-
+    alert( error.message || "Gagal mengupload bukti pembayaran." );
   } finally {
     if (submitButton && currentTaxProofPaymentId) {
       submitButton.disabled = false;
