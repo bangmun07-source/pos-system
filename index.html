@@ -21449,6 +21449,312 @@
       </div>
     </div>
   </div>
+
+	<!-- OTHER LIABILITY DETAIL MODAL -->
+	<div id="liabilityDetailModal"
+	  class="fixed inset-0 z-[110] hidden flex items-center justify-center bg-background p-4 overflow-y-auto">
+	  <div class="w-full max-w-5xl max-h-[90vh] bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col">
+	    <!-- HEADER -->
+	    <div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+	      <div class="flex items-center gap-3">
+	        <div class="main-icon-box">
+	          <span class="material-symbols-outlined text-3xl">
+	            account_balance
+	          </span>
+	        </div>
+	
+	        <div>
+	          <h2 class="text-lg font-bold font-headline text-foreground">
+	            Liability Detail
+	          </h2>
+	          <p class="text-xs text-muted mt-1">
+	            Liability information and payment history
+	          </p>
+	        </div>
+	      </div>
+	
+	      <button type="button"
+	        onclick="closeLiabilityDetail()"
+	        class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground transition">
+	        <span class="material-symbols-outlined">close</span>
+	      </button>
+	    </div>
+	    <!-- CONTENT -->
+	    <div class="p-5 space-y-5 overflow-y-auto custom-scrollbar">
+	      <!-- LIABILITY INFORMATION -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">
+	            Liability Information
+	          </h3>
+	          <p class="text-xs text-muted mt-1">
+	            Creditor, liability type, and payment terms
+	          </p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">
+	              Liability Type
+	            </label>
+	            <div id="detailLiabilityType"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+	              -
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">
+	              Creditor
+	            </label>
+	            <div id="detailLiabilityCreditor"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+	              -
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">
+	              Branch
+	            </label>
+	            <div id="detailLiabilityBranch"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+	              -
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">
+	              Start Date
+	            </label>
+	            <div id="detailLiabilityStartDate"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+	              -
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">
+	              Due Date
+	            </label>
+	            <div id="detailLiabilityDueDate"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+	              -
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">
+	              Status
+	            </label>
+	            <div id="detailLiabilityStatus"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+	              -
+	            </div>
+	          </div>
+	
+	          <div class="md:col-span-3">
+	            <label class="block text-xs text-muted mb-2">
+	              Description
+	            </label>
+	            <div id="detailLiabilityDescription"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground whitespace-pre-wrap break-words">
+	              -
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">
+	              Interest Type
+	            </label>
+	            <div id="detailLiabilityInterestType"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+	              -
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">
+	              Interest Rate
+	            </label>
+	            <div id="detailLiabilityInterestRate"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+	              -
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">
+	              Interest Amount
+	            </label>
+	            <div id="detailLiabilityInterestAmount"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+	              Rp0
+	            </div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- LIABILITY SUMMARY -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">
+	            Liability Summary
+	          </h3>
+	          <p class="text-xs text-muted mt-1">
+	            Summary of original amount and outstanding balance
+	          </p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+	          <div class="border border-outline-variant rounded-md p-4">
+	            <p class="text-xs text-muted">Original Amount</p>
+	            <p id="detailLiabilityOriginal"
+	              class="text-xl font-semibold text-foreground mt-2">
+	              Rp0
+	            </p>
+	          </div>
+	
+	          <div class="border border-outline-variant rounded-md p-4">
+	            <p class="text-xs text-muted">Total Paid</p>
+	            <p id="detailLiabilityPaid"
+	              class="text-xl font-semibold text-foreground mt-2">
+	              Rp0
+	            </p>
+	          </div>
+	
+	          <div class="border border-outline-variant rounded-md p-4">
+	            <p class="text-xs text-muted">Outstanding</p>
+	            <p id="detailLiabilityOutstanding"
+	              class="text-xl font-semibold text-foreground mt-2">
+	              Rp0
+	            </p>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- PAYMENT HISTORY -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">
+	            Payment History
+	          </h3>
+	          <p class="text-xs text-muted mt-1">
+	            Liability payment records and supporting documents
+	          </p>
+	        </div>
+	
+	        <div class="overflow-x-auto custom-scrollbar border border-outline-variant rounded-md">
+	          <table class="w-full text-sm whitespace-nowrap">
+	            <thead>
+	              <tr class="border-b border-outline-variant uppercase tracking-wider text-muted text-xs">
+	                <th class="px-4 py-3 text-left">Date</th>
+	                <th class="px-4 py-3 text-right">Principal</th>
+	                <th class="px-4 py-3 text-right">Interest</th>
+	                <th class="px-4 py-3 text-right">Other</th>
+	                <th class="px-4 py-3 text-left">Method</th>
+	                <th class="px-4 py-3 text-right">Total</th>
+	                <th class="px-4 py-3 text-left">Proof</th>
+	                <th class="px-4 py-3 text-center">Action</th>
+	              </tr>
+	            </thead>
+	
+	            <tbody id="liabilityPaymentHistoryBody"
+	              class="divide-y divide-outline-variant">
+	              <tr>
+	                <td colspan="8"
+	                  class="px-4 py-8 text-center text-muted">
+	                  No payment history
+	                </td>
+	              </tr>
+	            </tbody>
+	          </table>
+	        </div>
+	
+	        <div id="liabilityPaymentHistoryPagination"
+	          class="flex items-center justify-between gap-3 p-3 border border-outline-variant border-t-0 rounded-b-md">
+	        </div>
+	        <!-- PAYMENT DETAIL -->
+	        <div id="liabilityPaymentDetailContainer"
+	          class="hidden mt-4 p-4 border border-outline-variant rounded-md space-y-4">
+	          <div class="pb-3 border-b border-outline-variant">
+	            <h4 class="text-sm font-semibold text-foreground">
+	              Payment Information
+	            </h4>
+	            <p class="text-xs text-muted mt-1">
+	              Additional payment reference and account details
+	            </p>
+	          </div>
+	
+	          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+	            <div>
+	              <label class="block text-xs text-muted mb-2">
+	                Payment ID
+	              </label>
+	              <div id="detailLiabilityPaymentId"
+	                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground break-all">
+	                -
+	              </div>
+	            </div>
+	
+	            <div>
+	              <label class="block text-xs text-muted mb-2">
+	                Reference Number
+	              </label>
+	              <div id="detailLiabilityPaymentReference"
+	                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+	                -
+	              </div>
+	            </div>
+	
+	            <div class="md:col-span-2">
+	              <label class="block text-xs text-muted mb-2">
+	                Note
+	              </label>
+	              <div id="detailLiabilityPaymentNote"
+	                class="min-h-20 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground whitespace-pre-wrap break-words">
+	                -
+	              </div>
+	            </div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- PAYMENT PROOF PREVIEW -->
+	      <div id="liabilityPaymentProofViewContainer"
+	        class="hidden border border-outline-variant rounded-md overflow-hidden">
+	        <div class="p-4 border-b border-outline-variant flex items-center justify-between gap-3">
+	          <div>
+	            <h3 class="text-sm font-semibold text-foreground">
+	              Payment Proof
+	            </h3>
+	            <p id="liabilityPaymentProofViewName"
+	              class="text-xs text-muted mt-1 break-all">
+	              -
+	            </p>
+	          </div>
+	
+	          <button type="button"
+	            onclick="closeLiabilityPaymentProofView()"
+	            class="w-8 h-8 flex items-center justify-center text-muted hover:text-foreground">
+	            <span class="material-symbols-outlined">close</span>
+	          </button>
+	        </div>
+	
+	        <div id="liabilityPaymentProofViewContent"
+	          class="p-4 bg-surface min-h-[200px] flex items-center justify-center">
+	        </div>
+	      </div>
+	    </div>
+	    <!-- FOOTER -->
+	    <div class="p-5 border-t border-outline-variant flex items-center justify-end shrink-0">
+	      <button type="button"
+	        onclick="closeLiabilityDetail()"
+	        class="h-10 px-4 text-sm font-medium text-muted hover:text-foreground transition">
+	        Close
+	      </button>
+	    </div>
+	  </div>
+	</div>
+	
 	<!-- EMPLOYEE HEALTH CONTRIBUTION DETAIL MODAL -->
 	<div id="employeeHealthDetailModal"
 	  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
