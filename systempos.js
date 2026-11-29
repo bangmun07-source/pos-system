@@ -32003,7 +32003,7 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
       if (!payments.length) {
         paymentBody.innerHTML = `
           <tr>
-            <td colspan="7" class="px-4 py-6 text-center text-muted">
+            <td colspan="8" class="px-4 py-6 text-center text-muted">
               No payment history found.
             </td>
           </tr>
@@ -32026,8 +32026,9 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
 
         return `
           <tr class="border-b border-outline-variant">
-            <td class="px-4 py-3 whitespace-nowrap"> ${escapeHTML(formatDate(payment.Payment_Date))} </td>
-            <td class="px-4 py-3"> ${escapeHTML(getTaxOutletName(payment.Branch_ID))} </td>
+						<td class="px-4 py-3 whitespace-nowrap"> ${escapeHTML(formatDate(payment.Payment_Date))} </td>
+						<td class="px-4 py-3 whitespace-nowrap"> ${escapeHTML(formatDate(payment.Tax_Period))} </td>
+						<td class="px-4 py-3"> ${escapeHTML(getTaxOutletName(payment.Branch_ID))} </td>
             <td class="px-4 py-3"> ${escapeHTML(payment.Tax_Type)} </td>
             <td class="px-4 py-3"> ${escapeHTML(payment.Payment_Method || "-")} </td>
             <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatMoney(payment.Amount)} </td>
