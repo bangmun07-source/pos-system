@@ -12424,24 +12424,13 @@ async function loadAnalyticsPage() {
   analyticsLoading = true;
 
   try {
-    const startEl =
-      document.getElementById(
-        "analyticsStartDate"
-      );
-
-    const endEl =
-      document.getElementById(
-        "analyticsEndDate"
-      );
-
-    if (!startEl || !endEl) {
-      return;
-    }
+    const startEl = document.getElementById( "analyticsStartDate" );
+    const endEl = document.getElementById( "analyticsEndDate" );
+    if (!startEl || !endEl) { return; }
+		
     const startDate = startEl.value;
     const endDate = endEl.value;
-    if (!startDate || !endDate) {
-      return;
-    }
+    if (!startDate || !endDate) { return; }
 
     const cacheKey =
       JSON.stringify({
@@ -12451,13 +12440,8 @@ async function loadAnalyticsPage() {
       });
 
     // CACHE
-    if (
-      state.analyticsData &&
-      state.analyticsFilter === cacheKey
-    ) {
-      renderAnalyticsPageData(
-        state.analyticsData
-      );
+    if ( state.analyticsData && state.analyticsFilter === cacheKey
+    ) { renderAnalyticsPageData( state.analyticsData );
       return;
     }
 
@@ -12470,11 +12454,7 @@ async function loadAnalyticsPage() {
       );
 
     // VALIDASI
-    if (!res) {
-      throw new Error(
-        "Data analytics tidak ditemukan"
-      );
-    }
+    if (!res) { throw new Error( "Data analytics tidak ditemukan" ); }
     // CACHE
     state.analyticsData = res;
     state.analyticsFilter = cacheKey;
@@ -12482,15 +12462,9 @@ async function loadAnalyticsPage() {
   }
 
   catch (err) {
-    showToast(
-      err?.message ||
-      "Gagal load analytics",
-      "error"
-    );
+    showToast( err?.message || "Gagal load analytics", "error" );
   }
-  finally {
-    analyticsLoading = false;
-  }
+  finally { analyticsLoading = false; }
 }
 	
 function renderAnalyticsPageData(data){
@@ -35588,9 +35562,9 @@ function renderLiabilities() {
 		const outstanding = formatRupiah(item.outstanding_principal);
 		const status = String( item.status || "ACTIVE" ).toUpperCase();
 
-		let statusClass = "text-blue-400";
-		if (status === "PAID") { statusClass = "text-emerald-400"; }
-		if (status === "CANCELLED") { statusClass = "text-red-400"; }
+		let statusClass = "text-blue-700";
+		if (status === "PAID") { statusClass = "text-emerald-700"; }
+		if (status === "CANCELLED") { statusClass = "text-red-700"; }
 
 		return `
 			<tr class="border-b border-outline-variant hover:bg-outline-variant">
@@ -35606,7 +35580,7 @@ function renderLiabilities() {
 				<td class="px-5 py-3 text-right text-on-surface"> ${paid} </td>
 				<td class="px-5 py-3 text-right font-semibold text-on-surface"> ${outstanding} </td>
 				<td class="px-5 py-3 text-center">
-					<span class="liability-status inline-flex text-center px-2.5 py-1 text-sm font-medium ${statusClass}">
+					<span class="liability-status inline-flex text-center px-2.5 py-1 text-xs font-medium ${statusClass}">
 						${status}
 					</span>
 				</td>
