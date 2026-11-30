@@ -15539,8 +15539,6 @@ function closeExpenseReceipt() {
 }
 
 
-
-
 let selectedExpenseIndex = null;
 function showExpenseMenu(event, index) {
   event.stopPropagation();
@@ -15627,16 +15625,13 @@ function openExpenseDetails() {
 
 
 function showExpenseStatusModal(expense) {
-	let modal = document.getElementById("expense-status-modal");
-	if (!modal) {
-		const template = document.getElementById("expenseStatusModalTemplate");
-		document.body.appendChild(template.content.cloneNode(true));
-		modal = document.getElementById("expense-status-modal");
-	}
+	const modal = document.getElementById("expense-status-modal");
+	if (!modal) return;
 
-	document.getElementById("expenseStatusRef").textContent = expense.refId;
-	document.getElementById("expenseCurrentStatus").textContent = expense.status;
-	document.getElementById("expenseNewStatus").value = expense.status;
+	document.getElementById("expenseStatusRef").textContent = expense.refId || "-";
+	document.getElementById("expenseCurrentStatus").textContent = expense.status || "-";
+	document.getElementById("expenseNewStatus").value = expense.status || "Pending";
+
 	modal.classList.remove("hidden");
 	modal.classList.add("flex");
 }
@@ -15644,19 +15639,15 @@ function showExpenseStatusModal(expense) {
 async function saveExpenseStatus() {
   const expense = expenseData[selectedExpenseIndex];
   if (!expense) return;
+	
   const newStatus = document.getElementById( "expenseNewStatus" ).value;
-
-  if (newStatus === expense.status) {
-    showToast( "Status tidak berubah.", "info" );
-    return; }
+  if (newStatus === expense.status) { showToast( "Status tidak berubah.", "info" ); return; }
 
   try {
     const res = await updateExpenseStatusRPC( expense.refId, newStatus );
-
     if (!res?.success) { showToast( res?.message || "Gagal memperbarui status.", "error" ); return; }
 
     showToast( "Status berhasil diperbarui.", "success" );
-
     closeExpenseStatusModal();
     // CLEAR CACHE
     state.cashFlowData = null;
@@ -15677,7 +15668,9 @@ async function saveExpenseStatus() {
 function closeExpenseStatusModal() {
 	const modal = document.getElementById("expense-status-modal");
 	if (!modal) return;
-	modal.remove();
+
+	modal.classList.remove("flex");
+	modal.classList.add("hidden");
 }
 
 function openExpenseStatusModal() {
