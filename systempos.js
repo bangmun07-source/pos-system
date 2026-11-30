@@ -15107,16 +15107,11 @@ function getExpenseFilters() {
 function initExpenseSettingPage() {
   loadExpenseBranches("expenseBranchFilter");
   loadExpenseDashboard();
-  document .getElementById( "expenseSearchInput" )
-    ?.addEventListener( "input", filterExpenseTable );
-  document .getElementById( "expenseCategoryFilter" )
-    ?.addEventListener( "change", filterExpenseTable );
-  document .getElementById( "expenseStatusFilter" )
-    ?.addEventListener( "change", filterExpenseTable );
-  document .getElementById("expenseStartDate")
-	  ?.addEventListener( "change", filterExpenseTable );
-	document .getElementById("expenseEndDate")
-	  ?.addEventListener( "change", filterExpenseTable );
+  document .getElementById( "expenseSearchInput" ) ?.addEventListener( "input", filterExpenseTable );
+  document .getElementById( "expenseCategoryFilter" ) ?.addEventListener( "change", filterExpenseTable );
+  document .getElementById( "expenseStatusFilter" ) ?.addEventListener( "change", filterExpenseTable );
+  document .getElementById("expenseStartDate") ?.addEventListener( "change", filterExpenseTable );
+	document .getElementById("expenseEndDate") ?.addEventListener( "change", filterExpenseTable );
   document .getElementById( "expenseBranchFilter" )
     ?.addEventListener( "change",
       async () => {
@@ -15153,9 +15148,7 @@ function openBudgetModal() {
 
 function closeBudgetModal(){
   const modal = document.getElementById("budgetModal");
-  if(modal){
-    modal.remove();
-  }
+  if(modal){ modal.remove(); }
 }
 
 function applyExpenseDashboard(data){
@@ -15181,22 +15174,15 @@ async function loadExpenseDashboard() {
   filter.loginBranchId = state.branchId;
   const filterKey = JSON.stringify(filter);
   // CACHE HIT
-  if (
-    state.expenseDashboardData &&
-    state.expenseDashboardFilter === filterKey
-  ) {
-    loadExpenseBranches("expenseBranchFilter");
+  if ( state.expenseDashboardData && state.expenseDashboardFilter === filterKey
+  ) { loadExpenseBranches("expenseBranchFilter");
     loadOtherIncomeBranches("otherIncomeBranchFilter");
     applyExpenseDashboard(state.expenseDashboardData);
     return;
   }
 
   try {
-    const data =
-      await getExpenseDashboardRPC(
-        filter
-      );
-
+    const data = await getExpenseDashboardRPC( filter );
     // CACHE
     state.expenseDashboardData =data;
     state.expenseDashboardFilter =filterKey;
@@ -15246,17 +15232,12 @@ document.addEventListener("input",function(e){
 });
 
 function updateExpenseAIInsight(filteredData) {
-  const el =
-    document.getElementById(
-      "expenseAIInsight"
-    );
+  const el = document.getElementById( "expenseAIInsight" );
 
   if (!el) return;
+	
   const data = filteredData || allExpenseData || [];
-
-  if (!data.length) {
-    el.innerHTML = "Belum ada data pengeluaran pada periode yang dipilih.";
-    return; }
+  if (!data.length) { el.innerHTML = "Belum ada data pengeluaran pada periode yang dipilih."; return; }
 
   const totalExpense = data.reduce( (sum, item) => sum + Number(item.amount || 0), 0 );
   const transactionCount = data.length;
@@ -15343,14 +15324,13 @@ function updateExpenseAIInsight(filteredData) {
 
     if (
       categoryPercentage >= 50
-    ) {
-      insight +=
+    ) { insight +=
         ` Kategori <b>${biggestCategory[0]}</b> ` +
         `menyumbang lebih dari setengah total pengeluaran. ` +
         `<b>Masukan:</b> Pertimbangkan untuk mengevaluasi ` +
         `komponen biaya pada kategori tersebut.`;
-    } else if (
-      categoryPercentage >= 35
+    } else if ( 
+			categoryPercentage >= 35
     ) {
       insight +=
         ` <b>Masukan:</b> Pengeluaran cukup terkonsentrasi ` +
@@ -15359,47 +15339,34 @@ function updateExpenseAIInsight(filteredData) {
     }
   }
   // BUDGET INSIGHT
-  if (
-    budgetPercentage !== null
-  ) {
-    if (
-      budgetPercentage >= 100
-    ) {
-      insight +=
+  if ( budgetPercentage !== null
+  ) { 
+		if ( budgetPercentage >= 100
+    ) { insight +=
         ` <b>Masukan:</b> Pengeluaran sudah melewati ` +
         `budget. Prioritaskan evaluasi terhadap pengeluaran ` +
         `yang tidak mendesak sebelum menambah biaya baru.`;
 
-    } else if (
-      budgetPercentage >= 80
-    ) {
-      insight +=
+    } else if ( budgetPercentage >= 80
+    ) { insight +=
         ` <b>Masukan:</b> Penggunaan budget sudah cukup tinggi. ` +
         `Sebaiknya pantau pengeluaran berikutnya agar ` +
         `tidak melewati batas.`;
-    } else if (
-      budgetPercentage <= 50
-    ) {
-      insight +=
+    } else if ( budgetPercentage <= 50
+    ) { insight +=
         ` <b>Masukan:</b> Penggunaan budget masih relatif rendah, ` +
         `sehingga ruang pengeluaran masih cukup tersedia.`;
     }
   }
   // POLA TRANSAKSI
-  if (
-    transactionCount >= 20 &&
-    averageExpense < 100000
-  ) {
-    insight +=
+  if ( transactionCount >= 20 && averageExpense < 100000
+  ) { insight +=
       ` <b>Masukan:</b> Jumlah transaksi pengeluaran cukup banyak ` +
       `dengan nilai rata-rata relatif kecil. ` +
       `Periksa pengeluaran kecil yang berulang karena ` +
       `akumulasinya dapat menjadi signifikan.`;
-  } else if (
-    transactionCount <= 5 &&
-    averageExpense > 1000000
-  ) {
-    insight +=
+  } else if ( transactionCount <= 5 && averageExpense > 1000000
+  ) { insight +=
       ` <b>Masukan:</b> Jumlah transaksi relatif sedikit, ` +
       `tetapi nilai rata-ratanya cukup besar. ` +
       `Sebaiknya berikan perhatian khusus pada setiap ` +
@@ -15407,25 +15374,17 @@ function updateExpenseAIInsight(filteredData) {
   }
   // PAYMENT METHOD
   if (dominantPayment) {
-    const paymentPercentage =
-      ( dominantPayment[1] / transactionCount ) * 100;
-
-    if (
-      paymentPercentage >= 70
-    ) {
-      insight +=
+    const paymentPercentage = ( dominantPayment[1] / transactionCount ) * 100;
+    if ( paymentPercentage >= 70
+    ) { insight +=
         ` Sebagian besar transaksi menggunakan ` +
         `<b>${dominantPayment[0]}</b> ` +
         `(${paymentPercentage.toFixed(0)}% dari transaksi).`;
     }
   }
   // KONDISI NORMAL
-  if (
-    budgetPercentage !== null &&
-    budgetPercentage < 80 &&
-    (!biggestCategory || ( biggestCategory[1] / totalExpense ) < 0.5)
-  ) {
-    insight +=
+  if ( budgetPercentage !== null && budgetPercentage < 80 && (!biggestCategory || ( biggestCategory[1] / totalExpense ) < 0.5)
+  ) { insight +=
       ` <b>Masukan:</b> Pola pengeluaran saat ini ` +
       `masih terlihat cukup terkendali. ` +
       `Pertahankan pemantauan terutama pada kategori ` +
@@ -15456,9 +15415,7 @@ async function saveExpenseBudget() {
     state.expenseDashboardData = null;
     state.expenseDashboardFilter = null;
     await loadExpenseDashboard();
-    showToast(
-      "Budget berhasil disimpan."
-    );
+    showToast( "Budget berhasil disimpan." );
   }
   catch (err) {
     showToast( err?.message || "Gagal menyimpan budget.", "error" );
@@ -15489,70 +15446,33 @@ function renderExpenseTable(data) {
 
   data.forEach((item, index) => {
     const amount = Number(item.amount || 0);
-    const statusColor =
-      item.status === "Paid"
-        ? "text-on-surface"
-        : item.status === "Pending"
-        ? "text-secondary"
-        : "text-error";
+    const statusColor = 
+			item.status === "Paid"
+			? "text-on-surface"
+			: item.status === "Pending"
+			? "text-secondary"
+			: "text-error";
 
     table.innerHTML += `
       <tr class="border-b border-outline-variant hover:bg-outline-variant transition-colors">
         <td class="px-5 py-4 whitespace-nowrap">
-          <p class="font-bold text-on-surface">
-            ${formatDate(item.tanggal)}
-          </p>
-
-          <p class="text-[10px] text-on-surface-variant mt-0.5">
-            ${item.refId || "-"}
-          </p>
+          <p class="font-bold text-on-surface"> ${formatDate(item.tanggal)} </p>
+          <p class="text-[10px] text-on-surface-variant mt-0.5"> ${item.refId || "-"} </p>
         </td>
-
-        <td class="px-5 py-4 font-medium text-on-surface">
-          ${item.description || "-"}
-        </td>
-
+        <td class="px-5 py-4 font-medium text-on-surface"> ${item.description || "-"} </td>
         <td class="px-5 py-4">
-          <span class="px-2 py-0.5 text-xs text-on-surface uppercase font-headline font-bold tracking-[0.20em]">
-            ${item.category || "-"}
-          </span>
+          <span class="px-2 py-0.5 text-xs text-on-surface uppercase font-headline font-bold tracking-[0.20em]"> ${item.category || "-"} </span>
         </td>
-
-        <td class="px-5 py-4 text-on-surface-variant text-center">
-          ${item.paymentMethod || "-"}
-        </td>
-
-        <td class="px-5 py-4 font-bold text-on-surface text-sm whitespace-nowra">
-          Rp ${amount.toLocaleString("id-ID")}
-        </td>
-
-        <td class="px-5 py-4 text-center">
-          <div class="flex items-center gap-1.5 ${statusColor}">
-            <span class="w-1.5 h-1.5 rounded-md bg-current"></span>
-
-            <span class="font-bold text-[9px] uppercase tracking-wide">
-              ${item.status || "-"}
-            </span>
-          </div>
-        </td>
-
+        <td class="px-5 py-4 text-on-surface-variant text-center"> ${item.paymentMethod || "-"} </td>
+        <td class="px-5 py-4 font-bold text-on-surface text-sm whitespace-nowra"> Rp ${amount.toLocaleString("id-ID")} </td>
         <td class="px-5 py-4 text-right">
-          <div class="flex justify-end gap-3">
-            <button onclick="showExpenseReceipt(${index})"
-              class="text-on-surface-variant hover:text-on-surface transition-colors">
-              <span class="material-symbols-outlined text-lg">
-                receipt_long
-              </span>
-            </button>
-
-            <button onclick="showExpenseMenu(event, ${index})"
-              class="text-on-surface-variant hover:text-on-surface transition-colors">
-              <span class="material-symbols-outlined text-lg">
-                more_vert
-              </span>
-            </button>
-          </div>
-        </td>
+				  <button type="button"
+				    onclick="showExpenseMenu(event, ${index})"
+				    class="w-9 h-9 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:bg-background-high hover:text-on-surface transition-colors"
+				    title="Actions" >
+				    <span class="material-symbols-outlined text-xl">more_vert</span>
+				  </button>
+				</td>
       </tr>
     `;
   });
@@ -15565,9 +15485,9 @@ function showExpenseReceipt(index) {
 	if (!expense) return;
 	let modal = document.getElementById("expense-receipt-modal");
 	if (!modal) {
-			const template = document.getElementById("expense-receipt-modal-template");
-			document.body.appendChild(template.content.cloneNode(true));
-			modal = document.getElementById("expense-receipt-modal");
+		const template = document.getElementById("expense-receipt-modal-template");
+		document.body.appendChild(template.content.cloneNode(true));
+		modal = document.getElementById("expense-receipt-modal");
 	}
 	// Isi Data
 	document.getElementById("receipt-ref").textContent = expense.refId || "-";
@@ -15605,31 +15525,97 @@ function showExpenseReceipt(index) {
 }
 
 function closeExpenseReceipt() {
-    const modal = document.getElementById("expense-receipt-modal");
-    if (!modal) return;
-    modal.classList.remove("flex");
-    modal.classList.add("hidden");
+	const modal = document.getElementById("expense-receipt-modal");
+	if (!modal) return;
+	modal.classList.remove("flex");
+	modal.classList.add("hidden");
 }
+
 
 let selectedExpenseIndex = null;
 function showExpenseMenu(event, index) {
-	event.stopPropagation();
-	selectedExpenseIndex = index;
-	let modal = document.getElementById("expense-action-modal");
-	if (!modal) {
-		const template = document.getElementById("expenseActionModalTemplate");
-		document.body.appendChild(template.content.cloneNode(true));
-		modal = document.getElementById("expense-action-modal");
-	}
-	modal.classList.remove("hidden");
-	modal.classList.add("flex");
+  event.stopPropagation();
+  selectedExpenseIndex = index;
+  // Hapus menu sebelumnya jika masih terbuka
+  closeExpenseMenu();
+
+  const button = event.currentTarget;
+  const rect = button.getBoundingClientRect();
+  const menuWidth = 220;
+  const menuHeight = 170;
+
+  let left = rect.right - menuWidth;
+  let top = rect.bottom + 6;
+
+  // Jaga agar menu tidak keluar layar
+  left = Math.max(8, Math.min(left, window.innerWidth - menuWidth - 8));
+
+  if (top + menuHeight > window.innerHeight - 8) { top = rect.top - menuHeight - 6; }
+
+  top = Math.max(8, top);
+
+  const layer = document.createElement("div");
+  layer.id = "expense-action-menu-layer";
+  layer.className = "fixed inset-0 z-[70]";
+
+  layer.innerHTML = `
+    <div onclick="closeExpenseMenu()"
+      class="absolute inset-0" ></div>
+
+    <div id="expense-action-menu"
+      class="fixed z-[71] w-[220px] bg-background border border-outline-variant rounded-md shadow-[0_4px_16px_rgba(0,0,0,0.18)] p-1.5"
+      style="top:${top}px; left:${left}px;"
+      onclick="event.stopPropagation()" >
+
+      <!-- VIEW DETAILS -->
+      <button type="button"
+        onclick="openExpenseDetails()"
+        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left text-sm text-on-surface hover:bg-background-high transition" >
+        <span class="material-symbols-outlined text-lg">
+          receipt_long
+        </span>
+        <span>View Details</span>
+      </button>
+
+      <!-- ATTACHMENT -->
+      <button type="button"
+        onclick="viewExpenseAttachment()"
+        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left text-sm text-on-surface hover:bg-background-high transition" >
+        <span class="material-symbols-outlined text-lg">
+          attach_file
+        </span>
+        <span>Attachment</span>
+      </button>
+
+      <div class="border-t border-outline-variant my-1"></div>
+
+      <!-- CHANGE STATUS -->
+      <button type="button"
+        onclick="openExpenseStatusModal()"
+        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left text-sm text-on-surface hover:bg-background-high transition" >
+        <span class="material-symbols-outlined text-lg">
+          published_with_changes
+        </span>
+        <span>Change Status</span>
+      </button>
+
+    </div>
+  `;
+
+  document.body.appendChild(layer);
 }
 
 function closeExpenseMenu() {
-    const modal = document.getElementById("expense-action-modal");
-    if (!modal) return;
-    modal.remove();
+  document.getElementById("expense-action-menu-layer")?.remove();
 }
+
+function openExpenseDetails() {
+  const index = selectedExpenseIndex;
+  if (index === null || !expenseData[index]) return;
+  closeExpenseMenu();
+  showExpenseReceipt(index);
+}
+
 
 function showExpenseStatusModal(expense) {
 	let modal = document.getElementById("expense-status-modal");
@@ -15656,15 +15642,9 @@ async function saveExpenseStatus() {
     return; }
 
   try {
-    const res =
-      await updateExpenseStatusRPC(
-        expense.refId,
-        newStatus
-      );
+    const res = await updateExpenseStatusRPC( expense.refId, newStatus );
 
-    if (!res?.success) {
-      showToast( res?.message || "Gagal memperbarui status.", "error"
-      ); return; }
+    if (!res?.success) { showToast( res?.message || "Gagal memperbarui status.", "error" ); return; }
 
     showToast( "Status berhasil diperbarui.", "success" );
 
@@ -15686,36 +15666,33 @@ async function saveExpenseStatus() {
 }
 	
 function closeExpenseStatusModal() {
-    const modal = document.getElementById("expense-status-modal");
-    if (!modal) return;
-    modal.remove();
+	const modal = document.getElementById("expense-status-modal");
+	if (!modal) return;
+	modal.remove();
 }
 
 function openExpenseStatusModal() {
-    const expense = expenseData[selectedExpenseIndex];
-    if (!expense) return;
-    closeExpenseMenu();
-    showExpenseStatusModal(expense);
+	const expense = expenseData[selectedExpenseIndex];
+	if (!expense) return;
+	closeExpenseMenu();
+	showExpenseStatusModal(expense);
 }
 
 function viewExpenseAttachment() {
 	const expense = expenseData[selectedExpenseIndex];
 	if (!expense) return;
+	
 	closeExpenseMenu();
-	let modal =
-			document.getElementById(
-					"expense-attachment-modal"
-			);
+	let modal = document.getElementById( "expense-attachment-modal" );
 	if (!modal) {
-			const template = document.getElementById("expenseAttachmentModalTemplate");
-			document.body.appendChild(template.content.cloneNode(true));
-			modal = document.getElementById("expense-attachment-modal");
+		const template = document.getElementById("expenseAttachmentModalTemplate");
+		document.body.appendChild(template.content.cloneNode(true));
+		modal = document.getElementById("expense-attachment-modal");
 	}
+	
 	const ref = document.getElementById("attachmentRef");
-	if (ref) {
-			ref.textContent =
-					expense.refId || "-";
-	}
+	if (ref) { ref.textContent = expense.refId || "-"; }
+	
 	const file = document.getElementById("expenseAttachmentFile");
 	if (file) {
 		if (expense.Attachment_URL) {
