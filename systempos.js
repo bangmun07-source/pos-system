@@ -24347,7 +24347,7 @@ function renderAssetPurchasePaymentHistory(payments) {
 	if (pagination) { pagination.innerHTML = ` <span class="text-xs text-muted">0 payments</span> `; } return; }
 
   tbody.innerHTML = payments.map(payment => {
-    const proofName = payment.Proof_Name || "";
+    const proofName = payment.Payment_Proof_Name || "";
     return `
       <tr class="border-b border-outline-variant hover:bg-outline-variant">
         <td class="px-4 py-3 text-muted"> ${formatAssetPurchaseDate(payment.Payment_Date)} </td>
@@ -24359,8 +24359,8 @@ function renderAssetPurchasePaymentHistory(payments) {
 						? `<button type="button"
 								onclick="previewAssetPurchasePaymentProof('${escapeHtmlAssetPurchase(payment.Payment_ID)}')"
 								class="text-xs text-green-700 hover:text-green-800 hover:underline text-left truncate max-w-[160px]"
-								title="Preview ${escapeHtmlAssetPurchase(proofName)}">
-								${escapeHtmlAssetPurchase(proofName)}
+								title="Preview ${escapeHtmlAssetPurchase(payment.Payment_Proof_Name)}">
+								${escapeHtmlAssetPurchase(payment.Payment_Proof_Name)}
 							</button>`
 						: `<span class="text-xs text-muted">No proof</span>`
 					}
@@ -24381,9 +24381,9 @@ function renderAssetPurchasePaymentHistory(payments) {
 				    <button type="button"
 				      onclick="openAssetPurchasePaymentProof('${escapeHtmlAssetPurchase(payment.Payment_ID)}')"
 				      class="inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:text-on-surface transition"
-				      title="${payment.Proof_Path ? "Replace Proof" : "Submit Proof"}">
+				      title="${payment.Payment_Proof_Path ? "Replace Proof" : "Submit Proof"}">
 				      <span class="material-symbols-outlined text-2xl">
-				        ${payment.Proof_Path ? "edit" : "upload_file"}
+				        ${payment.Payment_Proof_Path ? "edit" : "upload_file"}
 				      </span>
 				    </button>
 				  </div>
@@ -24419,6 +24419,137 @@ function closeAssetPurchasePaymentProofView() {
   if (container) container.classList.add("hidden");
   if (content) content.innerHTML = "";
   if (name) name.textContent = "";
+}
+
+// UPLOAD / REPLACE ASSET PAYMENT PROOF
+async function openAssetPurchasePaymentProof(paymentId) {
+  const payment = currentAssetPurchasePayments.find(item => String(item.Payment_ID) === String(paymentId));
+  if (!payment) { alert("Data pembayaran tidak ditemukan."); return; }
+
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".pdf,.jpg,.jpeg,.png,.webp";
+  input.style.display = "none";
+
+  document.body.appendChild(input);
+
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    input.remove();
+    if (!file) return;
+
+    const allowedTypes = [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) { alert("Format file harus PDF, JPG, PNG, atau WEBP."); return; }
+    if (file.size <= 0 || file.size > 5 * 1024 * 1024) { alert("Ukuran file maksimal 5 MB."); return; }
+
+    const sessionId = localStorage.getItem("pos_session_id");
+    if (!sessionId) { alert("Session tidak ditemukan. Silakan login kembali."); return; }
+
+    const formData = new FormData();
+    formData.append("action", "upload");
+    formData.append("session_id", sessionId);
+    formData.append("payment_type", "ASSET");
+    formData.append("payment_id", paymentId);
+    formData.append("original_name", file.name);
+    formData.append("file", file);
+
+    try {
+      const { data, error } = await supabaseClient.functions.invoke(
+        "tax-payment-proof",
+        { body: formData }
+      );
+
+      if (error) throw error;
+      if (!data?.success) { throw new Error(data?.message || "Gagal mengupload bukti pembayaran."); }
+
+      alert("Bukti pembayaran berhasil diupload.");
+
+      // Refresh detail agar data bukti terbaru ditampilkan
+      if (currentAssetPurchaseDetail?.Purchase_ID) {
+        await openAssetPurchaseDetail( currentAssetPurchaseDetail.Purchase_ID );
+      }
+    } catch (error) {
+      console.error("Asset payment proof upload error:", error);
+      alert(error?.message || "Gagal mengupload bukti pembayaran.");
+    }
+  });
+  input.click();
+}
+
+// PREVIEW ASSET PAYMENT PROOF
+async function previewAssetPurchasePaymentProof(paymentId) {
+  const payment = currentAssetPurchasePayments.find(item => String(item.Payment_ID) === String(paymentId));
+  if (!payment) { alert("Data pembayaran tidak ditemukan."); return; }
+
+  const sessionId = localStorage.getItem("pos_session_id");
+  if (!sessionId) { alert("Session tidak ditemukan. Silakan login kembali."); return; }
+
+  const container = document.getElementById( "assetPurchasePaymentProofViewContainer" );
+  const content = document.getElementById( "assetPurchasePaymentProofViewContent" );
+  const name = document.getElementById( "assetPurchasePaymentProofViewName" );
+
+  if (!container || !content || !name) return;
+
+  content.innerHTML = `
+    <div class="py-10 text-center text-muted">
+      Loading preview...
+    </div>
+  `;
+
+  name.textContent = "Loading...";
+  container.classList.remove("hidden");
+
+  try {
+    const formData = new FormData();
+    formData.append("action", "preview");
+    formData.append("session_id", sessionId);
+    formData.append("payment_type", "ASSET");
+    formData.append("payment_id", paymentId);
+    const { data, error } = await supabaseClient.functions.invoke(
+      "tax-payment-proof",
+      { body: formData }
+    );
+
+    if (error) throw error;
+    if (!data?.success || !data?.signed_url) { throw new Error(data?.message || "Gagal membuat preview."); }
+
+    name.textContent = data.file_name || "Payment Proof";
+    content.innerHTML = "";
+
+    const fileName = String(data.file_name || "").toLowerCase();
+    if (fileName.endsWith(".pdf")) {
+      const iframe = document.createElement("iframe");
+      iframe.src = data.signed_url;
+      iframe.className = "w-full rounded-md border border-outline-variant";
+      iframe.style.height = "65vh";
+      iframe.title = "Payment Proof PDF";
+
+      content.appendChild(iframe);
+
+    } else {
+      const image = document.createElement("img");
+      image.src = data.signed_url;
+      image.alt = data.file_name || "Payment Proof";
+      image.className = "max-w-full max-h-[65vh] mx-auto object-contain";
+      content.appendChild(image);
+    }
+  } catch (error) {
+    console.error("Asset payment proof preview error:", error);
+    name.textContent = "Preview gagal";
+    content.innerHTML = `
+      <div class="py-10 text-center text-error">
+        ${escapeHtmlAssetPurchase(
+          error?.message || "Gagal membuka bukti pembayaran."
+        )}
+      </div>
+    `;
+  }
 }
 
 // CLOSE DETAIL
@@ -24636,7 +24767,6 @@ async function saveAssetPurchasePayment() {
     }
   }
 }
-
 
 function closeAssetPurchasePaymentModal() {
   const modal = document.getElementById("assetPurchasePaymentModal");
