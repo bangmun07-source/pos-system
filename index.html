@@ -9924,7 +9924,351 @@
 			    </div>
 			  </div>
 			</div>
-
+			<!-- EXPENSE ATTACHMENT MODAL -->
+			<div id="expense-attachment-modal"
+			  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
+			  <div onclick="event.stopPropagation()"
+			    class="w-full max-w-lg bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col">
+			    <!-- HEADER -->
+			    <div class="p-5 border-b border-outline-variant flex items-center justify-between">
+			      <div class="flex items-center gap-3">
+			        <div class="main-icon-box">
+			          <span class="material-symbols-outlined text-2xl">attach_file</span>
+			        </div>
+			
+			        <div>
+			          <h2 class="text-lg font-headline font-bold text-on-surface">
+			            Attachment
+			          </h2>
+			          <p class="text-xs text-on-surface-variant mt-1">
+			            Manage expense documents
+			          </p>
+			        </div>
+			      </div>
+			
+			      <button type="button"
+			        onclick="closeExpenseAttachmentModal()"
+			        class="w-9 h-9 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-background-high hover:text-on-surface transition">
+			        <span class="material-symbols-outlined">close</span>
+			      </button>
+			    </div>
+			    <!-- BODY -->
+			    <div class="p-5 space-y-4">
+			      <!-- ATTACHMENT INFORMATION -->
+			      <section class="border border-outline-variant rounded-md p-4 space-y-2">
+			        <h3 class="text-sm font-semibold text-on-surface">
+			          Expense Information
+			        </h3>
+			
+			        <div>
+			          <p class="text-xs text-on-surface-variant uppercase tracking-wider">
+			            Reference ID
+			          </p>
+			          <p id="attachmentRef"
+			            class="text-sm font-medium text-on-surface mt-1 break-all">
+			            -
+			          </p>
+			        </div>
+			      </section>
+			      <!-- VIEW ATTACHMENT -->
+			      <button type="button"
+			        onclick="openExpenseAttachmentFile()"
+			        class="w-full flex items-center justify-between p-4 border border-outline-variant rounded-md hover:bg-background-high transition group">
+			        <div class="flex items-center gap-3">
+			          <div class="w-10 h-10 rounded-md bg-background-high flex items-center justify-center text-on-surface">
+			            <span class="material-symbols-outlined">visibility</span>
+			          </div>
+			
+			          <div class="text-left">
+			            <p class="text-sm text-on-surface font-medium">
+			              View Attachment
+			            </p>
+			            <p class="text-xs text-on-surface-variant mt-1">
+			              Open invoice or receipt file
+			            </p>
+			          </div>
+			        </div>
+			
+			        <span class="material-symbols-outlined text-outline/50 group-hover:text-on-surface">
+			          chevron_right
+			        </span>
+			      </button>
+			      <!-- ADD ATTACHMENT -->
+			      <button type="button"
+			        onclick="openExpenseAddAttachmentModal()"
+			        class="w-full flex items-center justify-between p-4 border border-outline-variant rounded-md hover:bg-background-high transition group">
+			        <div class="flex items-center gap-3">
+			          <div class="w-10 h-10 rounded-md bg-background-high flex items-center justify-center text-on-surface">
+			            <span class="material-symbols-outlined">upload_file</span>
+			          </div>
+			
+			          <div class="text-left">
+			            <p class="text-sm text-on-surface font-medium">
+			              Add Attachment
+			            </p>
+			            <p class="text-xs text-on-surface-variant mt-1">
+			              Upload invoice or payment proof
+			            </p>
+			          </div>
+			        </div>
+			
+			        <span class="material-symbols-outlined text-outline/50 group-hover:text-on-surface">
+			          chevron_right
+			        </span>
+			      </button>
+			    </div>
+			    <!-- FOOTER -->
+			    <div class="p-5 border-t border-outline-variant">
+			      <button type="button"
+			        onclick="closeExpenseAttachmentModal()"
+			        class="w-full h-11 rounded-md bg-background-high text-on-surface-variant hover:text-on-surface transition">
+			        Close
+			      </button>
+			    </div>
+			  </div>
+			</div>
+			<!-- EXPENSE VIEW ATTACHMENT MODAL -->
+			<div id="expense-view-attachment-modal"
+			  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
+			  <div onclick="event.stopPropagation()"
+			    class="w-full max-w-2xl max-h-[90vh] bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col">
+			    <!-- HEADER -->
+			    <div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+			      <div class="flex items-center gap-3">
+			        <div class="main-icon-box">
+			          <span class="material-symbols-outlined text-2xl">
+			            description
+			          </span>
+			        </div>
+			
+			        <div>
+			          <h2 class="text-lg font-headline font-bold text-on-surface">
+			            View Attachment
+			          </h2>
+			          <p class="text-xs text-on-surface-variant mt-1">
+			            Expense document preview
+			          </p>
+			        </div>
+			      </div>
+			
+			      <button type="button"
+			        onclick="closeExpenseViewAttachmentModal()"
+			        class="w-9 h-9 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-background-high hover:text-on-surface transition">
+			        <span class="material-symbols-outlined">close</span>
+			      </button>
+			    </div>
+			    <!-- BODY -->
+			    <div class="p-5 space-y-5 overflow-y-auto custom-scrollbar">
+			      <!-- ATTACHMENT INFORMATION -->
+			      <section class="border border-outline-variant rounded-md p-4 space-y-4">
+			        <h3 class="text-sm font-semibold text-on-surface">
+			          Attachment Information
+			        </h3>
+			        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+			          <div>
+			            <p class="text-xs uppercase tracking-wider text-on-surface-variant">
+			              Reference ID
+			            </p>
+			            <p id="viewAttachmentRef"
+			              class="text-sm font-medium text-on-surface mt-1 break-all">
+			              -
+			            </p>
+			          </div>
+			
+			          <div>
+			            <p class="text-xs uppercase tracking-wider text-on-surface-variant">
+			              File Name
+			            </p>
+			            <p id="viewAttachmentName"
+			              class="text-sm font-medium text-on-surface mt-1 break-all">
+			              -
+			            </p>
+			          </div>
+			        </div>
+			      </section>
+			      <!-- PREVIEW -->
+			      <section class="space-y-3">
+			        <h3 class="text-sm font-semibold text-on-surface">
+			          Document Preview
+			        </h3>
+			
+			        <div id="viewAttachmentPreview"
+			          class="w-full min-h-[420px] h-[420px] rounded-md border border-outline-variant bg-background-high overflow-hidden flex items-center justify-center">
+			
+			          <div class="text-center">
+			            <span class="material-symbols-outlined text-6xl text-outline/50">
+			              description
+			            </span>
+			
+			            <p class="mt-3 text-sm text-on-surface-variant">
+			              No Preview Available
+			            </p>
+			          </div>
+			        </div>
+			      </section>
+			    </div>
+			    <!-- FOOTER -->
+			    <div class="p-5 border-t border-outline-variant flex gap-3 shrink-0">
+			      <button type="button"
+			        onclick="downloadExpenseAttachment()"
+			        class="flex-1 h-11 rounded-md bg-background bottom-theme border border-primary/5 text-on-surface font-semibold hover:opacity-90 transition">
+			        <span class="material-symbols-outlined text-lg align-middle mr-1">
+			          download
+			        </span>
+			        Download
+			      </button>
+			
+			      <button type="button"
+			        onclick="closeExpenseViewAttachmentModal()"
+			        class="flex-1 h-11 rounded-md bg-background-high text-on-surface-variant hover:text-on-surface transition">
+			        Close
+			      </button>
+			    </div>
+			  </div>
+			</div>
+			<!-- EXPENSE ADD ATTACHMENT MODAL -->
+			<div id="expense-add-attachment-modal"
+			  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
+			  <div onclick="event.stopPropagation()"
+			    class="w-full max-w-lg max-h-[90vh] bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col">
+			    <!-- HEADER -->
+			    <div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+			      <div class="flex items-center gap-3">
+			        <div class="main-icon-box">
+			          <span class="material-symbols-outlined text-2xl">
+			            upload_file
+			          </span>
+			        </div>
+			
+			        <div>
+			          <h2 class="text-lg font-headline font-bold text-on-surface">
+			            Add Attachment
+			          </h2>
+			          <p class="text-xs text-on-surface-variant mt-1">
+			            Expense document upload
+			          </p>
+			        </div>
+			      </div>
+			
+			      <button type="button"
+			        onclick="closeExpenseAddAttachmentModal()"
+			        class="w-9 h-9 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-background-high hover:text-on-surface transition">
+			        <span class="material-symbols-outlined">close</span>
+			      </button>
+			    </div>
+			    <!-- BODY -->
+			    <div class="p-5 space-y-5 overflow-y-auto custom-scrollbar">
+			      <!-- EXPENSE INFORMATION -->
+			      <section class="border border-outline-variant rounded-md p-4">
+			        <h3 class="text-sm font-semibold text-on-surface mb-3">
+			          Expense Information
+			        </h3>
+			
+			        <div>
+			          <p class="text-xs uppercase tracking-wider text-on-surface-variant">
+			            Reference ID
+			          </p>
+			          <p id="uploadAttachmentRef"
+			            class="mt-1 text-sm font-medium text-on-surface break-all">
+			            -
+			          </p>
+			        </div>
+			      </section>
+			      <!-- DROP AREA -->
+			      <label for="expenseAttachmentInput" class="block cursor-pointer">
+			        <div id="expenseUploadArea"
+			          class="border-2 border-dashed border-outline-variant rounded-md p-8 hover:border-primary hover:bottom-theme transition">
+			          <div class="flex flex-col items-center justify-center text-center">
+			            <span class="material-symbols-outlined text-6xl text-on-surface">
+			              cloud_upload
+			            </span>
+			
+			            <h3 class="mt-4 text-base font-semibold text-on-surface">
+			              Click to Upload
+			            </h3>
+			
+			            <p class="mt-2 text-xs text-on-surface-variant">
+			              PDF, JPG, PNG
+			            </p>
+			
+			            <p class="text-xs text-on-surface-variant mt-1">
+			              Maximum file size 10 MB
+			            </p>
+			          </div>
+			        </div>
+			
+			        <input
+			          id="expenseAttachmentInput"
+			          type="file"
+			          accept=".pdf,.jpg,.jpeg,.png"
+			          class="hidden"
+			          onchange="previewExpenseAttachment(event)">
+			      </label>
+			      <!-- SELECTED FILE -->
+			      <div id="expenseSelectedFile"
+			        class="hidden rounded-md border border-outline-variant bg-background-high p-4">
+			        <div class="flex items-center gap-3">
+			          <span class="material-symbols-outlined text-on-surface">
+			            description
+			          </span>
+			
+			          <div class="flex-1 min-w-0">
+			            <p id="expenseFileName"
+			              class="text-sm font-medium text-on-surface break-all">
+			              -
+			            </p>
+			
+			            <p id="expenseFileSize"
+			              class="text-xs text-on-surface-variant mt-1">
+			              -
+			            </p>
+			          </div>
+			
+			          <button type="button"
+			            onclick="removeExpenseAttachment()"
+			            class="w-9 h-9 shrink-0 rounded-md hover:bg-outline-variant flex items-center justify-center">
+			            <span class="material-symbols-outlined text-error">
+			              delete
+			            </span>
+			          </button>
+			        </div>
+			      </div>
+			      <!-- NOTE -->
+			      <div class="rounded-md bg-background-high p-4">
+			        <div class="flex gap-3">
+			          <span class="material-symbols-outlined text-on-surface">
+			            info
+			          </span>
+			
+			          <div>
+			            <p class="text-sm font-medium text-on-surface">
+			              Supported Files
+			            </p>
+			
+			            <p class="text-xs text-on-surface-variant mt-1">
+			              Upload receipt, invoice, transfer proof, or other expense documents.
+			            </p>
+			          </div>
+			        </div>
+			      </div>
+			    </div>
+			    <!-- FOOTER -->
+			    <div class="p-5 border-t border-outline-variant flex gap-3 shrink-0">
+			      <button type="button"
+			        onclick="closeExpenseAddAttachmentModal()"
+			        class="flex-1 h-11 rounded-md bg-background-high text-on-surface-variant hover:text-on-surface transition">
+			        Cancel
+			      </button>
+			
+			      <button type="button"
+			        id="btnUploadExpenseAttachment"
+			        onclick="uploadExpenseAttachment()"
+			        class="flex-1 h-11 rounded-md bg-background bottom-theme border border-primary/5 text-on-surface font-semibold hover:opacity-90 transition">
+			        Upload Attachment
+			      </button>
+			    </div>
+			  </div>
+			</div>
 			<!-- EXPENSE CHANGE STATUS MODAL -->
 			<div id="expense-status-modal"
 			  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
@@ -10013,354 +10357,6 @@
 		</div>
 	</div>
 </template>
-
-
-
-<!-- Expense Attachment -->
-<template id="expenseAttachmentModalTemplate">
-	<div id="expense-attachment-modal"
-		class="fixed inset-0 z-[70] hidden items-center justify-center p-6 bg-background backdrop-blur-md">
-	  <div onclick="event.stopPropagation()"
-	  	class="w-full max-w-md bg-background rounded-md overflow-hidden animate-in fade-in zoom-in duration-300">
-    <!-- HEADER -->
-	    <div class="p-6 border border-outline-variant flex items-center justify-between">
-	      <div class="flex items-center gap-4">
-	        <div class="w-12 h-12 rounded-md bg-background-high flex items-center justify-center">
-	          <span class="material-symbols-outlined text-on-surface text-2xl">
-	            attach_file
-	          </span>
-	        </div>
-					
-	        <div>
-	          <h2 class="text-xl font-headline font-bold text-on-surface">
-	            Attachment
-	          </h2>
-						
-          <div class="flex items-center gap-2 mt-1">
-            <span class="w-2 h-2 rounded-md bg-primary shadow-[0_0_10px_#f59e0b]"></span>
-            <span class="text-xs uppercase tracking-wider text-on-surface">
-              Expense Document
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <button onclick="closeExpenseAttachmentModal()"
-				class="w-10 h-10 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-outline-variant transition">
-        <span class="material-symbols-outlined">
-          close
-        </span>
-      </button>
-    </div>
-    <!-- BODY -->
-    <div class="p-2 space-y-1">
-      <!-- INFO -->
-      <div class="p-4">
-        <p class="text-xs text-on-surface-variant uppercase tracking-wider">
-          Reference ID
-        </p>
-
-        <p id="attachmentRef"
-        class="text-sm font-bold text-on-surface mt-1">
-          -
-        </p>
-      </div>
-
-      <!-- VIEW ATTACHMENT -->
-      <button onclick="openExpenseAttachmentFile()"
-      class="w-full flex items-center justify-between p-4 rounded-md hover:bg-background-high transition group">
-        <div class="flex items-center gap-4">
-          <div class="w-10 h-10 rounded-md bg-background-high flex items-center justify-center text-on-surface">
-            <span class="material-symbols-outlined">
-              visibility
-            </span>
-          </div>
-          <div class="text-left">
-            <p class="text-xs lg:text-sm text-on-surface font-medium">
-              View Attachment
-            </p>
-						
-            <p class="text-xs text-on-surface-variant">
-              Open invoice or receipt file
-            </p>
-          </div>
-        </div>
-	        <span class="material-symbols-outlined text-outline/50 group-hover:text-on-surface">
-	          chevron_right
-	        </span>
-      </button>
-      <!-- ADD ATTACHMENT -->
-      <button onclick="openExpenseAddAttachmentModal()"
-      	class="w-full flex items-center justify-between p-4 rounded-md hover:bg-background-high transition group">
-        	<div class="flex items-center gap-4">
-	          <div class="w-10 h-10 rounded-md bg-background-high flex items-center justify-center text-on-surface">
-	            <span class="material-symbols-outlined">
-	              upload_file
-	            </span>
-          	</div>
-						
-          	<div class="text-left">
-	            <p class="text-xs lg:text-sm text-on-surface font-medium">
-	              Add Attachment
-	            </p>
-	
-	            <p class="text-xs text-on-surface-variant">
-	              Upload invoice or payment proof
-	            </p>
-          	</div>
-       		 </div>
-				
-					<span class="material-symbols-outlined text-outline/50 group-hover:text-on-surface">
-						chevron_right
-					</span>
-				</button>
-	    </div>
-	    <!-- FOOTER -->
-	    <div class="p-4">
-	      <button onclick="closeExpenseAttachmentModal()"
-	      class="w-full h-11 rounded-md bg-background-high text-on-surface-variant hover:text-on-surface transition active:scale-95">
-	        Close Menu
-	      </button>
-	    </div>
-	  </div>
-	</div>
-</template>
-
-<!-- Expense View Attachment -->
-<template id="expenseViewAttachmentModalTemplate">
-  <div id="expense-view-attachment-modal"
-  	class="fixed inset-0 z-[80] hidden items-center justify-center p-6 bg-background backdrop-blur-md">
-    <div onclick="event.stopPropagation()"
-   	 	class="w-full max-w-2xl bg-background rounded-md overflow-hidden animate-in fade-in zoom-in duration-300">
-      <!-- HEADER -->
-      <div class="p-6 border border-outline-variant flex items-center justify-between">
-        <div class="flex items-center gap-4">
-          <div class="w-12 h-12 rounded-md bg-background-high flex items-center justify-center">
-            <span class="material-symbols-outlined text-on-surface text-2xl">
-              description
-            </span>
-          </div>
-					
-          <div>
-            <h2 class="text-xl font-headline font-bold text-on-surface">
-              View Attachment
-            </h2>
-
-            <div class="flex items-center gap-2 mt-1">
-              <span class="w-2 h-2 rounded-md bg-primary shadow-[0_0_10px_#f59e0b]"></span>
-              <span class="text-xs uppercase tracking-wider text-on-surface">
-                Expense Document
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <button onclick="closeExpenseViewAttachmentModal()"
-        	class="w-10 h-10 rounded-md flex items-center justify-center hover:bg-outline-variant">
-          <span class="material-symbols-outlined">
-            close
-          </span>
-        </button>
-      </div>
-			
-      <!-- BODY -->
-      <div class="p-6 space-y-5">
-        <!-- INFO -->
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <p class="text-xs uppercase text-on-surface-variant">
-              Reference ID
-            </p>
-
-            <p id="viewAttachmentRef"
-            class="font-semibold text-on-surface mt-1">
-              -
-            </p>
-          </div>
-
-          <div>
-            <p class="text-xs uppercase text-on-surface-variant">
-              File Name
-            </p>
-
-            <p id="viewAttachmentName"
-            class="font-semibold text-on-surface mt-1">
-              -
-            </p>
-          </div>
-        </div>
-        <!-- PREVIEW -->
-
-        <div id="viewAttachmentPreview"
-        	class="w-full h-[420px] rounded-md border border-outline-variant bg-background-high overflow-hidden flex items-center justify-center">
-          <div class="text-center">
-            <span class="material-symbols-outlined text-6xl text-outline/50">
-              description
-            </span>
-
-            <p class="mt-3 text-on-surface-variant">
-              No Preview Available
-            </p>
-          </div>
-        </div>
-      </div>
-      <!-- FOOTER -->
-      <div class="p-4 border-t border-outline-variant flex gap-3">
-        <button onclick="downloadExpenseAttachment()"
-        	class="flex-1 h-11 bg-background bottom-theme border border-primary/5 rounded-md text-on-surface font-bold hover:opacity-90 transition">
-          Download
-        </button>
-        <button onclick="closeExpenseViewAttachmentModal()"
-        	class="flex-1 h-11 rounded-md bg-background-high text-on-surface-variant hover:text-on-surface transition">
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
-</template>
-
-<!-- Expense Add Attachment -->
-<template id="expenseAddAttachmentModalTemplate">
-  <div id="expense-add-attachment-modal"
-  	class="fixed inset-0 z-[80] hidden items-center justify-center p-6 bg-background backdrop-blur-md">
-	  <div onclick="event.stopPropagation()"
-	  	class="w-full max-w-lg bg-background rounded-md overflow-hidden animate-in fade-in zoom-in duration-300">
-  <!-- HEADER -->
-  <div class="p-6 border border-outline-variant flex items-center justify-between">
-	  <div class="flex items-center gap-4">
-		  <div class="w-12 h-12 rounded-md bg-background-high flex items-center justify-center">		
-			  <span class="material-symbols-outlined text-on-surface text-2xl">
-			  upload_file
-			  </span>
-  		</div>
-			
-		  <div>
-			  <h2 class="text-xl font-bold text-on-surface">
-			  	Add Attachment
-			  </h2>
-		
-			  <p class="text-xs uppercase tracking-wider text-on-surface">
-			  	Expense Document Upload
-			  </p>
-		  </div>
-		</div>
-		
-		  <button onclick="closeExpenseAddAttachmentModal()"
-		  	class="w-10 h-10 rounded-md text-on-surface-variant hover:text-on-surface flex items-center justify-center">
-			  <span class="material-symbols-outlined">
-			  	close
-			  </span>
-		  </button>
- 	 	</div>
-
-  <!-- BODY -->
-  <div class="p-6 space-y-5">
-		<div>
-			<p class="text-xs uppercase text-on-surface-variant">
-			Reference ID
-			</p>
-		
-			<p id="uploadAttachmentRef"
-			class="mt-1 font-semibold text-on-surface">
-			-
-			</p>
-		</div>
-  <!-- DROP AREA -->
-  <label for="expenseAttachmentInput" class="block">
-		<div id="expenseUploadArea"
-			class="border-2 border-dashed border-outline-variant rounded-md p-8 cursor-pointer hover:border-primary hover:bottom-theme transition">
-	
-			<div class="flex flex-col items-center justify-center text-center">
-			
-				<span class="material-symbols-outlined text-6xl text-on-surface">
-			 	 cloud_upload
-			  </span>
-
- 				<h3 class="mt-4 text-lg font-semibold text-on-surface">
-			  	Click to Upload			
-			  </h3>
-
-			  <p class="mt-2 text-xs lg:text-sm text-on-surface-variant">
-			  	PDF, JPG, PNG	
-			  </p>
-			
-			  <p class="text-xs text-on-surface-variant mt-1">
-				 Maximum file size 10 MB
-			  </p>
-  		</div>
-		</div>
-
-			<input id="expenseAttachmentInput"
-				type="file"
-				accept=".pdf,.jpg,.jpeg,.png"
-				class="hidden"
-				onchange="previewExpenseAttachment(event)">
-	</label>
-  <!-- FILE INFO -->
-  <div id="expenseSelectedFile"
-  	class="hidden rounded-md bg-background-high p-4">
-	  <div class="flex items-center gap-3">
-		  <span class="material-symbols-outlined text-on-surface">
-		  	description
-		  </span>
-			
-	  <div class="flex-1">
-		  <p id="expenseFileName"
-		  class="font-medium text-on-surface">
-		  -
-		  </p>
-		
-		  <p id="expenseFileSize"
-		  class="text-xs text-on-surface-variant">
-		  -
-		  </p>
-	  </div>
-
-		  <button onclick="removeExpenseAttachment()"
-		  	class="w-9 h-9 rounded-md hover:bg-outline-variant flex items-center justify-center">
-			  <span class="material-symbols-outlined text-error">
-			 	 delete
-			  </span>
-		  </button>
-  	</div>
-  </div>
-
-		  <!-- NOTE -->
-		  <div class="rounded-md bg-background-high p-4">
-			  <div class="flex gap-3">
-				  <span class="material-symbols-outlined text-on-surface">
-					  info
-				  </span>
-						
-			  <div>
-				  <p class="text-sm font-medium text-on-surface">
-				  	Supported Files
-				  </p>
-		
-				  <p class="text-xs text-on-surface-variant mt-1">
-				 	  Upload receipt, invoice, transfer proof, or other expense documents.
-				  </p>
-			  </div>
-		  </div>
-	  </div>
-  </div>
-				<!-- FOOTER -->
-			<div class="p-4 border-t border-outline-variant flex gap-3">
-				<button onclick="closeExpenseAddAttachmentModal()"
-					class="flex-1 h-11 rounded-md bg-background text-on-surface-variant hover:text-on-surface transition">
-					 Cancel
-				</button>
-
-			  <button id="btnUploadExpenseAttachment"
-				  onclick="uploadExpenseAttachment()"
-				  class="flex-1 h-11 bg-background bottom-theme border border-primary/5 rounded-md text-on-surface font-bold text-on-surface hover:opacity-90 transition">
-			  		Upload Attachment
-			  </button>
-		  </div>
-	  </div>
-  </div>
-</template>
-
 
 <!-- POPUP ADD NEW BUDGET -->
 <template id="addbudgetpopup">
