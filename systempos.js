@@ -24355,22 +24355,39 @@ function renderAssetPurchasePaymentHistory(payments) {
         <td class="px-4 py-3"> ${escapeHtmlAssetPurchase(payment.Payment_Method || "-")} </td>
         <td class="px-4 py-3"> ${escapeHtmlAssetPurchase(payment.Reference_No || "-")} </td>
         <td class="px-4 py-3">
-          ${ proofName
-						? `<span class="text-xs text-green-700"
-								 title="${escapeHtmlAssetPurchase(proofName)}">
-								 ${escapeHtmlAssetPurchase(proofName)}
-							 </span>`
+					${ proofName
+						? `<button type="button"
+								onclick="previewAssetPurchasePaymentProof('${escapeHtmlAssetPurchase(payment.Payment_ID)}')"
+								class="text-xs text-green-700 hover:text-green-800 hover:underline text-left truncate max-w-[160px]"
+								title="Preview ${escapeHtmlAssetPurchase(proofName)}">
+								${escapeHtmlAssetPurchase(proofName)}
+							</button>`
 						: `<span class="text-xs text-muted">No proof</span>`
-          }
-        </td>
-
-        <td class="px-4 py-3 text-center">
-          <button type="button"
-            onclick="openAssetPurchasePaymentDetail('${escapeHtmlAssetPurchase(payment.Payment_ID)}')"
-            class="px-3 py-1.5 text-xs font-semibold rounded-md border border-outline-variant hover:bg-outline-variant">
-            View Detail
-          </button>
-        </td>
+					}
+				</td>
+        <td class="px-4 py-3">
+				  <div class="flex items-center justify-center gap-2">
+				    <!-- VIEW DETAIL -->
+				    <button type="button"
+				      onclick="openAssetPurchasePaymentDetail('${escapeHtmlAssetPurchase(payment.Payment_ID)}')"
+				      class="inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:text-on-surface transition"
+				      title="View Detail">
+				      <span class="material-symbols-outlined text-2xl">
+				        visibility
+				      </span>
+				    </button>
+				
+				    <!-- SUBMIT / EDIT PROOF -->
+				    <button type="button"
+				      onclick="openAssetPurchasePaymentProof('${escapeHtmlAssetPurchase(payment.Payment_ID)}')"
+				      class="inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:text-on-surface transition"
+				      title="${payment.Proof_Path ? "Replace Proof" : "Submit Proof"}">
+				      <span class="material-symbols-outlined text-2xl">
+				        ${payment.Proof_Path ? "edit" : "upload_file"}
+				      </span>
+				    </button>
+				  </div>
+				</td>
       </tr>
     `;
   }).join("");
