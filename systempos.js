@@ -23203,20 +23203,17 @@ async function loadAssetPage() {
 		const globalFilter = getAssetGlobalFilter();
 		const branchId = globalFilter.branchId || null;
     // CACHE ASSETS
-    if (
-      state.assetData &&
-      state.assetDataBranchId === branchId
-    ) {
-      assetData = state.assetData;
+    if ( state.assetData && state.assetDataBranchId === branchId
+    ) { assetData = state.assetData;
     } else {
-      const { data: assets, error: assetError
-      } = await supabaseClient.rpc(
-        "get_assets",
-        {
-          p_branch_id: branchId,
-          p_session_id: sessionId
-        }
-      );
+      const { data: assets, error: assetError } = 
+				await supabaseClient.rpc(
+	        "get_assets",
+	        {
+	          p_branch_id: branchId,
+	          p_session_id: sessionId
+	        }
+	      );
 
       if (assetError) { throw assetError; }
 			
@@ -23225,23 +23222,17 @@ async function loadAssetPage() {
       state.assetDataBranchId = branchId;
     }
     // CACHE DEPRECIATION HISTORY
-    if (
-      state.depreciationHistoryData &&
-      state.depreciationHistoryBranchId === branchId
-    ) {
-      depreciationHistoryData =
-        state.depreciationHistoryData;
+    if ( state.depreciationHistoryData && state.depreciationHistoryBranchId === branchId
+    ) { depreciationHistoryData = state.depreciationHistoryData;
     } else {
-      const {
-        data: depreciation,
-        error: depreciationError
-      } = await supabaseClient.rpc(
-        "get_asset_depreciation_history",
-        {
-          p_branch_id: null,
-          p_session_id: sessionId
-        }
-      );
+      const { data: depreciation, error: depreciationError } = 
+				await supabaseClient.rpc(
+	        "get_asset_depreciation_history",
+	        {
+	          p_branch_id: null,
+	          p_session_id: sessionId
+	        }
+	      );
 
       if (depreciationError) { throw depreciationError; }
       depreciationHistoryData = depreciation || [];
@@ -23264,23 +23255,19 @@ async function loadAssetPage() {
 // RUN MONTHLY DEPRECIATION
 async function runMonthlyDepreciation() {
   const button = document.getElementById("runMonthlyDepreciationBtn");
-
   try {
     const sessionId = localStorage.getItem("pos_session_id");
-
     if (!sessionId) { return; }
     // AMBIL FILTER ASSET
     const filter = getAssetGlobalFilter();
     const selectedBranchId = filter.branchId || "";
     // CONFIRM
-    const confirmed = confirm(
-      selectedBranchId
-        ? "Run monthly depreciation untuk semua asset aktif pada branch ini bulan ini?"
-        : "Run monthly depreciation untuk semua branch dan semua asset aktif bulan ini?"
+    const confirmed = confirm( selectedBranchId
+			? "Run monthly depreciation untuk semua asset aktif pada branch ini bulan ini?"
+			: "Run monthly depreciation untuk semua branch dan semua asset aktif bulan ini?"
     );
 
     if (!confirmed) { return; }
-		
     // LOADING
     if (button) {
       button.disabled = true;
@@ -23293,23 +23280,21 @@ async function runMonthlyDepreciation() {
         </span>
       `;
     }
-
     // TENTUKAN BRANCH YANG AKAN DIPROSES
     let branchIds = [];
-
     if (selectedBranchId) {
       // Branch tertentu
       branchIds = [selectedBranchId];
     } else {
       // ALL BRANCH
       // Gunakan RPC branch yang memang sudah dipakai Asset
-      const { data: branchData, error: branchError
-      } = await supabaseClient.rpc(
-        "get_expense_branches",
-        {
-          p_session_id: sessionId
-        }
-      );
+      const { data: branchData, error: branchError } = 
+				await supabaseClient.rpc(
+	        "get_expense_branches",
+	        {
+	          p_session_id: sessionId
+	        }
+	      );
 
       if (branchError) { throw branchError; }
 
@@ -23326,9 +23311,7 @@ async function runMonthlyDepreciation() {
     if (!branchIds.length) { throw new Error( "Tidak ada branch yang tersedia untuk menjalankan depreciation." ); }
     // RUN DEPRECIATION PER BRANCH
     for (let i = 0; i < branchIds.length; i++) {
-
       const branchId = branchIds[i];
-
       if (button) {
         button.innerHTML = `
           <span class="material-symbols-outlined text-lg animate-spin">
@@ -23340,21 +23323,16 @@ async function runMonthlyDepreciation() {
         `;
       }
 
-      const {
-        data, error
-      } = await supabaseClient.rpc(
-        "run_monthly_depreciation",
-        {
-          p_branch_id: branchId,
-          p_session_id: sessionId
-        }
-      );
+      const { data, error } = 
+				await supabaseClient.rpc(
+	        "run_monthly_depreciation",
+	        {
+	          p_branch_id: branchId,
+	          p_session_id: sessionId
+	        }
+	      );
 
-      if (error) {
-        throw new Error(
-          `Gagal menjalankan depreciation untuk ${branchId}: ${error.message}`
-        );
-      }
+      if (error) { throw new Error( `Gagal menjalankan depreciation untuk ${branchId}: ${error.message}` ); }
     }
 
     // CLEAR CACHE
@@ -23367,10 +23345,9 @@ async function runMonthlyDepreciation() {
     // RELOAD
     await loadAssetPage();
 
-    alert(
-      selectedBranchId
-        ? `Monthly depreciation berhasil dijalankan untuk ${selectedBranchId}.`
-        : `Monthly depreciation berhasil dijalankan untuk ${branchIds.length} branch.`
+    alert( selectedBranchId
+			? `Monthly depreciation berhasil dijalankan untuk ${selectedBranchId}.`
+			: `Monthly depreciation berhasil dijalankan untuk ${branchIds.length} branch.`
     );
 
   } catch (error) {
@@ -23379,7 +23356,6 @@ async function runMonthlyDepreciation() {
     // RESTORE BUTTON
     if (button) {
       button.disabled = false;
-
       button.innerHTML = `
         <span class="material-symbols-outlined text-lg">
           calendar_month
@@ -23425,7 +23401,6 @@ function clearAssetCache() {
 }
 
 /* === KPI === */
-
 function renderAssetKPI() {
   const filteredAssets = getFilteredAssetData();
 	const activeAssets = filteredAssets.filter( asset => String(asset.Status).toUpperCase() === "ACTIVE" );
@@ -23435,18 +23410,10 @@ function renderAssetKPI() {
   const bookValue = activeAssets.reduce( (sum, asset) => sum + Number(asset.Book_Value || 0), 0 );
   const monthlyDepreciation = activeAssets.reduce(
     (sum, asset) => {
-      if (
-        String(asset.Depreciation_Method).toUpperCase() ===
-        "STRAIGHT LINE"
-      ) {
-        const usefulLife = Number( asset.Useful_Life_Months || 0 );
-        if (usefulLife > 0) {
-          return sum + ( Number(asset.Purchase_Cost || 0) / usefulLife );
-        }
-      }
-      return sum; },
-    0
-  );
+      if ( String(asset.Depreciation_Method).toUpperCase() === "STRAIGHT LINE"
+      ) { const usefulLife = Number( asset.Useful_Life_Months || 0 );
+        if (usefulLife > 0) { return sum + ( Number(asset.Purchase_Cost || 0) / usefulLife ); }
+      } return sum; }, 0);
 
   const totalCountElement = document.getElementById("asset-total-count");
   const purchaseCostElement = document.getElementById("asset-purchase-cost");
@@ -23454,25 +23421,14 @@ function renderAssetKPI() {
   const bookValueElement = document.getElementById("asset-book-value");
   const monthlyElement = document.getElementById( "asset-monthly-depreciation" );
 
-  if (totalCountElement) {totalCountElement.textContent =
-		formatAssetNumber(totalAssets);
-  }
-  if (purchaseCostElement) {purchaseCostElement.textContent =
-		formatAssetCurrency(purchaseCost);
-  }
-  if (accumulatedElement) {accumulatedElement.textContent =
-		formatAssetCurrency(accumulatedDepreciation);
-  }
-  if (bookValueElement) {bookValueElement.textContent =
-		formatAssetCurrency(bookValue);
-  }
-  if (monthlyElement) {monthlyElement.textContent =
-		formatAssetCurrency(monthlyDepreciation);
-  }
+  if (totalCountElement) {totalCountElement.textContent = formatAssetNumber(totalAssets);}
+  if (purchaseCostElement) {purchaseCostElement.textContent = formatAssetCurrency(purchaseCost);}
+  if (accumulatedElement) {accumulatedElement.textContent = formatAssetCurrency(accumulatedDepreciation);}
+  if (bookValueElement) {bookValueElement.textContent = formatAssetCurrency(bookValue);}
+  if (monthlyElement) {monthlyElement.textContent = formatAssetCurrency(monthlyDepreciation);}
 }
 
 /* === ASSET TABLE === */
-
 function renderAssetTable() {
   const tbody = document.getElementById("asset-table-body");
   if (!tbody) return;
@@ -23491,23 +23447,13 @@ function renderAssetTable() {
       String(asset.Asset_Name)
         .toLowerCase()
         .includes(search);
-    const matchesStatus = status === "all" ||
-      String(asset.Status).toLowerCase() === status;
+    const matchesStatus = status === "all" || String(asset.Status).toLowerCase() === status;
     return matchesSearch && matchesStatus;
   });
 
-  const totalPages =
-    Math.max(
-      1,
-      Math.ceil(
-        filteredData.length /
-        ASSET_PAGE_SIZE
-      )
-    );
+  const totalPages = Math.max(1,  Math.ceil( filteredData.length / ASSET_PAGE_SIZE ));
 
-  if (assetCurrentPage > totalPages) {
-    assetCurrentPage = totalPages;
-  }
+  if (assetCurrentPage > totalPages) { assetCurrentPage = totalPages; }
 
   const start = (assetCurrentPage - 1) * ASSET_PAGE_SIZE;
   const pageData = filteredData.slice( start, start + ASSET_PAGE_SIZE );
@@ -23521,25 +23467,18 @@ function renderAssetTable() {
         </td>
       </tr>
     `;
-    updateAssetPagination(
-      filteredData.length,
-      totalPages
-    );
+    updateAssetPagination( filteredData.length, totalPages );
     return; }
 
   tbody.innerHTML =
     pageData.map(asset => {
       const usefulLife = Number(asset.Useful_Life_Months || 0);
-      const depreciationPerMonth = usefulLife > 0 &&
-        String(asset.Depreciation_Method)
-          .toUpperCase() === "STRAIGHT LINE"
-          ? Number(asset.Purchase_Cost || 0) /
-            usefulLife
-          : 0;
-
+      const depreciationPerMonth = usefulLife > 0 && String(asset.Depreciation_Method) .toUpperCase() === "STRAIGHT LINE"
+				? Number(asset.Purchase_Cost || 0) / usefulLife
+				: 0;
       const status = String(asset.Status || "") .toUpperCase();
       const statusClass = status === "ACTIVE"
-				? "text-emerald-400"
+				? "text-emerald-700"
 				: "text-muted";
 			
 			const actionHTML = `
@@ -23549,7 +23488,7 @@ function renderAssetTable() {
 					  class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-outline-variant transition-colors"
 					  title="Action" >
 					  <span class="material-symbols-outlined text-[20px]">
-						more_vert
+							more_vert
 					  </span>
 					</button>
 			  </div>
@@ -23559,67 +23498,33 @@ function renderAssetTable() {
           <!-- ASSET -->
           <td class="px-6 py-4 whitespace-nowrap">
             <div class="flex flex-col">
-              <span class="font-semibold text-on-surface text-sm">
-                ${escapeAssetHTML(asset.Asset_Name)}
-              </span>
-			  
-              <span class="text-xs text-on-surface-variant mt-1">
-                ${escapeAssetHTML(asset.Asset_ID)}
-              </span>
+              <span class="font-semibold text-on-surface text-sm"> ${escapeAssetHTML(asset.Asset_Name)} </span>
+              <span class="text-xs text-on-surface-variant mt-1"> ${escapeAssetHTML(asset.Asset_ID)} </span>
             </div>
           </td>
-
-          <!-- PURCHASE DATE -->
-          <td class="px-6 py-4 text-sm text-on-surface-variant">
-            ${formatAssetDate(asset.Purchase_Date)}
-          </td>
-
-          <!-- PURCHASE COST -->
-          <td class="px-6 py-4 text-right text-on-surface text-sm whitespace-nowrap">
-            ${formatAssetCurrency(asset.Purchase_Cost)}
-          </td>
-
-          <!-- USEFUL LIFE -->
+          <td class="px-6 py-4 text-sm text-on-surface-variant"> ${formatAssetDate(asset.Purchase_Date)} </td>
+          <td class="px-6 py-4 text-right text-on-surface text-sm whitespace-nowrap"> ${formatAssetCurrency(asset.Purchase_Cost)} </td>
           <td class="px-6 py-4 text-center">
             <span class="text-sm">
-              ${
-                usefulLife > 0
+              ${ usefulLife > 0
                   ? usefulLife + " bulan"
                   : "-"
-              }
+              	}
             </span>
           </td>
-
-          <!-- DEPRECIATION -->
           <td class="px-6 py-4 text-right text-sm whitespace-nowrap">
-            ${
-              depreciationPerMonth > 0
+            ${ depreciationPerMonth > 0
                 ? formatAssetCurrency( depreciationPerMonth )
                 : "-"
-            }
+            	}
           </td>
-
-          <!-- ACCUMULATED -->
-          <td class="px-6 py-4 text-right text-on-surface text-sm whitespace-nowrap">
-            ${formatAssetCurrency(asset.Accumulated_Depreciation )}
-          </td>
-
-          <!-- BOOK VALUE -->
-          <td class="px-6 py-4 text-right text-sm text-on-surface font-semibold whitespace-nowrap">
-            ${formatAssetCurrency( asset.Book_Value)}
-          </td>
-
-          <!-- STATUS -->
+          <td class="px-6 py-4 text-right text-on-surface text-sm whitespace-nowrap"> ${formatAssetCurrency(asset.Accumulated_Depreciation )} </td>
+          <td class="px-6 py-4 text-right text-sm text-on-surface font-semibold whitespace-nowrap"> ${formatAssetCurrency( asset.Book_Value)} </td>
           <td class="px-6 py-4 text-center">
-            <span class="${statusClass} text-[10px] font-bold uppercase tracking-widest">
-              ${escapeAssetHTML(asset.Status)}
-            </span>
+            <span class="${statusClass} text-[10px] font-bold uppercase tracking-widest">  ${escapeAssetHTML(asset.Status)} </span>
           </td>
-
 					<!-- ACTION -->
-					<td class="px-6 py-4 text-center">
-					  ${actionHTML}
-					</td>
+					<td class="px-6 py-4 text-center"> ${actionHTML} </td>
         </tr>
       `;
     }).join("");
@@ -23749,7 +23654,6 @@ function closeAssetDepreciationModal() {
 }
 
 async function saveAssetDepreciationSetting() {
-
   try {
     if (!currentAsset) { alert("Asset tidak ditemukan."); return; }
 		
@@ -23762,7 +23666,6 @@ async function saveAssetDepreciationSetting() {
     if ( method.toUpperCase() !== "STRAIGHT LINE" ) { alert( "Metode depresiasi belum didukung." ); return; }
 		
     const sessionId = localStorage.getItem("pos_session_id");
-		
     if (!sessionId) { alert("Session ID tidak ditemukan."); return; }
     if (!state.branchId) { alert("Branch belum tersedia."); return; }
 		
@@ -23777,8 +23680,7 @@ async function saveAssetDepreciationSetting() {
         }
       );
 
-    if (error) { throw error; }
-
+	if (error) { throw error; }
     // UPDATE DATA LOCAL
 	const assetIndex = assetData.findIndex( asset => String(asset.Asset_ID) === String(currentAsset.Asset_ID) );
 
@@ -23792,7 +23694,6 @@ async function saveAssetDepreciationSetting() {
     closeAssetDepreciationModal();
     renderAssetKPI();
     renderAssetTable();
-
   } catch (error) {
     alert( error?.message || "Gagal menyimpan pengaturan depresiasi." );
   }
@@ -23803,7 +23704,6 @@ function viewAssetDetail(asset) {
 
   currentAsset = asset;
   const template = document.getElementById( "assetDetailModalTemplate" );
-
   if (!template) {  return; }
 
   // Tutup modal sebelumnya
@@ -23815,14 +23715,11 @@ function viewAssetDetail(asset) {
   document.getElementById( "detailAssetId" ).textContent = asset.Asset_ID || "-";
   document.getElementById( "detailAssetPurchaseDate" ).textContent = formatAssetDate(asset.Purchase_Date);
   document.getElementById( "detailAssetPurchaseCost" ).textContent = formatAssetCurrency( asset.Purchase_Cost );
-
   // DEPRECIATION
   const usefulLife = Number(asset.Useful_Life_Months || 0);
   const monthlyDepreciation = usefulLife > 0 &&
-    String(asset.Depreciation_Method || "")
-      .toUpperCase() === "STRAIGHT LINE"
-      ? Number(asset.Purchase_Cost || 0) /
-        usefulLife
+    String(asset.Depreciation_Method || "") .toUpperCase() === "STRAIGHT LINE"
+      ? Number(asset.Purchase_Cost || 0) / usefulLife
       : 0;
 	
   document.getElementById( "detailAssetUsefulLife" ).textContent = usefulLife > 0
@@ -23867,18 +23764,10 @@ function updateAssetPagination(totalItems, totalPages) {
   const nextBtn = document.getElementById( "assetNextBtn" );
 	
   if (info) {
-    if (totalItems === 0) {
-      info.textContent = "Showing 0 assets";
+    if (totalItems === 0) { info.textContent = "Showing 0 assets";
     } else {
-      const start =
-        (assetCurrentPage - 1) *
-        ASSET_PAGE_SIZE + 1;
-      const end =
-        Math.min(
-          assetCurrentPage *
-          ASSET_PAGE_SIZE,
-          totalItems
-        );
+      const start = (assetCurrentPage - 1) * ASSET_PAGE_SIZE + 1;
+      const end = Math.min( assetCurrentPage * ASSET_PAGE_SIZE, totalItems );
       info.textContent = `Showing ${start}-${end} of ${totalItems} assets`;
     }
   }
@@ -23911,11 +23800,8 @@ function openAddAssetPurchaseModal() {
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 
-  setTimeout(() => {
-    nameEl?.focus();
-  }, 50);
+  setTimeout(() => { nameEl?.focus(); }, 50);
 }
-
 
 function closeAddAssetPurchaseModal() {
   const modal = document.getElementById("addAssetPurchaseModal");
@@ -23932,10 +23818,7 @@ function updateAssetPurchaseTotal() {
   const total = cost + interest;
   const totalEl = document.getElementById("assetPurchaseTotal");
 
-  if (totalEl) {
-    totalEl.textContent =
-      "Rp " + total.toLocaleString("id-ID");
-  }
+  if (totalEl) { totalEl.textContent = "Rp " + total.toLocaleString("id-ID"); }
   return total;
 }
 
@@ -24014,6 +23897,7 @@ async function loadAssetPurchases() {
       `;
       return;
     }
+		
 		const rows = Array.isArray(data)
 		  ? data
 		  : [];
@@ -24031,7 +23915,6 @@ async function loadAssetPurchases() {
 		window.assetPurchaseRows = filteredRows;
 		renderAssetPurchases(window.assetPurchaseRows);
 		updateAssetPurchasePaginationInfo( window.assetPurchaseRows.length );
-
   } catch (err) {
     tbody.innerHTML = `
       <tr>
@@ -24056,6 +23939,7 @@ function renderAssetPurchases(rows) {
     `;
     return;
   }
+	
   tbody.innerHTML = rows.map(row => {
     const status = String(row.Status || "").toUpperCase();
     return `
@@ -24087,20 +23971,20 @@ function renderAssetPurchaseStatus(status) {
   const s = String(status || "").toUpperCase();
   if (s === "DRAFT") {
     return `
-      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600/20 text-blue-700">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold text-on-surface-variant">
         DRAFT
       </span>
     `;
   }
   if (s === "RECORDED") {
     return `
-      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-yellow-600/20 text-yellow-700">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold text-yellow-700">
         RECORDED
       </span>
     `;
   }
   return `
-    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-green-600/20 text-green-700">
+    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold text-green-700">
       ${escapeHtmlAssetPurchase(s)}
     </span>
   `;
