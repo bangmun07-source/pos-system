@@ -15465,6 +15465,12 @@ function renderExpenseTable(data) {
         </td>
         <td class="px-5 py-4 text-on-surface-variant text-center"> ${item.paymentMethod || "-"} </td>
         <td class="px-5 py-4 font-bold text-on-surface text-sm whitespace-nowra"> Rp ${amount.toLocaleString("id-ID")} </td>
+				<td class="px-5 py-4 text-center">
+          <div class="flex items-center gap-1.5 ${statusColor}">
+            <span class="w-1.5 h-1.5 rounded-md bg-current"></span>
+            <span class="font-bold text-xs uppercase tracking-wide"> ${item.status || "-"} </span>
+          </div>
+        </td>
         <td class="px-5 py-4 text-right">
 				  <button type="button"
 				    onclick="showExpenseMenu(event, ${index})"
