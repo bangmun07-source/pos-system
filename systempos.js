@@ -15467,7 +15467,6 @@ function renderExpenseTable(data) {
         <td class="px-5 py-4 font-bold text-on-surface text-sm whitespace-nowra"> Rp ${amount.toLocaleString("id-ID")} </td>
 				<td class="px-5 py-4 text-center">
           <div class="flex items-center gap-1.5 ${statusColor}">
-            <span class="w-1.5 h-1.5 rounded-md bg-current"></span>
             <span class="font-bold text-xs uppercase tracking-wide"> ${item.status || "-"} </span>
           </div>
         </td>
@@ -15486,46 +15485,47 @@ function renderExpenseTable(data) {
     `Showing ${data.length} Ledger Entries`;
 }
 
+
 function showExpenseReceipt(index) {
 	const expense = expenseData[index];
 	if (!expense) return;
-	let modal = document.getElementById("expense-receipt-modal");
+
+	const modal = document.getElementById("expense-receipt-modal");
 	if (!modal) {
-		const template = document.getElementById("expense-receipt-modal-template");
-		document.body.appendChild(template.content.cloneNode(true));
-		modal = document.getElementById("expense-receipt-modal");
+			console.error("Expense Receipt Modal not found");
+			return;
 	}
+
 	// Isi Data
 	document.getElementById("receipt-ref").textContent = expense.refId || "-";
 	document.getElementById("receipt-date").textContent = formatDate(expense.tanggal);
-	document.getElementById("receipt-category").textContent =  expense.category || "-";
-	document.getElementById("receipt-description").textContent =  expense.description || "-";
+	document.getElementById("receipt-category").textContent = expense.category || "-";
+	document.getElementById("receipt-description").textContent = expense.description || "-";
 	document.getElementById("receipt-payment").textContent = expense.paymentMethod || "-";
 	document.getElementById("receipt-branch").textContent = expense.outlet || "-";
 	document.getElementById("receipt-user").textContent = expense.createdBy || "-";
 	document.getElementById("receipt-amount").textContent = formatCurrency(expense.amount || 0);
+
 	// Status
 	const status = document.getElementById("receipt-status");
 	status.textContent = expense.status || "-";
 	status.className = "px-4 py-1 rounded-md text-sm font-semibold";
+
 	switch ((expense.status || "").toLowerCase()) {
-	case "paid":
-		status.classList.add(
-				"bottom-theme", "text-on-surface"
-		); break;
-	case "pending":
-		status.classList.add(
-				"bg-yellow-600", "text-yellow-700"
-		); break;
-	case "void":
-		status.classList.add(
-			"bg-red-600", "text-red-700"
-		); break;
-	default:
-		status.classList.add(
-			"bg-gray-600/20", "text-gray-700"
-		); break;
+		case "paid":
+			status.classList.add("bottom-theme", "text-on-surface");
+		break;
+		case "pending":
+			status.classList.add("bg-yellow-600", "text-yellow-700");
+		break;
+		case "void":
+			status.classList.add("bg-red-600", "text-red-700");
+		break;
+		default:
+			status.classList.add("bg-gray-600/20", "text-gray-700");
+		break;
 	}
+
 	modal.classList.remove("hidden");
 	modal.classList.add("flex");
 }
@@ -15533,9 +15533,12 @@ function showExpenseReceipt(index) {
 function closeExpenseReceipt() {
 	const modal = document.getElementById("expense-receipt-modal");
 	if (!modal) return;
+
 	modal.classList.remove("flex");
 	modal.classList.add("hidden");
 }
+
+
 
 
 let selectedExpenseIndex = null;
