@@ -24069,14 +24069,14 @@ function renderAssetPurchases(rows) {
         <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatAssetPurchaseCurrency(row.Outstanding_Amount)} </td>
         <td class="text-center px-4 py-3"> ${renderAssetPurchaseStatus(status)} </td>
         <td class="px-4 py-3 text-center">
-          <button type="button"
-            onclick="openAssetPurchaseActionMenu('${escapeHtmlAssetPurchase(row.Purchase_ID)}')"
-            class="inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:text-on-surface transition"
-            title="Action" >
-		        <span class="material-symbols-outlined text-3xl">
-		          payments
-		        </span>
-          </button>
+					<button type="button"
+					  onclick="openAssetPurchaseActionMenu('${escapeHtmlAssetPurchase(row.Purchase_ID)}')"
+					  class="inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:text-on-surface transition"
+					  title="Action">
+					  <span class="material-symbols-outlined text-3xl">
+					    more_vert
+					  </span>
+					</button>
         </td>
       </tr>
     `;
@@ -24344,11 +24344,10 @@ function renderAssetPurchasePaymentHistory(payments) {
       </tr>
     `;
 
-    if (pagination) { pagination.innerHTML = ` <span class="text-xs text-muted">0 payments</span> `; } return; }
+	if (pagination) { pagination.innerHTML = ` <span class="text-xs text-muted">0 payments</span> `; } return; }
 
   tbody.innerHTML = payments.map(payment => {
     const proofName = payment.Proof_Name || "";
-
     return `
       <tr class="border-b border-outline-variant hover:bg-outline-variant">
         <td class="px-4 py-3 text-muted"> ${formatAssetPurchaseDate(payment.Payment_Date)} </td>
@@ -24393,6 +24392,16 @@ function openAssetPurchasePaymentDetail(paymentId) {
   document.getElementById("detailAssetPaymentReference").textContent = payment.Reference_No || "-";
   document.getElementById("detailAssetPaymentNote").textContent = payment.Note || "-";
   document.getElementById("assetPurchasePaymentDetailContainer")?.classList.remove("hidden");
+}
+
+function closeAssetPurchasePaymentProofView() {
+  const container = document.getElementById( "assetPurchasePaymentProofViewContainer" );
+  const content = document.getElementById( "assetPurchasePaymentProofViewContent" );
+  const name = document.getElementById( "assetPurchasePaymentProofViewName" );
+
+  if (container) container.classList.add("hidden");
+  if (content) content.innerHTML = "";
+  if (name) name.textContent = "";
 }
 
 // CLOSE DETAIL
