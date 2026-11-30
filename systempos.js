@@ -15509,20 +15509,20 @@ function showExpenseReceipt(index) {
 	// Status
 	const status = document.getElementById("receipt-status");
 	status.textContent = expense.status || "-";
-	status.className = "px-4 py-1 rounded-md text-sm font-semibold";
+	status.className = "min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground text-sm font-semibold";
 
 	switch ((expense.status || "").toLowerCase()) {
 		case "paid":
-			status.classList.add("bottom-theme", "text-on-surface");
+			status.classList.add("text-on-surface");
 		break;
 		case "pending":
-			status.classList.add("bg-yellow-600", "text-yellow-700");
+			status.classList.add("text-yellow-700");
 		break;
 		case "void":
-			status.classList.add("bg-red-600", "text-red-700");
+			status.classList.add("text-red-700");
 		break;
 		default:
-			status.classList.add("bg-gray-600/20", "text-gray-700");
+			status.classList.add("text-gray-700");
 		break;
 	}
 
