@@ -9186,601 +9186,594 @@
 <!-- EXPENSES SETTINGS -->
 
 <template id="expensessettingPage" >
-<div class="flex h-screen overflow-hidden">
-	<aside id="sidebar"
-			class="fixed left-0 top-20 bottom-0 z-50 w-16 hover:w-72 bg-background border-r border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden transition-[width] duration-200 ease-out group">
-			<div class="sidebar-menu flex flex-col h-full">
-				<nav class="flex-1 flex flex-col overflow-y-auto overflow-x-hidden py-8 px-2 gap-2">
-					<!-- DASHBOARD -->
-					<a class="operationalMenu" onclick="navigate('dashboardPage')">
-						<span class="material-symbols-outlined sidebar-icon">
-							home
-						</span>
-						<span class="sidebar-label">
-							Dashboard
-						</span>
-					</a>
-					<!-- SETTINGS -->
-					<a onclick="navigate('settingsPage', { roles:['Owner','Admin','Accountant'] })"
-					 style="display:none"
-						 class="settingsMenu">
-						<span class="material-symbols-outlined sidebar-icon">
-							settings
-						</span>
-						<span class="sidebar-label">
-							Settings
-						</span>
-					</a>
-					<!-- LOYALTY -->
-					<a class="operationalMenu" onclick="navigate('loyaltysettingPage', { roles:['Owner','Admin'] })">
-						<span class="material-symbols-outlined sidebar-icon">
-							military_tech
-						</span>
-						<span class="sidebar-label">
-							Loyalty &amp; Tiers
-						</span>
-					</a>
-					<!-- TAX-->
-					<a class="operationalMenu" onclick="navigate('taxservicesettingPage', { roles:['Owner','Admin'] })">
-						<span class="material-symbols-outlined sidebar-icon"> 					  
-							 account_balance
-						</span>
-						<span class="sidebar-label">
-							 Taxes &amp; Fees
-						</span>
-					</a>
-					<!-- EXPENSES -->
-					<a class="active operationalMenu" onclick="navigate('expensessettingPage', { roles:['Owner','Admin'] })">
-						<span class="material-symbols-outlined sidebar-icon">
-							payments
-						</span>
-						<span class="sidebar-label">
-							Expenses
-						</span>
-					</a>
-					<!-- ANALYTICS -->
-					<a class="operationalMenu" onclick="navigate('analyticsPage', { roles:['Owner','Admin'] })">
-						<span class="material-symbols-outlined sidebar-icon">
-							analytics
-						</span>
-						<span class="sidebar-label">
-							Analytics
-						</span>
-					</a>
-					<!-- INVENTORY -->
-					<a class="operationalMenu" onclick="navigate('inventoryPage', { roles:['Owner','Admin'] })">
-						<span class="material-symbols-outlined sidebar-icon">
-							inventory_2
-						</span>
-						<span class="sidebar-label">
-							Inventory
-						</span>
-					</a>
-					<!-- OVERVIEW -->
-	        <a onclick="navigate('accountingOverviewPage', { roles:['Owner','Admin','Accountant'] })">
-	          <span class="material-symbols-outlined sidebar-icon">
-	            insights
-	          </span>
-	          <span class="sidebar-label">
-	            Overview
-	          </span>
-	        </a>
-					<!-- EMPLOYEE -->
-	        <a onclick="navigate('employeePage', { roles:['Owner','Admin','Accountant'] })">
-	          <span class="material-symbols-outlined sidebar-icon">
-	            badge
-	          </span>
-	
-	          <span class="sidebar-label">
-	            Employees
-	          </span>
-	        </a>
-					<!-- CASH FLOW -->
-	        <a class="accountingMenu" onclick="navigate('cashFlowPage', { roles:['Owner','Accountant'] })">
-	          <span class="material-symbols-outlined sidebar-icon">
-	            account_balance_wallet
-	          </span>
-	          <span class="sidebar-label">
-	            Cash Flow
-	          </span>
-	        </a>
-	        <!-- ASSET -->
-	        <a class="accountingMenu" onclick="navigate('assetPage', { roles:['Owner','Accountant'] })">
-	          <span class="material-symbols-outlined sidebar-icon">
-	            inventory_2
-	          </span>
-	          <span class="sidebar-label">
-	            Asset
-	          </span>
-	        </a>
-					<!-- DEBT & LIABILITIES -->
-	        <a class="accountingMenu" onclick="navigate('accountingDebtPage', { roles:['Owner','Accountant'] })">
-	          <span class="material-symbols-outlined sidebar-icon">
-	            request_quote
-	          </span>
-	          <span class="sidebar-label">
-	            Debt &amp; Liabilities
-	          </span>
-	        </a>
-	        <!-- ACCOUNTING TAX -->
-	        <a class="accountingMenu" onclick="navigate('accountingTaxPage', { roles:['Owner','Accountant'] })">
-	          <span class="material-symbols-outlined sidebar-icon">
-	            receipt_long
-	          </span>
-	          <span class="sidebar-label">
-	            Tax
-	          </span>
-	        </a>
-					<!-- ACCOUNTS RECEIVABLE -->
-	        <a class="accountingMenu" onclick="navigate('accountingReceivablePage', { roles:['Owner'] })">
-	          <span class="material-symbols-outlined sidebar-icon">
-	            receipt_long
-	          </span>
-	          <span class="sidebar-label">
-	            RECEIVABLE
-	          </span>
-	        </a>
-					<!-- ACCOUNTING -->
-					<a class="accountingMenu" onclick="navigate('accountingAccountsPage', { roles:['Owner','Accountant'] })">
-	          <span class="material-symbols-outlined sidebar-icon">
-	            account_tree
-	          </span>
-	          <span class="sidebar-label">
-	            COA
-	          </span>
-	        </a>
-					<!-- JOURNAL ENTRIES -->
-					<a class="accountingMenu" onclick="navigate('accountingTransactionsPage', { roles:['Owner','Accountant'] })">
-	          <span class="material-symbols-outlined sidebar-icon">
-	            menu_book
-	          </span>
-	          <span class="sidebar-label">
-	            Journal Entries
-	          </span>
-	        </a>
-					<!-- ACCOUNTING REPORTS -->
-					<a class="accountingMenu" onclick="navigate('accountingReportsPage', { roles:['Owner','Accountant'] })">
-	          <span class="material-symbols-outlined sidebar-icon">
-	            balance
-	          </span>
-	          <span class="sidebar-label">
-	            Accounting Reports
-	          </span>
-	        </a>
-				</nav>
-			<!-- FOOTER -->
-			<div class="mt-auto p-2 pb-2">
-			  <div class="flex h-10 items-center gap-3 overflow-hidden rounded-md border border-outline-variant">
-					<span class=" shrink-0 w-8 h-8 flex items-center justify-center">
-					  <span class=" w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-					</span>
-		
-					<div class=" whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-					  <p class="text-[10px] text-muted ">
-						 	SYSTEM STATUS
-					  </p>
-					  <span class="sidebar-label">
-						 	SERVER ACTIVE
-					  </span>
-					</div>
-			  </div>
-			</div>
-	  </div>
-	</aside>
-
- <div id="mainContent" class="flex-1 flex flex-col h-screen">
-	<header class="h-20 flex-shrink-0 z-40 bg-background border border-outline-variant flex items-center px-1 pr-5 overflow-visible">
-		<div class="flex items-center gap-5 flex-1">
-			<div class="w-[44px] h-[44px] flex items-center justify-center">
-				<img id="munoLogo"
-						src="https://glbyqlibiapiorztgxee.supabase.co/storage/v1/object/public/App-Logo/MUNO%20WHITE%20512.png"
-						alt="MUNO"
-						class="w-12 h-12 object-contain" >
-			</div>
-
-			<span class="h-7 w-px bg-outline-variant"></span>
-	
-	    <p class="text-xl text-muted font-medium headline-font tracking-[0.2em]">
-	      MUNO
-	    </p>
-	
-	    <!-- LOGOUT -->
-	    <button
-	      onclick="logout()"
-	      class="ml-auto w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors rounded-md active:scale-95 duration-200">
-	      <span class="material-symbols-outlined">logout</span>
-	    </button>
-	
-	  </div>
-	</header>
-<!-- Main Content Area -->
-<main class="flex-1 overflow-auto custom-scrollbar pt-4 pr-4 pb-10 pl-20">
-	<section class="mb-4 mt-0 relative overflow-hidden rounded-md bg-background border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] min-h-[200px]">
-		<div class="absolute inset-0 flex items-center justify-center overflow-hidden">
-			<img src="https://lh3.googleusercontent.com/d/1t83hLLmXKQGxTvKM_CNQirsWY9vhmdDF"
-				class="w-full h-full object-cover"
-				style="object-position: right 40%;"
-				alt="">
-		</div>
-	
-		<div class="absolute inset-0 bg-gradient-to-r from-[#000000] via-[#000000]/70 to-[#000000]/40"></div>
-		<!-- TULISAN TEPAT DI TENGAH -->
-		<div class="absolute inset-0 flex flex-col items-center justify-center text-center px-12">
-			<span class="text-muted text-sm lg:text-base font-medium tracking-[0.25em] uppercase">
-				Financial Operations
-			</span>
-	
-			<h2 class="lg:text-3xl md:text-2xl headline-font font-black text-[#e0e0e0] mt-2 mb-4 leading-tight tracking-[0.25em] uppercase">
-				Expenses & Other Income
-			</h2>
-	
-			<div class="flex items-center gap-4">
-				<div class="flex flex-row items-center gap-3 flex-wrap">
-          <!-- DATE -->
-          <div class="bg-background border border-outline-variant rounded-md h-[30px] inline-flex items-center gap-3 px-2">
-            <!-- START -->
-            <div class="flex flex-col px-3">
-              <div class="relative flex items-center">
-                <span class="material-symbols-outlined text-foreground text-sm lg:text-md absolute left-0">
-                  calendar_today
-                </span>
-                <input id="expenseStartDate"
-                  type="date"
-                  value="2024-10-01"
-                  class="bg-transparent border-none p-0 pl-7 text-sm lg:text-md font-semibold text-on-surface focus:ring-0 cursor-pointer w-32" />
-              </div>
-            </div>
-
-            <div class="hidden sm:block h-8 w-px bg-outline-variant/20"></div>
-            <!-- END -->
-						<div class="flex flex-col px-3">
-							<div class="relative flex items-center">
-								<span class="material-symbols-outlined text-foreground text-sm lg:text-md absolute left-0">
-									calendar_month
-								</span>
-
-								<input
-									id="expenseEndDate"
-									type="date"
-									value="2024-10-31"
-									class="bg-transparent border-none p-0 pl-7 text-sm lg:text-md font-semibold text-on-surface focus:ring-0 cursor-pointer w-32" />
-							</div>
-						</div>
-					</div>
-					<!-- ADD BUDGET -->
-					<button onclick="openBudgetModal()" 
-						class="bg-background border border-outline-variant rounded-md h-[30px] px-4 shrink-0 text-sm lg:text-md flex items-center justify-center gap-2 text-foreground font-semibold">
-						<span class="text-sm lg:text-md material-symbols-outlined">
-							account_balance_wallet
-						</span>
-						<span class="hidden sm:inline">Add Budget</span>
-					</button>
-				</div>
-			</div>
-		</div>
-	</section>
-	
-		<div class="w-full space-y-4 pb-12">
-			<!-- Expanded KPI Bento Grid - Updated to be in the same row -->
-			<section class="grid grid-cols-12 gap-4">
-				<!-- Total vs Budget -->
-				<div class="col-span-12 lg:col-span-6 rounded-md bg-background border border-outline-variant p-8 relative overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-					<div>
-						<p class="text-on-surface-variant font-medium uppercase tracking-widest text-[10px]">Total Expenses vs Budget</p>
-							<div class="mt-4 flex items-baseline gap-2">
-								<h2 id="kpiTotalExpense" class="font-['Manrope'] text-4xl font-extrabold text-on-surface">IDR 0</h2>
-								<span id="kpiBudgetTotal" class="text-on-surface-variant text-sm">/ IDR 0</span>
-							</div>
-						
-							<div class="mt-6 w-full h-2 bg-outline-variant rounded-md overflow-hidden">
-								<div id="kpiBudgetBar" class="h-full bg-primary rounded-md" style="width:0%"></div>
-							</div>
-						</div>
-					
-						<div class="mt-4 flex justify-between items-center text-sm">
-							<span id="kpiBudgetUtilizedText" class="text-on-surface-variant font-medium">0% Budget Utilized</span>
-							<span id="kpiExpenseTrend" class="flex items-center text-error font-bold">
-						  <span  id="kpiExpenseTrendIcon" class="material-symbols-outlined text-sm">arrow_upward</span>
-						  <span id="kpiExpenseTrendValue">10%</span>
+	<div class="flex h-screen overflow-hidden">
+		<aside id="sidebar"
+				class="fixed left-0 top-20 bottom-0 z-50 w-16 hover:w-72 bg-background border-r border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden transition-[width] duration-200 ease-out group">
+				<div class="sidebar-menu flex flex-col h-full">
+					<nav class="flex-1 flex flex-col overflow-y-auto overflow-x-hidden py-8 px-2 gap-2">
+						<!-- DASHBOARD -->
+						<a class="operationalMenu" onclick="navigate('dashboardPage')">
+							<span class="material-symbols-outlined sidebar-icon">
+								home
 							</span>
-						</div>
-					</div>
-
-					<!-- Budget Remaining -->
-					<div class="col-span-12 md:col-span-6 lg:col-span-3 rounded-md bg-background border border-outline-variant p-8 relative overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-						<div>
-								<p class="text-on-surface-variant font-medium uppercase tracking-widest text-[10px]">Budget Remaining</p>
-							<div class="mt-4 flex items-baseline gap-2">
-								<h2 id="kpiRemainingPercent" class="font-['Manrope'] text-4xl font-extrabold text-tertiary">0%</h2>
-								<span id="kpiBudgetMonthLabel" class="text-on-surface-variant text-sm">Left for Oct</span>
-							</div>
-							
-							<div class="w-full h-2 bg-outline-variant rounded-md overflow-hidden">
-							  <div id="expenseBudgetBar"
-							       class="h-full bg-tertiary rounded-md"
-							       style="width:0%">
-								</div>
-							</div>
-						</div>
-						
-						<div class="mt-4 flex justify-between items-center text-sm">
-							<span class="text-on-surface-variant font-medium">Remaining</span>
-							<span id="kpiRemainingAmount" class="text-on-surface font-bold">IDR 0</span>
-						</div>
-					</div>
-				<!-- Largest Category -->
-					<div class="col-span-12 md:col-span-6 lg:col-span-3 rounded-md bg-background border border-outline-variant p-8 relative overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-						<div class="flex justify-between items-start">
-							<div>
-								<p class="text-on-surface-variant font-medium uppercase tracking-widest text-[10px]">Largest Category</p>
-								<div class="mt-4">
-									<h2 id="kpiLargestCategory" class="font-['Manrope'] text-xl font-extrabold text-on-surface">Staff Salaries</h2>
-								</div>
-							</div>
-							
-							<div class="main-icon-box">		                
-								<span class="material-symbols-outlined text-3xl"
-								style="font-variation-settings:'FILL' 1;">groups</span>
-							</div>
-						</div>
-					<div class="mt-4 flex justify-between items-center pt-4 border-t border-outline-variant">
-						<span class="text-on-surface-variant text-[10px] font-medium uppercase tracking-wider">Total</span>
-						<span id="kpiLargestCategoryAmount" class="text-on-surface font-bold text-sm">IDR 28.0M</span>
-					</div>
-				</div>
-			</section>
-			<!-- Main Analytics & Ledger Section -->
-			<section class="grid grid-cols-12 gap-4 items-start">
-				<!-- Right Area: Expense Ledger -->
-				<div class="col-span-12 rounded-md overflow-hidden rounded-md bg-background border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] flex flex-col">
-					<!-- Ledger Header with Filtering -->
-					<div class="p-5 border-b border-outline-variant">
-					  <div class="mb-6 flex items-center justify-between">
-					    <div class="flex items-center gap-4">
-					      <div class="main-icon-box">		                
-								<span class="material-symbols-outlined text-3xl"
-								style="font-variation-settings:'FILL' 1;">
-									credit_card_off
-								</span>
-					      </div>
-      						<h2 class="text-lg font-bold font-headline text-foreground">
-										Expense Ledger
-									</h2>
-								</div>
-							
-      			<div class="flex gap-2">
-							<button id="btnExportExpensePDF" class="flex items-center gap-2 px-4 py-2 bottom-theme rounded-md border border-outline-variant text-xs font-bold text-on-surface transition-colors">
-								<span class="material-symbols-outlined text-sm">download</span> Export
-	            </button>
-							
-			        <button id="btnNewExpense" class="flex items-center gap-2 px-4 py-2 rounded-md bottom-theme border border-outline-variant text-on-surface font-semibold text-xs hover:text-on-surface transition-colors">
-				        <span class="material-symbols-outlined">add</span>
-				           New Expense
-            	</button>
-      			</div>
-  				</div>
-						
-					<div class="grid grid-cols-12 gap-2">
-						<div class="col-span-4 relative">
-							<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
-							<input id="expenseSearchInput" class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Search by Vendor or Ref#..." type="text"/>
-						</div>
-
-						<div class="col-span-3">
-							<select id="expenseCategoryFilter" class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary appearance-none">
-								<option>All Categories</option>
-								<option>Salary</option>
-								<option>Supplies</option>
-								<option>Rent</option>
-								<option>Utilities</option>
-								<option>Maintenance</option>
-								<option>Marketing</option>
-								<option>Fee & Administrasi</option>
-								<option>Transportation</option>
-								<option>Tax</option>
-								<option>Small Tools</option>
-								<option>Inventory Loss</option>
-								<option>Other</option>						
-							</select>
-						</div>
-						
-						<div class="col-span-2">
-							<select id="expenseStatusFilter" class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
-								<option>All Status</option>
-								<option>Paid</option>
-								<option>Pending</option>
-								<option>Void</option>
-							</select>
-						</div>
-
-					  <div class="col-span-3">
-					    <select id="expenseBranchFilter"
-					      class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
-					    </select>
-  					</div>
-					</div>
-			</div>
-			<!-- Comprehensive Table -->
-			<div class="custom-scrollbar overflow-x-auto">
-				<table class="w-full text-left border-collapse min-w-[900px]">
-					<thead>
-						<tr class="border-b border-outline-variant text-muted text-sm lg:text-base font-medium headline-font uppercase tracking-widest">
-							<th class="px-5 py-3 whitespace-nowrap">Date &amp; Ref#</th>
-							<th class="px-5 py-3">Description</th>
-							<th class="px-5 py-3">Category</th>
-							<th class="px-5 py-3 text-center">Method</th>
-							<th class="px-5 py-3 ">Amount</th>
-							<th class="px-5 py-3 text-center">Status</th>
-							<th class="px-5 py-3 text-right">Actions</th>
-						</tr>
-					</thead>
-					
-					<tbody id="expenseTableBody" class="text-xs lg:text-md">
-						<tr>
-						<td colspan="7" class="text-center text-muted ">
-							Loading...
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-
-<!-- Footer / Pagination -->
-		<div class="p=5 border-t border-outline-variant flex items-center justify-between">
-			<span id="expenseTableInfo" class="text-[8px] text-muted  font-bold uppercase tracking-widest">Showing 4 of 124 Ledger Entries</span>
-		<div id="pagination" class="flex gap-2">
-			<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors">
-				<span class="material-symbols-outlined text-sm">chevron_left</span>
-			</button>
-			
-			<button class="w-8 h-8 rounded-md flex items-center justify-center bottom-theme text-on-primary font-bold text-xs">1</button>
-			<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors text-xs">2</button>
-			
-			<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors">
-				<span class="material-symbols-outlined text-sm">chevron_right</span>
-			</button>
-			</div>
-		</div>
-	</div>
-	<!-- Right Area: Other Income Ledger -->
-	<div class="col-span-12 rounded-md bg-background border border-outline-variant overflow-hidden flex flex-col shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-	<!-- Ledger Header with Filtering -->
-		<div class="p-5 border-b border-outline-variant">
-			<div class="mb-6 flex items-center justify-between">
-				<div class="flex items-center gap-4">
-					<div class="main-icon-box">		                
-						<span class="material-symbols-outlined text-3xl"
-								style="font-variation-settings:'FILL' 1;">
-							account_balance_wallet
+							<span class="sidebar-label">
+								Dashboard
+							</span>
+						</a>
+						<!-- SETTINGS -->
+						<a onclick="navigate('settingsPage', { roles:['Owner','Admin','Accountant'] })"
+						 style="display:none"
+							 class="settingsMenu">
+							<span class="material-symbols-outlined sidebar-icon">
+								settings
+							</span>
+							<span class="sidebar-label">
+								Settings
+							</span>
+						</a>
+						<!-- LOYALTY -->
+						<a class="operationalMenu" onclick="navigate('loyaltysettingPage', { roles:['Owner','Admin'] })">
+							<span class="material-symbols-outlined sidebar-icon">
+								military_tech
+							</span>
+							<span class="sidebar-label">
+								Loyalty &amp; Tiers
+							</span>
+						</a>
+						<!-- TAX-->
+						<a class="operationalMenu" onclick="navigate('taxservicesettingPage', { roles:['Owner','Admin'] })">
+							<span class="material-symbols-outlined sidebar-icon"> 					  
+								 account_balance
+							</span>
+							<span class="sidebar-label">
+								 Taxes &amp; Fees
+							</span>
+						</a>
+						<!-- EXPENSES -->
+						<a class="active operationalMenu" onclick="navigate('expensessettingPage', { roles:['Owner','Admin'] })">
+							<span class="material-symbols-outlined sidebar-icon">
+								payments
+							</span>
+							<span class="sidebar-label">
+								Expenses
+							</span>
+						</a>
+						<!-- ANALYTICS -->
+						<a class="operationalMenu" onclick="navigate('analyticsPage', { roles:['Owner','Admin'] })">
+							<span class="material-symbols-outlined sidebar-icon">
+								analytics
+							</span>
+							<span class="sidebar-label">
+								Analytics
+							</span>
+						</a>
+						<!-- INVENTORY -->
+						<a class="operationalMenu" onclick="navigate('inventoryPage', { roles:['Owner','Admin'] })">
+							<span class="material-symbols-outlined sidebar-icon">
+								inventory_2
+							</span>
+							<span class="sidebar-label">
+								Inventory
+							</span>
+						</a>
+						<!-- OVERVIEW -->
+		        <a onclick="navigate('accountingOverviewPage', { roles:['Owner','Admin','Accountant'] })">
+		          <span class="material-symbols-outlined sidebar-icon">
+		            insights
+		          </span>
+		          <span class="sidebar-label">
+		            Overview
+		          </span>
+		        </a>
+						<!-- EMPLOYEE -->
+		        <a onclick="navigate('employeePage', { roles:['Owner','Admin','Accountant'] })">
+		          <span class="material-symbols-outlined sidebar-icon">
+		            badge
+		          </span>
+		
+		          <span class="sidebar-label">
+		            Employees
+		          </span>
+		        </a>
+						<!-- CASH FLOW -->
+		        <a class="accountingMenu" onclick="navigate('cashFlowPage', { roles:['Owner','Accountant'] })">
+		          <span class="material-symbols-outlined sidebar-icon">
+		            account_balance_wallet
+		          </span>
+		          <span class="sidebar-label">
+		            Cash Flow
+		          </span>
+		        </a>
+		        <!-- ASSET -->
+		        <a class="accountingMenu" onclick="navigate('assetPage', { roles:['Owner','Accountant'] })">
+		          <span class="material-symbols-outlined sidebar-icon">
+		            inventory_2
+		          </span>
+		          <span class="sidebar-label">
+		            Asset
+		          </span>
+		        </a>
+						<!-- DEBT & LIABILITIES -->
+		        <a class="accountingMenu" onclick="navigate('accountingDebtPage', { roles:['Owner','Accountant'] })">
+		          <span class="material-symbols-outlined sidebar-icon">
+		            request_quote
+		          </span>
+		          <span class="sidebar-label">
+		            Debt &amp; Liabilities
+		          </span>
+		        </a>
+		        <!-- ACCOUNTING TAX -->
+		        <a class="accountingMenu" onclick="navigate('accountingTaxPage', { roles:['Owner','Accountant'] })">
+		          <span class="material-symbols-outlined sidebar-icon">
+		            receipt_long
+		          </span>
+		          <span class="sidebar-label">
+		            Tax
+		          </span>
+		        </a>
+						<!-- ACCOUNTS RECEIVABLE -->
+		        <a class="accountingMenu" onclick="navigate('accountingReceivablePage', { roles:['Owner'] })">
+		          <span class="material-symbols-outlined sidebar-icon">
+		            receipt_long
+		          </span>
+		          <span class="sidebar-label">
+		            RECEIVABLE
+		          </span>
+		        </a>
+						<!-- ACCOUNTING -->
+						<a class="accountingMenu" onclick="navigate('accountingAccountsPage', { roles:['Owner','Accountant'] })">
+		          <span class="material-symbols-outlined sidebar-icon">
+		            account_tree
+		          </span>
+		          <span class="sidebar-label">
+		            COA
+		          </span>
+		        </a>
+						<!-- JOURNAL ENTRIES -->
+						<a class="accountingMenu" onclick="navigate('accountingTransactionsPage', { roles:['Owner','Accountant'] })">
+		          <span class="material-symbols-outlined sidebar-icon">
+		            menu_book
+		          </span>
+		          <span class="sidebar-label">
+		            Journal Entries
+		          </span>
+		        </a>
+						<!-- ACCOUNTING REPORTS -->
+						<a class="accountingMenu" onclick="navigate('accountingReportsPage', { roles:['Owner','Accountant'] })">
+		          <span class="material-symbols-outlined sidebar-icon">
+		            balance
+		          </span>
+		          <span class="sidebar-label">
+		            Accounting Reports
+		          </span>
+		        </a>
+					</nav>
+				<!-- FOOTER -->
+				<div class="mt-auto p-2 pb-2">
+				  <div class="flex h-10 items-center gap-3 overflow-hidden rounded-md border border-outline-variant">
+						<span class=" shrink-0 w-8 h-8 flex items-center justify-center">
+						  <span class=" w-2 h-2 rounded-full bg-primary animate-pulse"></span>
 						</span>
-					</div>
-					<h2 class="text-lg font-bold font-headline text-foreground">
-						Other Income Ledger
-					</h2>
-				</div>
-				
-				<div class="flex gap-2">
-					<button id="btnExportOtherIncomePDF" class="flex items-center gap-2 px-4 py-2 bottom-theme border border-outline-variant rounded-md text-xs font-bold text-on-surface transition-colors">
-						<span class="material-symbols-outlined text-sm">download</span> 
-						Export
-					</button>
-	
-					<button  onclick="openAddNewOtherIncome()" class="flex items-center gap-2 px-4 py-2 rounded-md bottom-theme border border-outline-variant text-on-surface font-semibold text-xs">
-						<span class="material-symbols-outlined">add</span>
-						New Income
-					</button>
-				</div>
-			</div>
 			
-			<div class="grid grid-cols-12 gap-2">
-				<div class="col-span-4 relative">
-					<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
-					<input id="otherIncomeSearchInput" class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Search by Vendor or Ref#..." type="text"/>
+						<div class=" whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+						  <p class="text-[10px] text-muted ">
+							 	SYSTEM STATUS
+						  </p>
+						  <span class="sidebar-label">
+							 	SERVER ACTIVE
+						  </span>
+						</div>
+				  </div>
 				</div>
+		  </div>
+		</aside>
+	
+		 <div id="mainContent" class="flex-1 flex flex-col h-screen">
+			<header class="h-20 flex-shrink-0 z-40 bg-background border border-outline-variant flex items-center px-1 pr-5 overflow-visible">
+				<div class="flex items-center gap-5 flex-1">
+					<div class="w-[44px] h-[44px] flex items-center justify-center">
+						<img id="munoLogo"
+								src="https://glbyqlibiapiorztgxee.supabase.co/storage/v1/object/public/App-Logo/MUNO%20WHITE%20512.png"
+								alt="MUNO"
+								class="w-12 h-12 object-contain" >
+					</div>
+		
+					<span class="h-7 w-px bg-outline-variant"></span>
+			
+			    <p class="text-xl text-muted font-medium headline-font tracking-[0.2em]">
+			      MUNO
+			    </p>
+			    <!-- LOGOUT -->
+			    <button
+			      onclick="logout()"
+			      class="ml-auto w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors rounded-md active:scale-95 duration-200">
+			      <span class="material-symbols-outlined">logout</span>
+			    </button>
+			  </div>
+			</header>
+			<!-- Main Content Area -->
+			<main class="flex-1 overflow-auto custom-scrollbar pt-4 pr-4 pb-10 pl-20">
+				<section class="mb-4 mt-0 relative overflow-hidden rounded-md bg-background border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] min-h-[200px]">
+					<div class="absolute inset-0 flex items-center justify-center overflow-hidden">
+						<img src="https://lh3.googleusercontent.com/d/1t83hLLmXKQGxTvKM_CNQirsWY9vhmdDF"
+							class="w-full h-full object-cover"
+							style="object-position: right 40%;"
+							alt="">
+					</div>
 				
-				<div class="col-span-3">
-					<select id="otherIncomeCategoryFilter" class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary appearance-none">
-						<option value="ALL">All Categories</option>
-						<option value="Cashback">Cashback</option>
-						<option value="Asset Sale">Asset Sale</option>
-						<option value="Rental">Rental</option>
-						<option value="Miscellaneous">Miscellaneous</option>
-					</select>
-				</div>
+					<div class="absolute inset-0 bg-gradient-to-r from-[#000000] via-[#000000]/70 to-[#000000]/40"></div>
+					<!-- TULISAN TEPAT DI TENGAH -->
+					<div class="absolute inset-0 flex flex-col items-center justify-center text-center px-12">
+						<span class="text-muted text-sm lg:text-base font-medium tracking-[0.25em] uppercase">
+							Financial Operations
+						</span>
 				
-				<div class="col-span-2">
-					<select id="otherIncomeStatusFilter" 
-						class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
-						<option value="ALL">All Status</option>
-						<option value="Paid">Paid</option>
-						<option value="Pending">Pending</option>
-						<option value="Cencelled">Cencelled</option>
-						<option>Void</option>
-					</select>
+						<h2 class="lg:text-3xl md:text-2xl headline-font font-black text-[#e0e0e0] mt-2 mb-4 leading-tight tracking-[0.25em] uppercase">
+							Expenses & Other Income
+						</h2>
+					</div>
+				</section>
+			
+				<div class="w-full space-y-4 pb-12">
+					<!-- Expanded KPI Bento Grid - Updated to be in the same row -->
+					<section class="grid grid-cols-12 gap-4">
+						<!-- Total vs Budget -->
+						<div class="col-span-12 lg:col-span-6 rounded-md bg-background border border-outline-variant p-8 relative overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+							<div>
+								<p class="text-on-surface-variant font-medium uppercase tracking-widest text-[10px]">Total Expenses vs Budget</p>
+									<div class="mt-4 flex items-baseline gap-2">
+										<h2 id="kpiTotalExpense" class="font-['Manrope'] text-4xl font-extrabold text-on-surface">IDR 0</h2>
+										<span id="kpiBudgetTotal" class="text-on-surface-variant text-sm">/ IDR 0</span>
+									</div>
+								
+									<div class="mt-6 w-full h-2 bg-outline-variant rounded-md overflow-hidden">
+										<div id="kpiBudgetBar" class="h-full bg-primary rounded-md" style="width:0%"></div>
+									</div>
+								</div>
+							
+								<div class="mt-4 flex justify-between items-center text-sm">
+									<span id="kpiBudgetUtilizedText" class="text-on-surface-variant font-medium">0% Budget Utilized</span>
+									<span id="kpiExpenseTrend" class="flex items-center text-error font-bold">
+								  <span  id="kpiExpenseTrendIcon" class="material-symbols-outlined text-sm">arrow_upward</span>
+								  <span id="kpiExpenseTrendValue">10%</span>
+									</span>
+								</div>
+							</div>
+							<!-- Budget Remaining -->
+							<div class="col-span-12 md:col-span-6 lg:col-span-3 rounded-md bg-background border border-outline-variant p-8 relative overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+								<div>
+										<p class="text-on-surface-variant font-medium uppercase tracking-widest text-[10px]">Budget Remaining</p>
+									<div class="mt-4 flex items-baseline gap-2">
+										<h2 id="kpiRemainingPercent" class="font-['Manrope'] text-4xl font-extrabold text-tertiary">0%</h2>
+										<span id="kpiBudgetMonthLabel" class="text-on-surface-variant text-sm">Left for Oct</span>
+									</div>
+									
+									<div class="w-full h-2 bg-outline-variant rounded-md overflow-hidden">
+									  <div id="expenseBudgetBar"
+											 class="h-full bg-tertiary rounded-md"
+											 style="width:0%">
+										</div>
+									</div>
+								</div>
+								
+								<div class="mt-4 flex justify-between items-center text-sm">
+									<span class="text-on-surface-variant font-medium">Remaining</span>
+									<span id="kpiRemainingAmount" class="text-on-surface font-bold">IDR 0</span>
+								</div>
+							</div>
+						<!-- Largest Category -->
+							<div class="col-span-12 md:col-span-6 lg:col-span-3 rounded-md bg-background border border-outline-variant p-8 relative overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+								<div class="flex justify-between items-start">
+									<div>
+										<p class="text-on-surface-variant font-medium uppercase tracking-widest text-[10px]">Largest Category</p>
+										<div class="mt-4">
+											<h2 id="kpiLargestCategory" class="font-['Manrope'] text-xl font-extrabold text-on-surface">Staff Salaries</h2>
+										</div>
+									</div>
+									
+									<div class="main-icon-box">		                
+										<span class="material-symbols-outlined text-3xl"
+										style="font-variation-settings:'FILL' 1;">groups</span>
+									</div>
+								</div>
+							<div class="mt-4 flex justify-between items-center pt-4 border-t border-outline-variant">
+								<span class="text-on-surface-variant text-[10px] font-medium uppercase tracking-wider">Total</span>
+								<span id="kpiLargestCategoryAmount" class="text-on-surface font-bold text-sm">IDR 28.0M</span>
+							</div>
+						</div>
+					</section>	
+					<!-- DATE RANGE & BUDGET ACTION -->
+					<div class="flex items-center justify-end gap-3 flex-wrap">
+					  <!-- DATE RANGE -->
+					  <div class="bg-background border border-outline-variant rounded-md h-[38px] inline-flex items-center gap-3 px-3 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
+					    <!-- START DATE -->
+					    <div class="relative flex items-center">
+					      <span class="material-symbols-outlined text-on-surface-variant text-base absolute left-0">
+					        calendar_today
+					      </span>
+					      <input
+					        id="expenseStartDate"
+					        type="date"
+					        value="2024-10-01"
+					        class="bg-transparent border-none p-0 pl-7 text-xs font-semibold text-on-surface focus:ring-0 cursor-pointer w-32"/>
+					    </div>
+					
+					    <div class="h-6 w-px bg-outline-variant"></div>
+					    <!-- END DATE -->
+					    <div class="relative flex items-center">
+					      <span class="material-symbols-outlined text-on-surface-variant text-base absolute left-0">
+					        calendar_month
+					      </span>
+					      <input
+					        id="expenseEndDate"
+					        type="date"
+					        value="2024-10-31"
+					        class="bg-transparent border-none p-0 pl-7 text-xs font-semibold text-on-surface focus:ring-0 cursor-pointer w-32"/>
+					    </div>
+					  </div>
+					  <!-- ADD BUDGET -->
+					  <button
+					    type="button"
+					    onclick="openBudgetModal()"
+					    class="h-[38px] px-4 rounded-md bg-primary text-on-primary border border-primary flex items-center justify-center gap-2 text-xs font-bold hover:opacity-90 transition-opacity shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+					    <span class="material-symbols-outlined text-base">
+					      account_balance_wallet
+					    </span>
+					    <span>Add Budget</span>
+					  </button>
+					</div>	
+					<!-- Main Analytics & Ledger Section -->
+					<section class="grid grid-cols-12 gap-4 items-start">
+						<!-- Right Area: Expense Ledger -->
+						<div class="col-span-12 rounded-md overflow-hidden rounded-md bg-background border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] flex flex-col">
+							<!-- Ledger Header with Filtering -->
+							<div class="p-5 border-b border-outline-variant">
+							  <div class="mb-6 flex items-center justify-between">
+							    <div class="flex items-center gap-4">
+							      <div class="main-icon-box">		                
+										<span class="material-symbols-outlined text-3xl"
+										style="font-variation-settings:'FILL' 1;">
+											credit_card_off
+										</span>
+							      </div>
+		      						<h2 class="text-lg font-bold font-headline text-foreground">
+												Expense Ledger
+											</h2>
+										</div>
+									
+		      			<div class="flex gap-2">
+									<button id="btnExportExpensePDF" class="flex items-center gap-2 px-4 py-2 bottom-theme rounded-md border border-outline-variant text-xs font-bold text-on-surface transition-colors">
+										<span class="material-symbols-outlined text-sm">download</span> Export
+			            </button>
+									
+					        <button id="btnNewExpense" class="flex items-center gap-2 px-4 py-2 rounded-md bottom-theme border border-outline-variant text-on-surface font-semibold text-xs hover:text-on-surface transition-colors">
+						        <span class="material-symbols-outlined">add</span>
+						           New Expense
+		            	</button>
+		      			</div>
+		  				</div>
+								
+							<div class="grid grid-cols-12 gap-2">
+								<div class="col-span-4 relative">
+									<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+									<input id="expenseSearchInput" class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Search by Vendor or Ref#..." type="text"/>
+								</div>
+		
+								<div class="col-span-3">
+									<select id="expenseCategoryFilter" class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary appearance-none">
+										<option>All Categories</option>
+										<option>Salary</option>
+										<option>Supplies</option>
+										<option>Rent</option>
+										<option>Utilities</option>
+										<option>Maintenance</option>
+										<option>Marketing</option>
+										<option>Fee & Administrasi</option>
+										<option>Transportation</option>
+										<option>Tax</option>
+										<option>Small Tools</option>
+										<option>Inventory Loss</option>
+										<option>Other</option>						
+									</select>
+								</div>
+								
+								<div class="col-span-2">
+									<select id="expenseStatusFilter" class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
+										<option>All Status</option>
+										<option>Paid</option>
+										<option>Pending</option>
+										<option>Void</option>
+									</select>
+								</div>
+		
+							  <div class="col-span-3">
+							    <select id="expenseBranchFilter"
+							      class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
+							    </select>
+		  					</div>
+							</div>
+					</div>
+					<!-- Comprehensive Table -->
+					<div class="custom-scrollbar overflow-x-auto">
+						<table class="w-full text-left border-collapse min-w-[900px]">
+							<thead>
+								<tr class="border-b border-outline-variant text-muted text-sm lg:text-base font-medium headline-font uppercase tracking-widest">
+									<th class="px-5 py-3 whitespace-nowrap">Date &amp; Ref#</th>
+									<th class="px-5 py-3">Description</th>
+									<th class="px-5 py-3">Category</th>
+									<th class="px-5 py-3 text-center">Method</th>
+									<th class="px-5 py-3 ">Amount</th>
+									<th class="px-5 py-3 text-center">Status</th>
+									<th class="px-5 py-3 text-right">Actions</th>
+								</tr>
+							</thead>
+							
+							<tbody id="expenseTableBody" class="text-xs lg:text-md">
+								<tr>
+								<td colspan="7" class="text-center text-muted ">
+									Loading...
+								</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 		
-				<div class="col-span-3">
-						<select id="otherIncomeBranchFilter"
-							class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
-							
-						</select>
-					</div>
-				</div>
-			</div>
-			<!-- Comprehensive Table -->
-			<div class="custom-scrollbar overflow-x-auto">
-				<table class="w-full text-left border-collapse min-w-[900px]">
-					<thead>
-						<tr class="border-b border-outline-variant text-muted text-sm lg:text-base font-medium headline-font uppercase tracking-widest">
-							<th class="px-5 py-4 whitespace-nowrap">Date &amp; Ref#</th>
-							<th class="px-5 py-4">Description</th>
-							<th class="px-5 py-4">Category</th>
-							<th class="px-5 py-4 text-center">Method</th>
-							<th class="px-5 py-4">Amount</th>
-							<th class="px-5 py-4 text-center">Status</th>
-							<th class="px-5 py-4 text-right">Actions</th>
-						</tr>
-					</thead>
-					
-					<tbody id="otherIncomeTableBody" class="text-xs lg:text-md">
-					    <tr>
-					      <td colspan="7" class="text-center text-muted ">
-					        Loading...
-					      </td>
-					    </tr>
-					</tbody>
-				</table>
-			</div>
-			<!-- Footer / Pagination -->
-			<div class="p-5 border-t border-outline-variant flex items-center justify-between">
-				<span id="otherIncomeTableInfo" class="text-[8px] text-muted font-bold uppercase tracking-widest">Showing 4 of 124 Ledger Entries</span>
-					<div id="otherIncomePagination" class="flex gap-2">
-						<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-surface-container-high transition-colors">
+				<!-- Footer / Pagination -->
+				<div class="p-5 border-t border-outline-variant flex items-center justify-between">
+					<span id="expenseTableInfo" class="text-[8px] text-muted  font-bold uppercase tracking-widest">Showing 4 of 124 Ledger Entries</span>
+					<div id="pagination" class="flex gap-2">
+						<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors">
 							<span class="material-symbols-outlined text-sm">chevron_left</span>
 						</button>
-						<button class="w-8 h-8 rounded-md flex items-center justify-center bg-outline-variant text-on-primary font-bold text-xs">1</button>
+						
+						<button class="w-8 h-8 rounded-md flex items-center justify-center bottom-theme text-on-primary font-bold text-xs">1</button>
 						<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors text-xs">2</button>
+						
 						<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors">
 							<span class="material-symbols-outlined text-sm">chevron_right</span>
 						</button>
 					</div>
 				</div>
 			</div>
-		</section>
-
-		<!-- Left Sidebar: Category & Vendors & AI -->
-		<section class="grid grid-cols-12 gap-4">
-			<div class="col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-4">
-		<!-- Category Breakdown with Trends -->
-				<div class="bg-background p-8 rounded-md space-y-8 border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden">
-					<div class="flex justify-between items-center">
-						<h4 class="text-xl md:text-lg font-bold">Expense Categories</h4>
-						<span class="material-symbols-outlined text-on-surface-variant cursor-pointer">more_vert</span>
-					</div>
-					<div id="categoryBreakdown" class="space-y-6"> </div>
-				</div>
-		
-				<!-- Concierge AI Insights Section -->
-				<div class="bg-background p-6 rounded-md border border-shite/10 relative overflow-hidden">
-					<div class="absolute -right-4 -bottom-4 opacity-10">
-						<span class="material-symbols-outlined text-8xl">psychology</span>
+			<!-- Right Area: Other Income Ledger -->
+			<div class="col-span-12 rounded-md bg-background border border-outline-variant overflow-hidden flex flex-col shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+			<!-- Ledger Header with Filtering -->
+				<div class="p-5 border-b border-outline-variant">
+					<div class="mb-6 flex items-center justify-between">
+						<div class="flex items-center gap-4">
+							<div class="main-icon-box">		                
+								<span class="material-symbols-outlined text-3xl"
+										style="font-variation-settings:'FILL' 1;">
+									account_balance_wallet
+								</span>
+							</div>
+							<h2 class="text-lg font-bold font-headline text-foreground">
+								Other Income Ledger
+							</h2>
+						</div>
+						
+						<div class="flex gap-2">
+							<button id="btnExportOtherIncomePDF" class="flex items-center gap-2 px-4 py-2 bottom-theme border border-outline-variant rounded-md text-xs font-bold text-on-surface transition-colors">
+								<span class="material-symbols-outlined text-sm">download</span> 
+								Export
+							</button>
+			
+							<button  onclick="openAddNewOtherIncome()" class="flex items-center gap-2 px-4 py-2 rounded-md bottom-theme border border-outline-variant text-on-surface font-semibold text-xs">
+								<span class="material-symbols-outlined">add</span>
+								New Income
+							</button>
+						</div>
 					</div>
 					
-					<div class="flex items-center gap-2 mb-4">
-						<span class="material-symbols-outlined text-on-surface">auto_awesome</span>
-						<h4 class="text-sm font-bold text-on-surface uppercase tracking-widest">Concierge AI Insights</h4>
+					<div class="grid grid-cols-12 gap-2">
+						<div class="col-span-4 relative">
+							<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+							<input id="otherIncomeSearchInput" class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Search by Vendor or Ref#..." type="text"/>
+						</div>
+						
+						<div class="col-span-3">
+							<select id="otherIncomeCategoryFilter" class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary appearance-none">
+								<option value="ALL">All Categories</option>
+								<option value="Cashback">Cashback</option>
+								<option value="Asset Sale">Asset Sale</option>
+								<option value="Rental">Rental</option>
+								<option value="Miscellaneous">Miscellaneous</option>
+							</select>
+						</div>
+						
+						<div class="col-span-2">
+							<select id="otherIncomeStatusFilter" 
+								class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
+								<option value="ALL">All Status</option>
+								<option value="Paid">Paid</option>
+								<option value="Pending">Pending</option>
+								<option value="Cencelled">Cencelled</option>
+								<option>Void</option>
+							</select>
+						</div>
+				
+						<div class="col-span-3">
+								<select id="otherIncomeBranchFilter"
+									class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
+									
+								</select>
+							</div>
+						</div>
 					</div>
-						<p id="expenseAIInsight"
-						   class="text-xs lg:text-sm text-on-surface leading-relaxed mb-4">
-						    Menganalisis pengeluaran...
-						</p>
+					<!-- Comprehensive Table -->
+					<div class="custom-scrollbar overflow-x-auto">
+						<table class="w-full text-left border-collapse min-w-[900px]">
+							<thead>
+								<tr class="border-b border-outline-variant text-muted text-sm lg:text-base font-medium headline-font uppercase tracking-widest">
+									<th class="px-5 py-4 whitespace-nowrap">Date &amp; Ref#</th>
+									<th class="px-5 py-4">Description</th>
+									<th class="px-5 py-4">Category</th>
+									<th class="px-5 py-4 text-center">Method</th>
+									<th class="px-5 py-4">Amount</th>
+									<th class="px-5 py-4 text-center">Status</th>
+									<th class="px-5 py-4 text-right">Actions</th>
+								</tr>
+							</thead>
+							
+							<tbody id="otherIncomeTableBody" class="text-xs lg:text-md">
+							    <tr>
+							      <td colspan="7" class="text-center text-muted ">
+							        Loading...
+							      </td>
+							    </tr>
+							</tbody>
+						</table>
 					</div>
+					<!-- Footer / Pagination -->
+					<div class="p-5 border-t border-outline-variant flex items-center justify-between">
+						<span id="otherIncomeTableInfo" class="text-[8px] text-muted font-bold uppercase tracking-widest">Showing 4 of 124 Ledger Entries</span>
+							<div id="otherIncomePagination" class="flex gap-2">
+								<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-surface-container-high transition-colors">
+									<span class="material-symbols-outlined text-sm">chevron_left</span>
+								</button>
+								<button class="w-8 h-8 rounded-md flex items-center justify-center bg-outline-variant text-on-primary font-bold text-xs">1</button>
+								<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors text-xs">2</button>
+								<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors">
+									<span class="material-symbols-outlined text-sm">chevron_right</span>
+								</button>
+							</div>
+						</div>
+					</div>
+				</section>
+		
+				<!-- Left Sidebar: Category & Vendors & AI -->
+				<section class="grid grid-cols-12 gap-4">
+					<div class="col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-4">
+				<!-- Category Breakdown with Trends -->
+						<div class="bg-background p-8 rounded-md space-y-8 border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden">
+							<div class="flex justify-between items-center">
+								<h4 class="text-xl md:text-lg font-bold">Expense Categories</h4>
+								<span class="material-symbols-outlined text-on-surface-variant cursor-pointer">more_vert</span>
+							</div>
+							<div id="categoryBreakdown" class="space-y-6"> </div>
+						</div>
+				
+						<!-- Concierge AI Insights Section -->
+						<div class="bg-background p-6 rounded-md border border-shite/10 relative overflow-hidden">
+							<div class="absolute -right-4 -bottom-4 opacity-10">
+								<span class="material-symbols-outlined text-8xl">psychology</span>
+							</div>
+							
+							<div class="flex items-center gap-2 mb-4">
+								<span class="material-symbols-outlined text-on-surface">auto_awesome</span>
+								<h4 class="text-sm font-bold text-on-surface uppercase tracking-widest">Concierge AI Insights</h4>
+							</div>
+								<p id="expenseAIInsight"
+								   class="text-xs lg:text-sm text-on-surface leading-relaxed mb-4">
+								    Menganalisis pengeluaran...
+								</p>
+							</div>
+						</div>
+					</section>
 				</div>
-			</section>
+			</main>
 		</div>
-	</main>
-</div>
-</div>
+	</div>
 </template>
 
 
