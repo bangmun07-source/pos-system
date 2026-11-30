@@ -23941,12 +23941,8 @@ function updateAssetPurchaseTotal() {
 
 // INPUT LISTENER
 document.addEventListener("input", function (event) {
-  if (
-    event.target?.id === "assetPurchaseCost" ||
-    event.target?.id === "assetPurchaseInterest"
-  ) {
-    updateAssetPurchaseTotal();
-  }
+  if ( event.target?.id === "assetPurchaseCost" || event.target?.id === "assetPurchaseInterest"
+  ) { updateAssetPurchaseTotal(); }
 });
 
 // ASSET PURCHASE
@@ -23965,7 +23961,6 @@ async function loadAssetPurchases() {
   if (!tbody) return;
 
   const sessionId = localStorage.getItem("pos_session_id");
-
   if (!sessionId) {
     tbody.innerHTML = `
       <tr>
@@ -23980,25 +23975,16 @@ async function loadAssetPurchases() {
 	const branchId = globalFilter.branchId || null;
 	const currentFilter = { branchId };
 
-  if (
-	  state.assetPurchaseData &&
-	  state.assetPurchaseFilter &&
-	  JSON.stringify(state.assetPurchaseFilter) ===
-	    JSON.stringify(currentFilter)
-	) {
-	  const globalFilter = getAssetGlobalFilter();
-	  window.assetPurchaseRows =
-	    state.assetPurchaseData.filter(row =>
-	      isAssetDateInRange(
-	        row.Purchase_Date,
-	        globalFilter.dateFrom,
-	        globalFilter.dateTo
-	      )
-	    );
+  if ( state.assetPurchaseData && state.assetPurchaseFilter && JSON.stringify(state.assetPurchaseFilter) === JSON.stringify(currentFilter)
+	) { const globalFilter = getAssetGlobalFilter();
+	  window.assetPurchaseRows = state.assetPurchaseData.filter(row => isAssetDateInRange(
+				row.Purchase_Date,
+				globalFilter.dateFrom,
+				globalFilter.dateTo
+			)
+		);
 	  renderAssetPurchases(window.assetPurchaseRows);
-	  updateAssetPurchasePaginationInfo(
-	    window.assetPurchaseRows.length
-	  );
+	  updateAssetPurchasePaginationInfo( window.assetPurchaseRows.length );
 	  return;
 	}
   tbody.innerHTML = `
@@ -24044,8 +24030,7 @@ async function loadAssetPurchases() {
 		state.assetPurchaseFilter = currentFilter;
 		window.assetPurchaseRows = filteredRows;
 		renderAssetPurchases(window.assetPurchaseRows);
-		updateAssetPurchasePaginationInfo(
-		  window.assetPurchaseRows.length );
+		updateAssetPurchasePaginationInfo( window.assetPurchaseRows.length );
 
   } catch (err) {
     tbody.innerHTML = `
@@ -24060,9 +24045,7 @@ async function loadAssetPurchases() {
 
 function renderAssetPurchases(rows) {
   const tbody = document.getElementById("asset-purchase-table-body");
-
   if (!tbody) return;
-
   if (!rows || rows.length === 0) {
     tbody.innerHTML = `
       <tr>
@@ -24073,54 +24056,20 @@ function renderAssetPurchases(rows) {
     `;
     return;
   }
-
   tbody.innerHTML = rows.map(row => {
     const status = String(row.Status || "").toUpperCase();
     return `
       <tr class="border-b border-outline-variant hover:bg-outline-variant transition">
-        <!-- ASSET -->
-        <td class="px-4 py-3 font-semibold text-on-surface whitespace-nowrap">
-          ${escapeHtmlAssetPurchase(row.Asset_Name)}
-        </td>
-
-        <!-- DATE -->
-        <td class="px-4 py-3 text-muted">
-          ${formatAssetPurchaseDate(row.Purchase_Date)}
-        </td>
-
-        <!-- PURCHASE COST -->
-        <td class="px-4 py-3 text-right whitespace-nowrap">
-          ${formatAssetPurchaseCurrency(row.Purchase_Cost)}
-        </td>
-
-        <!-- INTEREST -->
-        <td class="px-4 py-3 text-right whitespace-nowrap">
-          ${formatAssetPurchaseCurrency(row.Interest_Amount)}
-        </td>
-
-        <!-- TOTAL -->
-        <td class="px-4 py-3 text-right font-semibold whitespace-nowrap">
-          ${formatAssetPurchaseCurrency(row.Total_Obligation)}
-        </td>
-
-        <!-- PAID -->
-        <td class="px-4 py-3 text-right whitespace-nowrap">
-          ${formatAssetPurchaseCurrency(row.Paid_Amount)}
-        </td>
-
-        <!-- OUTSTANDING -->
-        <td class="px-4 py-3 text-right whitespace-nowrap">
-          ${formatAssetPurchaseCurrency(row.Outstanding_Amount)}
-        </td>
-
-        <!-- STATUS -->
-        <td class="text-center px-4 py-3">
-          ${renderAssetPurchaseStatus(status)}
-        </td>
-
-        <!-- ACTION -->
+        <td class="px-4 py-3 font-semibold text-on-surface whitespace-nowrap"> ${escapeHtmlAssetPurchase(row.Asset_Name)} </td>
+        <td class="px-4 py-3 text-muted"> ${formatAssetPurchaseDate(row.Purchase_Date)} </td>
+        <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatAssetPurchaseCurrency(row.Purchase_Cost)} </td>
+        <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatAssetPurchaseCurrency(row.Interest_Amount)} </td>
+        <td class="px-4 py-3 text-right font-semibold whitespace-nowrap"> ${formatAssetPurchaseCurrency(row.Total_Obligation)} </td>
+        <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatAssetPurchaseCurrency(row.Paid_Amount)} </td>
+        <td class="px-4 py-3 text-right whitespace-nowrap"> ${formatAssetPurchaseCurrency(row.Outstanding_Amount)} </td>
+        <td class="text-center px-4 py-3"> ${renderAssetPurchaseStatus(status)} </td>
         <td class="px-4 py-3 text-center">
-          <buttontype="button"
+          <button type="button"
             onclick="openAssetPurchaseActionMenu('${escapeHtmlAssetPurchase(row.Purchase_ID)}')"
             class="inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:text-on-surface transition"
             title="Action" >
@@ -24136,7 +24085,6 @@ function renderAssetPurchases(rows) {
 
 function renderAssetPurchaseStatus(status) {
   const s = String(status || "").toUpperCase();
-
   if (s === "DRAFT") {
     return `
       <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600/20 text-blue-700">
@@ -24144,7 +24092,6 @@ function renderAssetPurchaseStatus(status) {
       </span>
     `;
   }
-
   if (s === "RECORDED") {
     return `
       <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-yellow-600/20 text-yellow-700">
@@ -24152,7 +24099,6 @@ function renderAssetPurchaseStatus(status) {
       </span>
     `;
   }
-
   return `
     <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-green-600/20 text-green-700">
       ${escapeHtmlAssetPurchase(s)}
@@ -24161,11 +24107,9 @@ function renderAssetPurchaseStatus(status) {
 }
 
 let activeAssetPurchaseAction = null;
-
 function openAssetPurchaseActionMenu(purchaseId) {
   const rows = window.assetPurchaseRows || [];
   const row = rows.find( item => String(item.Purchase_ID) === String(purchaseId) );
-
   if (!row) { return; }
 
   activeAssetPurchaseAction = row;
@@ -24178,7 +24122,7 @@ function openAssetPurchaseActionMenu(purchaseId) {
 
   const status = String(row.Status || "").toUpperCase();
   const outstanding = Number(row.Outstanding_Amount || 0);
-
+	list.innerHTML = "";
   subtitle.textContent = `${row.Asset_Name} • ${formatAssetPurchaseCurrency(row.Total_Obligation)}`;
 
   // DRAFT
@@ -24208,7 +24152,7 @@ function openAssetPurchaseActionMenu(purchaseId) {
         onclick="deleteAssetPurchaseFromAction()"
         class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-error/10 hover:border-error transition text-left" >
        	<div class="main-icon-box">
-					<span class="material-symbols-outlined text-3xltext-error">
+					<span class="material-symbols-outlined text-3xl text-error">
 	          delete
 	        </span>
 				</div>
@@ -24251,7 +24195,6 @@ function openAssetPurchaseActionMenu(purchaseId) {
           </div>
         </button>
       `;
-
     } else {
       list.innerHTML = `
         <div class="px-4 py-3 rounded-md bg-background">
@@ -24276,26 +24219,209 @@ function openAssetPurchaseActionMenu(purchaseId) {
       `;
     }
   }
+	// VIEW DETAILS
+	list.insertAdjacentHTML("beforeend", `
+	  <button type="button"
+	    onclick="closeAssetPurchaseActionMenu(); openAssetPurchaseDetail('${escapeHtmlAssetPurchase(row.Purchase_ID)}')"
+	    class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant transition text-left">
+	
+	    <div class="main-icon-box">
+	      <span class="material-symbols-outlined text-3xl">
+	        visibility
+	      </span>
+	    </div>
+	
+	    <div>
+	      <div class="font-semibold text-on-surface">
+	        View Details
+	      </div>
+	
+	      <div class="text-xs text-muted">
+	        View purchase information and payment history
+	      </div>
+	    </div>
+	  </button>
+	`);
 
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 }
 
+
+// ASSET PURCHASE DETAIL
+let currentAssetPurchaseDetail = null;
+let currentAssetPurchasePayments = [];
+
+async function openAssetPurchaseDetail(purchaseId) {
+  const modal = document.getElementById("assetPurchaseDetailModal");
+  const tbody = document.getElementById("assetPurchasePaymentHistoryBody");
+  if (!modal || !tbody) return;
+
+  const sessionId = localStorage.getItem("pos_session_id");
+  if (!sessionId) { alert("Session tidak ditemukan. Silakan login kembali."); return; }
+  // OPEN MODAL
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  tbody.innerHTML = `
+    <tr>
+      <td colspan="6" class="px-4 py-8 text-center text-muted">
+        Loading payment history...
+      </td>
+    </tr>
+  `;
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "get_asset_purchase_detail",
+      {
+        p_session_id: sessionId,
+        p_purchase_id: purchaseId
+      }
+    );
+
+    if (error) throw error;
+    if (!data?.success || !data?.purchase) { throw new Error("Data asset purchase tidak ditemukan."); }
+
+    const purchase = data.purchase;
+    const payments = Array.isArray(data.payments)
+      ? data.payments
+      : [];
+
+    currentAssetPurchaseDetail = purchase;
+    currentAssetPurchasePayments = payments;
+
+    // PURCHASE INFORMATION
+    document.getElementById("detailPurchaseId").textContent = purchase.Purchase_ID || "-";
+    document.getElementById("detailPurchaseAssetName").textContent = purchase.Asset_Name || "-";
+    document.getElementById("detailPurchaseBranch").textContent = purchase.Branch_ID || "-";
+    document.getElementById("detailPurchaseDate").textContent = formatAssetPurchaseDate(purchase.Purchase_Date);
+    document.getElementById("detailPurchasePaymentType").textContent = purchase.Payment_Type || "-";
+    document.getElementById("detailPurchaseStatus").textContent = purchase.Status || "-";
+    document.getElementById("detailPurchaseCost").textContent = formatAssetPurchaseCurrency(purchase.Purchase_Cost);
+    document.getElementById("detailPurchaseInterest").textContent = formatAssetPurchaseCurrency(purchase.Interest_Amount);
+    document.getElementById("detailPurchaseTotal").textContent = formatAssetPurchaseCurrency(purchase.Total_Obligation);
+    document.getElementById("detailPurchaseNote").textContent = purchase.Note || "-";
+    // PAYMENT SUMMARY
+    document.getElementById("detailPaymentObligation").textContent = formatAssetPurchaseCurrency(purchase.Total_Obligation);
+    document.getElementById("detailPaymentPaid").textContent = formatAssetPurchaseCurrency(purchase.Paid_Amount);
+    document.getElementById("detailPaymentOutstanding").textContent = formatAssetPurchaseCurrency(purchase.Outstanding_Amount);
+    // RESET PAYMENT DETAIL
+    document.getElementById("assetPurchasePaymentDetailContainer")?.classList.add("hidden");
+
+    closeAssetPurchasePaymentProofView();
+    // RENDER PAYMENT HISTORY
+    renderAssetPurchasePaymentHistory(payments);
+
+  } catch (err) {
+    console.error("Asset purchase detail error:", err);
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="px-4 py-8 text-center text-error">
+          ${escapeHtmlAssetPurchase(
+            err?.message || "Gagal memuat payment history."
+          )}
+        </td>
+      </tr>
+    `;
+    alert(
+      err?.message || "Gagal memuat asset purchase detail."
+    );
+  }
+}
+
+// RENDER PAYMENT HISTORY
+function renderAssetPurchasePaymentHistory(payments) {
+  const tbody = document.getElementById("assetPurchasePaymentHistoryBody");
+  const pagination = document.getElementById("assetPurchasePaymentHistoryPagination");
+
+  if (!tbody) return;
+  if (!payments || payments.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="px-4 py-8 text-center text-muted">
+          No payment history
+        </td>
+      </tr>
+    `;
+
+    if (pagination) { pagination.innerHTML = ` <span class="text-xs text-muted">0 payments</span> `; } return; }
+
+  tbody.innerHTML = payments.map(payment => {
+    const proofName = payment.Proof_Name || "";
+
+    return `
+      <tr class="border-b border-outline-variant hover:bg-outline-variant">
+        <td class="px-4 py-3 text-muted"> ${formatAssetPurchaseDate(payment.Payment_Date)} </td>
+        <td class="px-4 py-3 text-right font-semibold whitespace-nowrap"> ${formatAssetPurchaseCurrency(payment.Amount)} </td>
+        <td class="px-4 py-3"> ${escapeHtmlAssetPurchase(payment.Payment_Method || "-")} </td>
+        <td class="px-4 py-3"> ${escapeHtmlAssetPurchase(payment.Reference_No || "-")} </td>
+        <td class="px-4 py-3">
+          ${ proofName
+						? `<span class="text-xs text-green-700"
+								 title="${escapeHtmlAssetPurchase(proofName)}">
+								 ${escapeHtmlAssetPurchase(proofName)}
+							 </span>`
+						: `<span class="text-xs text-muted">No proof</span>`
+          }
+        </td>
+
+        <td class="px-4 py-3 text-center">
+          <button type="button"
+            onclick="openAssetPurchasePaymentDetail('${escapeHtmlAssetPurchase(payment.Payment_ID)}')"
+            class="px-3 py-1.5 text-xs font-semibold rounded-md border border-outline-variant hover:bg-outline-variant">
+            View Detail
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+  if (pagination) {
+    pagination.innerHTML = `
+      <span class="text-xs text-muted">
+        ${payments.length} payment(s)
+      </span>
+    `;
+  }
+}
+
+// PAYMENT DETAIL
+function openAssetPurchasePaymentDetail(paymentId) {
+  const payment = currentAssetPurchasePayments.find( item => String(item.Payment_ID) === String(paymentId));
+  if (!payment) return;
+
+  document.getElementById("detailAssetPaymentId").textContent = payment.Payment_ID || "-";
+  document.getElementById("detailAssetPaymentReference").textContent = payment.Reference_No || "-";
+  document.getElementById("detailAssetPaymentNote").textContent = payment.Note || "-";
+  document.getElementById("assetPurchasePaymentDetailContainer")?.classList.remove("hidden");
+}
+
+// CLOSE DETAIL
+function closeAssetPurchaseDetail() {
+  const modal = document.getElementById( "assetPurchaseDetailModal" );
+  if (!modal) return;
+
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  currentAssetPurchaseDetail = null;
+  currentAssetPurchasePayments = [];
+
+  document.getElementById( "assetPurchasePaymentDetailContainer" )?.classList.add("hidden");
+
+  closeAssetPurchasePaymentProofView();
+}
+
+
 function updateAssetPurchasePaginationInfo(count) {
   const el = document.getElementById("asset-purchase-pagination-info");
-
   if (!el) return;
 
   const total = Number(count || 0);
-
   if (total === 0) { el.textContent = "0 data"; return; }
   el.textContent = `${total} data`;
 }
 
 function closeAssetPurchaseActionMenu() {
-
   const modal = document.getElementById("assetPurchaseActionModal");
-
   if (!modal) return;
 
   modal.classList.add("hidden");
@@ -24305,26 +24431,21 @@ function closeAssetPurchaseActionMenu() {
 }
 
 async function recordAssetPurchaseFromAction() {
-
   if (!activeAssetPurchaseAction) return;
 
   const purchaseId = activeAssetPurchaseAction.Purchase_ID;
-
   if (!purchaseId) { alert("Purchase ID tidak ditemukan."); return; }
 
   const confirmed = confirm(
     "Record asset purchase ini?\n\n" +
     "Setelah direcord, data akan masuk ke Assets dan Accounting."
   );
-
   if (!confirmed) return;
 
   closeAssetPurchaseActionMenu();
 
   try {
-
     const sessionId = localStorage.getItem("pos_session_id");
-
     if (!sessionId) { throw new Error("Session tidak ditemukan."); }
 		
     const { data, error } = await supabaseClient.rpc(
@@ -24372,11 +24493,11 @@ async function deleteAssetPurchaseFromAction() {
 
   if (!confirmed) return;
   closeAssetPurchaseActionMenu();
+	
   const sessionId = localStorage.getItem("pos_session_id");
   if (!sessionId) { alert("Session tidak ditemukan. Silakan login kembali."); return; }
 
   try {
-
     const { data, error } = await supabaseClient.rpc(
       "delete_asset_purchase",
       {
@@ -24398,9 +24519,8 @@ async function deleteAssetPurchaseFromAction() {
 
 function payAssetPurchaseFromAction() {
   if (!activeAssetPurchaseAction) return;
-
+	
   const purchase = activeAssetPurchaseAction;
-
   const modal = document.getElementById("assetPurchasePaymentModal");
   if (!modal) { return; }
   // SET DATA POPUP
@@ -24441,11 +24561,9 @@ async function saveAssetPurchasePayment() {
     if (interest < 0) { alert("Bunga tidak valid."); return; }
 		
     const total = principal + interest;
-
     if (total <= 0) { alert("Total pembayaran harus lebih dari 0."); return; }
 
     const sessionId = localStorage.getItem("pos_session_id");
-
     if (!sessionId) { alert("Session tidak ditemukan."); return; }
 
     const btn = document.getElementById("saveAssetPurchasePaymentBtn");
@@ -24505,11 +24623,9 @@ function closeAssetPurchasePaymentModal() {
 
 async function saveAssetPurchaseDraft() {
   const sessionId = localStorage.getItem("pos_session_id");
-
   if (!sessionId) { alert("Session tidak ditemukan."); return; }
 
 	const branchId = document.getElementById("assetBranchFilter")?.value || "";
-	
 	if (!branchId) { alert("Pilih branch terlebih dahulu. Asset Purchase tidak boleh menggunakan All Branch."); return; }
 
   const assetName = document.getElementById("assetPurchaseName")?.value.trim();
@@ -24592,12 +24708,10 @@ function renderDepreciationHistory() {
 
   const totalPages = Math.max( 1, Math.ceil( filteredData.length / DEPRECIATION_PAGE_SIZE ) );
 
-  if ( depreciationCurrentPage > totalPages ) 
-		{ depreciationCurrentPage = totalPages; }
+  if ( depreciationCurrentPage > totalPages )  { depreciationCurrentPage = totalPages; }
 
   const start = (depreciationCurrentPage - 1) * DEPRECIATION_PAGE_SIZE;
   const pageData = filteredData.slice( start, start + DEPRECIATION_PAGE_SIZE );
-
   if (!pageData.length) {
     tbody.innerHTML = `
       <tr>
@@ -24616,37 +24730,17 @@ function renderDepreciationHistory() {
     pageData.map(item => {
       return `
         <tr class="border-b border-outline-variant hover:bg-outline-variant transition-colors">
-          <td class="px-6 py-4 text-sm">
-            ${formatAssetPeriod( item.Period )}
-          </td>
-
+          <td class="px-6 py-4 text-sm"> ${formatAssetPeriod( item.Period )} </td>
           <td class="px-6 py-4">
             <div class="flex flex-col">
-              <span class="text-sm font-semibold">
-                ${escapeAssetHTML( item.Asset_Name )}
-              </span>
-
-              <span class="text-[10px] text-muted">
-                ${escapeAssetHTML( item.Asset_ID )}
-              </span>
+              <span class="text-sm font-semibold"> ${escapeAssetHTML( item.Asset_Name )} </span>
+              <span class="text-[10px] text-muted"> ${escapeAssetHTML( item.Asset_ID )} </span>
             </div>
           </td>
-
-          <td class="px-6 py-4 text-right text-sm">
-            ${formatAssetCurrency( item.Depreciation_Amount )}
-          </td>
-
-          <td class="px-6 py-4 text-right text-sm">
-            ${formatAssetCurrency( item.Book_Value_Before )}
-          </td>
-
-          <td class="px-6 py-4 text-right text-sm font-semibold">
-            ${formatAssetCurrency( item.Book_Value_After )}
-          </td>
-
-          <td class="px-6 py-4 text-sm text-muted">
-            ${formatAssetDateTime( item.Created_At )}
-          </td>
+          <td class="px-6 py-4 text-right text-sm"> ${formatAssetCurrency( item.Depreciation_Amount )} </td>
+          <td class="px-6 py-4 text-right text-sm"> ${formatAssetCurrency( item.Book_Value_Before )} </td>
+          <td class="px-6 py-4 text-right text-sm font-semibold"> ${formatAssetCurrency( item.Book_Value_After )} </td>
+          <td class="px-6 py-4 text-sm text-muted"> ${formatAssetDateTime( item.Created_At )} </td>
         </tr>
       `;
     }).join("");
