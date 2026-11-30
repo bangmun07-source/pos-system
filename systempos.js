@@ -15673,305 +15673,368 @@ function closeExpenseStatusModal() {
 	modal.classList.add("hidden");
 }
 
-function openExpenseStatusModal() {
-	const expense = expenseData[selectedExpenseIndex];
-	if (!expense) return;
-	closeExpenseMenu();
-	showExpenseStatusModal(expense);
-}
-
 function viewExpenseAttachment() {
-	const expense = expenseData[selectedExpenseIndex];
-	if (!expense) return;
-	
-	closeExpenseMenu();
-	let modal = document.getElementById( "expense-attachment-modal" );
-	if (!modal) {
-		const template = document.getElementById("expenseAttachmentModalTemplate");
-		document.body.appendChild(template.content.cloneNode(true));
-		modal = document.getElementById("expense-attachment-modal");
-	}
-	
-	const ref = document.getElementById("attachmentRef");
-	if (ref) { ref.textContent = expense.refId || "-"; }
-	
-	const file = document.getElementById("expenseAttachmentFile");
-	if (file) {
-		if (expense.Attachment_URL) {
-			file.innerHTML = `
-			<a href="${expense.Attachment_URL}"
-				target="_blank"
-				class="flex items-center gap-3 p-4 rounded-md bg-background-high hover:bg-outline-variant/10 transition">
-				<span class="material-symbols-outlined text-on-surface">
-					description
-				</span>
+  const expense = expenseData[selectedExpenseIndex];
+  if (!expense) return;
 
-				<span class="text-xs lg:text-sm text-on-surface">
-					Open Attachment
-				</span>
-			</a>
-			`;
-		} else {
-			file.innerHTML = `
-			<div class="p-4 rounded-md bg-background-high text-xs lg:text-sm text-on-surface-variant text-center">
-				No attachment available
-			</div>
-			`;
-		}
-	}
-	modal.classList.remove("hidden");
-	modal.classList.add("flex");
+  closeExpenseMenu();
+
+  const modal = document.getElementById("expense-attachment-modal");
+  if (!modal) {
+    console.error("Expense Attachment Modal not found");
+    return;
+  }
+
+  const ref = document.getElementById("attachmentRef");
+  if (ref) {
+    ref.textContent = expense.refId || "-";
+  }
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 }
 
-function closeExpenseAttachmentModal(){
-	const modal = document.getElementById("expense-attachment-modal");
-	if(!modal) return;
-	modal.remove();
+function closeExpenseAttachmentModal() {
+  const modal = document.getElementById("expense-attachment-modal");
+  if (!modal) return;
+
+  modal.classList.remove("flex");
+  modal.classList.add("hidden");
 }
 
-function openExpenseAttachmentFile() {
-	const expense = expenseData[selectedExpenseIndex];
-	if (!expense) return;
-	closeExpenseAttachmentModal();
-	let modal = document.getElementById( "expense-view-attachment-modal" );
 
-	if (!modal) {
-		const template = document.getElementById("expenseViewAttachmentModalTemplate");
-		document.body.appendChild(template.content.cloneNode(true));
-		modal = document.getElementById("expense-view-attachment-modal");
-	}
-	document.getElementById("viewAttachmentRef").textContent = expense.refId || "-";
-	const fileName = expense.Attachment_URL
-		? expense.Attachment_URL.split("/").pop()
-		: "Unknown File";
-	document.getElementById( "viewAttachmentName" ).textContent = fileName;
-	const preview =document.getElementById("viewAttachmentPreview");
-	if (!expense.Attachment_URL) {
-		preview.innerHTML = `
-			<div class="text-center">
-				<span class="material-symbols-outlined text-6xl text-outline/50">
-					description
-				</span>
 
-				<p class="mt-3 text-on-surface-variant">
-					No attachment available
-				</p>
-			</div>
-		`;
-	} else {
-		preview.innerHTML = `
-			<div class="p-6 rounded-md bg-background-high text-center space-y-4">
-				<span class="material-symbols-outlined text-6xl text-on-surface">
-					picture_as_pdf
-				</span>
-	
-				<div>
-					<p class="font-semibold text-on-surface">
-						PDF Document
-					</p>
-	
-					<p class="text-xs text-on-surface-variant mt-1">
-						${expense.Attachment_URL.split("/").pop()}
-					</p>
-				</div>
+let currentExpenseAttachmentSignedUrl = null;
 
-				<a href="${expense.Attachment_URL}"
-					target="_blank"
-					class="inline-flex items-center justify-center gap-2 px-6 h-11 bg-background bottom-theme border border-white/5 rounded-md  font-bold text-on-surface">
-					<span class="material-symbols-outlined">
-						open_in_new
-					</span>
-					Open PDF
-				</a>
-			</div>
-		 `;
-	}
-	modal.classList.remove("hidden");
-	modal.classList.add("flex");
+async function callExpenseAttachmentFunction(formData) {
+  const { data, error } = await supabaseClient.functions.invoke(
+    "expense-attachment",
+    {
+      body: formData
+    }
+  );
+
+  if (error) {
+    console.error("Expense Attachment Function Error:", error);
+    throw new Error(
+      data?.message || error.message || "Gagal mengakses Edge Function."
+    );
+  }
+
+  if (!data?.success) {
+    throw new Error(data?.message || "Permintaan attachment gagal.");
+  }
+
+  return data;
 }
 
-function closeExpenseViewAttachmentModal() {
-	const modal = document.getElementById("expense-view-attachment-modal");
-	if (!modal) return;
-	modal.remove();
-}
 
-function downloadExpenseAttachment() {
-	const expense = expenseData[selectedExpenseIndex];
-	if (!expense) return;
-	if (!expense.Attachment_URL) {
-		showToast( "No attachment available.", "info" );
-		return; }
-	window.open(
-		expense.Attachment_URL,
-		"_blank"
-	);
-}
 
-let selectedAttachmentExpenseIndex = null;
-function openExpenseAddAttachmentModal() {
-	const expense = expenseData[selectedExpenseIndex];
-	if (!expense) return;
-	selectedAttachmentExpenseIndex = selectedExpenseIndex;
-	let modal = document.getElementById("expense-add-attachment-modal");
-	if (!modal) {
-			const template = document.getElementById("expenseAddAttachmentModalTemplate");
-			document.body.appendChild(template.content.cloneNode(true));
-			modal = document.getElementById("expense-add-attachment-modal");
-	}
-	document.getElementById("uploadAttachmentRef").textContent = expense.refId || "-";
-	modal.classList.remove("hidden");
-	modal.classList.add("flex");
-}
+async function openExpenseAttachmentFile() {
+  const expense = expenseData[selectedExpenseIndex];
+  if (!expense) return;
 
-function closeExpenseAddAttachmentModal() {
-	const modal = document.getElementById("expense-add-attachment-modal");
-	if (!modal) return;
-	modal.remove();
-	selectedAttachmentExpenseIndex = null;
-}
+  closeExpenseAttachmentModal();
 
-function previewExpenseAttachment(event) {
-	const file = event.target.files[0];
-	if (!file) return;
-	// batas 10 MB
-	const maxSize = 10 * 1024 * 1024;
-	if (file.size > maxSize) {
-			showToast(
-					"File maksimal 10 MB",
-					"error"
-			);
-			event.target.value = "";
-			return;
-	}
-	document.getElementById("expenseSelectedFile").classList.remove("hidden");
-	document.getElementById("expenseFileName").textContent = file.name;
-	document.getElementById("expenseFileSize").textContent = formatFileSize(file.size);
-}
+  const modal = document.getElementById("expense-view-attachment-modal");
+  if (!modal) return;
 
-function formatFileSize(bytes) {
-	if (bytes === 0)
-		return "0 Bytes";
-	const sizes = [
-		"Bytes", "KB", "MB", "GB" ];
-	const i = Math.floor(Math.log(bytes) / Math.log(1024));
-	return (Math.round(bytes / Math.pow(1024,i)
-		)
-		+
-		" "
-		+
-		sizes[i]
-	);
-}
+  const attachmentPath = expense.Attachment_Path;
 
-function removeExpenseAttachment() {
-  const input = document.getElementById( "expenseAttachmentInput" );
-  if (input) { input.value = ""; }
-  const selectedFile = document.getElementById( "expenseSelectedFile" );
-  if (selectedFile) { selectedFile.classList.add( "hidden" ); }
-}
+  const ref = document.getElementById("viewAttachmentRef");
+  if (ref) ref.textContent = expense.refId || "-";
 
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-		
-    reader.onload = () => { resolve(reader.result); };
-    reader.onerror = () => { reject( new Error("Gagal membaca file") ); };
-    reader.readAsDataURL(file);
-  });
-}
+  const name = document.getElementById("viewAttachmentName");
+  const preview = document.getElementById("viewAttachmentPreview");
 
-async function uploadExpenseAttachment() {
-  const expense = expenseData[selectedAttachmentExpenseIndex];
-	
-  if (!expense) {
-    showToast( "Expense tidak ditemukan", "error" );
-    return; }
+  currentExpenseAttachmentSignedUrl = null;
 
-  const input = document.getElementById( "expenseAttachmentInput" );
-  const file = input?.files?.[0];
+  if (!attachmentPath) {
+    showToast("Attachment belum tersedia.", "info");
+    return;
+  }
 
-  if (!file) {
-    showToast( "Pilih file terlebih dahulu", "warning" );
-    return; }
+  if (preview) {
+    preview.innerHTML = `
+      <div class="flex flex-col items-center justify-center h-full gap-3">
+        <span class="material-symbols-outlined text-4xl animate-pulse">
+          progress_activity
+        </span>
+        <p class="text-sm text-on-surface-variant">
+          Loading attachment...
+        </p>
+      </div>
+    `;
+  }
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 
   try {
-    let base64;
-    if (
-      file.type === "image/jpeg" ||
-      file.type === "image/png" ||
-      file.type === "image/webp"
-    ) {
-      const compressed = await compressImage(file);
-      base64 = await fileToBase64( compressed );
+    const formData = new FormData();
+
+    formData.append("action", "preview");
+    formData.append(
+      "session_id",
+      localStorage.getItem("pos_session_id") || ""
+    );
+    formData.append("ref_id", expense.refId);
+
+    const result = await callExpenseAttachmentFunction(formData);
+
+    const signedUrl = result.signed_url;
+    if (!signedUrl) {
+      throw new Error("Preview URL tidak ditemukan.");
     }
 
-    // PDF
-    else if ( file.type === "application/pdf" ) {
-      base64 = await fileToBase64( file );
+    currentExpenseAttachmentSignedUrl = signedUrl;
+
+    const fileName = result.file_name || "Attachment";
+    if (name) name.textContent = fileName;
+
+    if (preview) {
+      preview.innerHTML = "";
+
+      const isImage = /\.(jpg|jpeg|png|webp)$/i.test(fileName);
+
+      if (isImage) {
+        const img = document.createElement("img");
+        img.src = signedUrl;
+        img.alt = "Expense Attachment";
+        img.className = "w-full h-full object-contain";
+
+        preview.appendChild(img);
+
+      } else {
+        const container = document.createElement("div");
+        container.className = "p-6 text-center space-y-4";
+
+        container.innerHTML = `
+          <span class="material-symbols-outlined text-6xl text-on-surface">
+            picture_as_pdf
+          </span>
+
+          <div>
+            <p class="font-semibold text-on-surface">
+              PDF Document
+            </p>
+          </div>
+
+          <button type="button"
+            onclick="downloadExpenseAttachment()"
+            class="inline-flex items-center justify-center gap-2 px-6 h-11 border border-outline-variant rounded-md font-bold text-on-surface">
+            <span class="material-symbols-outlined">open_in_new</span>
+            Open PDF
+          </button>
+        `;
+
+        preview.appendChild(container);
+      }
     }
 
-    // FORMAT LAIN
-    else {
-      throw new Error( "Format file tidak didukung. Gunakan PDF, JPG, atau PNG." );
+  } catch (err) {
+    console.error(err);
+
+    if (preview) {
+      preview.textContent = "Gagal memuat attachment.";
     }
-    if (!base64) {
-      throw new Error( "Gagal membaca file" );
-    }
 
-    // UPLOAD KE VERCEL API
-    const response =
-      await fetch(
-        "/api/handle-expense-attachment",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type":
-              "application/json"
-          },
-          body:
-            JSON.stringify({
-              base64,
-              branchId: expense.branchId,
-              refId: expense.refId,
-							tenantSlug: state.tenantSlug
-            })
-        }
-      );
-
-    const result = await response.json();
-
-    if ( !response.ok || !result.success
-    ) { throw new Error( result.error || "Upload attachment gagal" ); }
-
-    // URL HASIL UPLOAD
-    const url = result.url;
-    if (!url) { throw new Error( "URL attachment tidak ditemukan" ); }
-	
-    // SIMPAN URL KE OPERATIONS
-    await updateExpenseAttachmentRPC({
-      Ref_ID: expense.refId,
-      Attachment_URL: url
-    });
-
-    // SUCCESS
     showToast(
-      "Attachment berhasil disimpan", "success" );
-		
-    closeExpenseAddAttachmentModal();
-    state.expenseDashboardData = null;
-    state.expenseDashboardFilter = null;
-    await loadExpenseDashboard();
-		
-  }catch (err) {
-    showToast(
-      err?.message ||
-      "Upload attachment gagal",
+      err?.message || "Gagal membuka attachment.",
       "error"
     );
   }
 }
 
+
+function closeExpenseViewAttachmentModal() {
+  const modal = document.getElementById("expense-view-attachment-modal");
+  if (!modal) return;
+
+  modal.classList.remove("flex");
+  modal.classList.add("hidden");
+}
+
+
+function downloadExpenseAttachment() {
+  if (!currentExpenseAttachmentSignedUrl) {
+    showToast("Attachment belum tersedia.", "info");
+    return;
+  }
+
+  window.open(
+    currentExpenseAttachmentSignedUrl,
+    "_blank",
+    "noopener,noreferrer"
+  );
+}
+
+
+let selectedAttachmentExpenseIndex = null;
+
+function openExpenseAddAttachmentModal() {
+  const expense = expenseData[selectedExpenseIndex];
+  if (!expense) return;
+
+  selectedAttachmentExpenseIndex = selectedExpenseIndex;
+
+  const modal = document.getElementById("expense-add-attachment-modal");
+  if (!modal) {
+    console.error("Expense Add Attachment Modal not found");
+    return;
+  }
+
+  const ref = document.getElementById("uploadAttachmentRef");
+  if (ref) {
+    ref.textContent = expense.refId || "-";
+  }
+
+  // Reset selected file
+  const input = document.getElementById("expenseAttachmentInput");
+  if (input) input.value = "";
+
+  document.getElementById("expenseSelectedFile")?.classList.add("hidden");
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closeExpenseAddAttachmentModal() {
+  const modal = document.getElementById("expense-add-attachment-modal");
+  if (modal) {
+    modal.classList.remove("flex");
+    modal.classList.add("hidden");
+  }
+
+  const input = document.getElementById("expenseAttachmentInput");
+  if (input) input.value = "";
+	
+  document.getElementById("expenseSelectedFile")?.classList.add("hidden");
+  selectedAttachmentExpenseIndex = null;
+}
+
+function previewExpenseAttachment(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const maxSize = 10 * 1024 * 1024;
+  if (file.size > maxSize) {
+    showToast("File maksimal 10 MB", "error");
+    event.target.value = "";
+    return;
+  }
+
+  document.getElementById("expenseSelectedFile")?.classList.remove("hidden");
+
+  const name = document.getElementById("expenseFileName");
+  if (name) name.textContent = file.name;
+
+  const size = document.getElementById("expenseFileSize");
+  if (size) size.textContent = formatFileSize(file.size);
+}
+
+function formatFileSize(bytes) {
+  if (bytes === 0) return "0 Bytes";
+
+  const sizes = ["Bytes", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+
+  return (
+    Math.round(bytes / Math.pow(1024, i)) +
+    " " +
+    sizes[i]
+  );
+}
+
+function removeExpenseAttachment() {
+  const input = document.getElementById("expenseAttachmentInput");
+  if (input) input.value = "";
+
+  document.getElementById("expenseSelectedFile")?.classList.add("hidden");
+}
+
+
+async function uploadExpenseAttachment() {
+  const expense = expenseData[selectedAttachmentExpenseIndex];
+
+  if (!expense) {
+    showToast("Expense tidak ditemukan.", "error");
+    return;
+  }
+
+  const input = document.getElementById("expenseAttachmentInput");
+  const file = input?.files?.[0];
+
+  if (!file) {
+    showToast("Pilih file terlebih dahulu.", "warning");
+    return;
+  }
+
+  const sessionId = localStorage.getItem("pos_session_id");
+
+  if (!sessionId) {
+    showToast("Session tidak ditemukan.", "error");
+    return;
+  }
+
+  const button = document.getElementById("btnUploadExpenseAttachment");
+
+  try {
+    if (button) button.disabled = true;
+
+    let uploadFile = file;
+
+    // COMPRESS IMAGE
+    if (
+      file.type === "image/jpeg" ||
+      file.type === "image/png" ||
+      file.type === "image/webp"
+    ) {
+      uploadFile = await compressImage(file);
+    }
+
+    const formData = new FormData();
+
+    formData.append("action", "upload");
+    formData.append("session_id", sessionId);
+    formData.append("ref_id", expense.refId);
+    formData.append("original_name", file.name);
+    formData.append("file", uploadFile, file.name);
+
+    // UPLOAD TO SUPABASE EDGE FUNCTION
+    const result = await callExpenseAttachmentFunction(formData);
+
+    if (!result.attachment_path) {
+      throw new Error("Attachment path tidak ditemukan.");
+    }
+
+    showToast("Attachment berhasil disimpan.", "success");
+
+    currentExpenseAttachmentSignedUrl = null;
+
+    closeExpenseAddAttachmentModal();
+
+    // CLEAR CACHE
+    state.expenseDashboardData = null;
+    state.expenseDashboardFilter = null;
+
+    await loadExpenseDashboard();
+
+  } catch (err) {
+    console.error("Upload Expense Attachment:", err);
+
+    showToast(
+      err?.message || "Upload attachment gagal.",
+      "error"
+    );
+
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+
+// OTHER INCOME
 function renderOtherIncome() {
   allOtherIncomeData =
     Array.isArray(allOtherIncome)
