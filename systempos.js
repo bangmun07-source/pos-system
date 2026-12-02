@@ -15538,7 +15538,6 @@ function closeExpenseReceipt() {
 	modal.classList.add("hidden");
 }
 
-
 let selectedExpenseIndex = null;
 function showExpenseMenu(event, index) {
   event.stopPropagation();
@@ -15608,7 +15607,6 @@ function showExpenseMenu(event, index) {
 
     </div>
   `;
-
   document.body.appendChild(layer);
 }
 
@@ -15622,7 +15620,6 @@ function openExpenseDetails() {
   closeExpenseMenu();
   showExpenseReceipt(index);
 }
-
 
 function showExpenseStatusModal(expense) {
 	const modal = document.getElementById("expense-status-modal");
@@ -15680,15 +15677,10 @@ function viewExpenseAttachment() {
   closeExpenseMenu();
 
   const modal = document.getElementById("expense-attachment-modal");
-  if (!modal) {
-    console.error("Expense Attachment Modal not found");
-    return;
-  }
+  if (!modal) { return; }
 
   const ref = document.getElementById("attachmentRef");
-  if (ref) {
-    ref.textContent = expense.refId || "-";
-  }
+  if (ref) { ref.textContent = expense.refId || "-"; }
 
   modal.classList.remove("hidden");
   modal.classList.add("flex");
@@ -15703,9 +15695,7 @@ function closeExpenseAttachmentModal() {
 }
 
 
-
 let currentExpenseAttachmentSignedUrl = null;
-
 async function callExpenseAttachmentFunction(formData) {
   const { data, error } = await supabaseClient.functions.invoke(
     "expense-attachment",
@@ -15714,20 +15704,10 @@ async function callExpenseAttachmentFunction(formData) {
     }
   );
 
-  if (error) {
-    console.error("Expense Attachment Function Error:", error);
-    throw new Error(
-      data?.message || error.message || "Gagal mengakses Edge Function."
-    );
-  }
-
-  if (!data?.success) {
-    throw new Error(data?.message || "Permintaan attachment gagal.");
-  }
-
+  if (error) { throw new Error( data?.message || error.message || "Gagal mengakses Edge Function." ); }
+  if (!data?.success) { throw new Error(data?.message || "Permintaan attachment gagal."); }
   return data;
 }
-
 
 
 async function openExpenseAttachmentFile() {
@@ -15740,7 +15720,6 @@ async function openExpenseAttachmentFile() {
   if (!modal) return;
 
   const attachmentPath = expense.Attachment_Path;
-
   const ref = document.getElementById("viewAttachmentRef");
   if (ref) ref.textContent = expense.refId || "-";
 
@@ -15749,10 +15728,7 @@ async function openExpenseAttachmentFile() {
 
   currentExpenseAttachmentSignedUrl = null;
 
-  if (!attachmentPath) {
-    showToast("Attachment belum tersedia.", "info");
-    return;
-  }
+  if (!attachmentPath) { showToast("Attachment belum tersedia.", "info"); return; }
 
   if (preview) {
     preview.innerHTML = `
@@ -15766,7 +15742,6 @@ async function openExpenseAttachmentFile() {
       </div>
     `;
   }
-
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 
@@ -15774,18 +15749,12 @@ async function openExpenseAttachmentFile() {
     const formData = new FormData();
 
     formData.append("action", "preview");
-    formData.append(
-      "session_id",
-      localStorage.getItem("pos_session_id") || ""
-    );
+    formData.append( "session_id", localStorage.getItem("pos_session_id") || "" );
     formData.append("ref_id", expense.refId);
 
     const result = await callExpenseAttachmentFunction(formData);
-
     const signedUrl = result.signed_url;
-    if (!signedUrl) {
-      throw new Error("Preview URL tidak ditemukan.");
-    }
+    if (!signedUrl) { throw new Error("Preview URL tidak ditemukan."); }
 
     currentExpenseAttachmentSignedUrl = signedUrl;
 
@@ -15796,7 +15765,6 @@ async function openExpenseAttachmentFile() {
       preview.innerHTML = "";
 
       const isImage = /\.(jpg|jpeg|png|webp)$/i.test(fileName);
-
       if (isImage) {
         const img = document.createElement("img");
         img.src = signedUrl;
@@ -15808,7 +15776,6 @@ async function openExpenseAttachmentFile() {
       } else {
         const container = document.createElement("div");
         container.className = "p-6 text-center space-y-4";
-
         container.innerHTML = `
           <span class="material-symbols-outlined text-6xl text-on-surface">
             picture_as_pdf
@@ -15827,17 +15794,11 @@ async function openExpenseAttachmentFile() {
             Open PDF
           </button>
         `;
-
         preview.appendChild(container);
       }
     }
-
   } catch (err) {
-    console.error(err);
-
-    if (preview) {
-      preview.textContent = "Gagal memuat attachment.";
-    }
+    if (preview) { preview.textContent = "Gagal memuat attachment."; }
 
     showToast(
       err?.message || "Gagal membuka attachment.",
@@ -15857,10 +15818,7 @@ function closeExpenseViewAttachmentModal() {
 
 
 function downloadExpenseAttachment() {
-  if (!currentExpenseAttachmentSignedUrl) {
-    showToast("Attachment belum tersedia.", "info");
-    return;
-  }
+  if (!currentExpenseAttachmentSignedUrl) { showToast("Attachment belum tersedia.", "info"); return; }
 
   window.open(
     currentExpenseAttachmentSignedUrl,
@@ -15879,15 +15837,10 @@ function openExpenseAddAttachmentModal() {
   selectedAttachmentExpenseIndex = selectedExpenseIndex;
 
   const modal = document.getElementById("expense-add-attachment-modal");
-  if (!modal) {
-    console.error("Expense Add Attachment Modal not found");
-    return;
-  }
+  if (!modal) { return; }
 
   const ref = document.getElementById("uploadAttachmentRef");
-  if (ref) {
-    ref.textContent = expense.refId || "-";
-  }
+  if (ref) { ref.textContent = expense.refId || "-"; }
 
   // Reset selected file
   const input = document.getElementById("expenseAttachmentInput");
@@ -15956,42 +15909,24 @@ function removeExpenseAttachment() {
 
 async function uploadExpenseAttachment() {
   const expense = expenseData[selectedAttachmentExpenseIndex];
-
-  if (!expense) {
-    showToast("Expense tidak ditemukan.", "error");
-    return;
-  }
+  if (!expense) { showToast("Expense tidak ditemukan.", "error"); return; }
 
   const input = document.getElementById("expenseAttachmentInput");
   const file = input?.files?.[0];
-
-  if (!file) {
-    showToast("Pilih file terlebih dahulu.", "warning");
-    return;
-  }
+  if (!file) { showToast("Pilih file terlebih dahulu.", "warning"); return; }
 
   const sessionId = localStorage.getItem("pos_session_id");
-
-  if (!sessionId) {
-    showToast("Session tidak ditemukan.", "error");
-    return;
-  }
+  if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
 
   const button = document.getElementById("btnUploadExpenseAttachment");
 
   try {
     if (button) button.disabled = true;
-
     let uploadFile = file;
 
     // COMPRESS IMAGE
-    if (
-      file.type === "image/jpeg" ||
-      file.type === "image/png" ||
-      file.type === "image/webp"
-    ) {
-      uploadFile = await compressImage(file);
-    }
+    if ( file.type === "image/jpeg" || file.type === "image/png" || file.type === "image/webp"
+    ) { uploadFile = await compressImage(file); }
 
     const formData = new FormData();
 
@@ -16033,17 +15968,15 @@ async function uploadExpenseAttachment() {
   }
 }
 
-
 // OTHER INCOME
 function renderOtherIncome() {
   allOtherIncomeData =
     Array.isArray(allOtherIncome)
       ? allOtherIncome.map(item => ({
           ...item,
-          date:
-            item.date
-              ? String(item.date).trim()
-              : ""
+          date: item.date
+						? String(item.date).trim()
+						: ""
         }))
       : [];
   filteredOtherIncomeData =
@@ -16074,22 +16007,10 @@ function filterOtherIncomeTable() {
        ${item.notes || ""}
        ${item.method || ""}`
       .toLowerCase();
-    const matchSearch =
-      !keyword ||
-      text.includes(keyword);
-    // CATEGORY
-    const matchCategory =
-      f.category === "ALL" ||
-      f.category === "All Categories" ||
-      item.category === f.category;
-    // STATUS
-    const matchStatus =
-      f.status === "ALL" ||
-      f.status === "All Status" ||
-      item.status === f.status;
-    // BRANCH
-    const matchBranch =
-      f.branch === "ALL" ||
+    const matchSearch = !keyword || text.includes(keyword);
+    const matchCategory = f.category === "ALL" || f.category === "All Categories" || item.category === f.category;
+    const matchStatus = f.status === "ALL" || f.status === "All Status" || item.status === f.status;
+    const matchBranch = f.branch === "ALL" ||
       String(item.branchId || "")
         .trim()
         .toUpperCase()
@@ -16099,24 +16020,9 @@ function filterOtherIncomeTable() {
         .toUpperCase();
     // DATE RANGE
     let itemDate = null;
-    if (item.date) {
-      itemDate =
-        new Date(item.date + "T00:00:00");
-    }
-    const matchStart =
-      !f.startDate ||
-      (
-        itemDate &&
-        itemDate >=
-        new Date(f.startDate + "T00:00:00")
-      );
-    const matchEnd =
-      !f.endDate ||
-      (
-        itemDate &&
-        itemDate <=
-        new Date(f.endDate + "T23:59:59")
-      );
+    if (item.date) { itemDate = new Date(item.date + "T00:00:00"); }
+    const matchStart = !f.startDate || (itemDate && itemDate >= new Date(f.startDate + "T00:00:00"));
+    const matchEnd = !f.endDate || (itemDate && itemDate <= new Date(f.endDate + "T23:59:59"));
     return (
       matchSearch &&
       matchCategory &&
@@ -16155,55 +16061,66 @@ function renderOtherIncomeTable() {
     tbody.innerHTML += `
       <tr class="border-b border-outline-variant hover:bg-outline-variant transition-colors">
         <td class="px-5 py-4 whitespace-nowrap">
-          <p class="font-bold text-on-surface">
-            ${formatDate(item.date)}
-          </p>
-
-          <p class="text-[10px] text-on-surface-variant mt-0.5">
-            ${item.refId}
-          </p>
+          <p class="font-bold text-on-surface"> ${formatDate(item.date)} </p>
+          <p class="text-[10px] text-on-surface-variant mt-0.5"> ${item.refId} </p>
         </td>
-
-        <td class="px-5 py-4 font-medium text-on-surface">
-          ${item.description || "-"}
-        </td>
-
+        <td class="px-5 py-4 font-medium text-on-surface"> ${item.description || "-"} </td>
         <td class="px-5 py-4">
           <span class="px-2 py-0.5 text-on-surface rounded-md text-xs uppercase tracking-widest font-headline font-bold tracking-[0.20em]">
             ${item.category}
           </span>
         </td>
-
-        <td class="px-5 py-4 text-on-surface-variant text-center">
-          ${item.method}
-        </td>
-
-        <td class="px-5 py-4 font-bold text-on-surface text-sm whitespace-nowra">
-          ${formatRupiah(item.amount)}
-        </td>
-
-        <td class="px-5 py-4 text-on-surface text-center">
-          ${renderOtherIncomeStatus(item.status)}
-        </td>
-
-        <td class="px-5 py-4 text-right">
-          <div class="flex justify-end gap-3">
-            <button onclick="viewOtherIncome('${item.refId}')"
-            	class="text-on-surface-variant hover:text-on-surface hover:scale-110 transition-all">
-                <span class="material-symbols-outlined text-lg">
-                    receipt_long
-                </span>
-            </button>
-
-            <!-- CHANGE STATUS -->
-            <button onclick="editOtherIncomeStatus('${item.refId}')"
-            class="text-on-surface-variant hover:text-amber-400 hover:scale-110 transition-all">
-                <span class="material-symbols-outlined text-lg">
-                    edit
-                </span>
-            </button>
-          </div>
-        </td>
+        <td class="px-5 py-4 text-on-surface-variant text-center"> ${item.method} </td>
+        <td class="px-5 py-4 font-bold text-on-surface text-sm whitespace-nowra"> ${formatRupiah(item.amount)} </td>
+        <td class="px-5 py-4 text-on-surface text-center"> ${renderOtherIncomeStatus(item.status)} </td>
+				<td class="px-5 py-4 text-right">
+				  <div class="relative flex justify-end">
+				    <!-- ACTION MENU BUTTON -->
+				    <button type="button"
+				      onclick="toggleOtherIncomeActionMenu('${item.refId}')"
+				      class="w-9 h-9 flex items-center justify-center rounded-md text-on-surface-variant hover:bg-outline-variant hover:text-on-surface transition">
+				      <span class="material-symbols-outlined text-xl">
+				        more_vert
+				      </span>
+				    </button>
+				
+				    <!-- DROPDOWN MENU -->
+				    <div id="otherIncomeActionMenu-${item.refId}"
+				      class="hidden absolute right-0 top-10 z-50 w-48 bg-background border border-outline-variant rounded-md shadow-lg overflow-hidden text-left">
+				      <!-- VIEW DETAIL -->
+				      <button type="button"
+				        onclick="viewOtherIncome('${item.refId}')"
+				        class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
+				        <span class="material-symbols-outlined text-lg">
+				          receipt_long
+				        </span>
+				        View Detail
+				      </button>
+				
+				      <!-- ATTACHMENT -->
+				      <button type="button"
+				        onclick="openOtherIncomeAttachment('${item.refId}')"
+				        class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
+				        <span class="material-symbols-outlined text-lg">
+				          attach_file
+				        </span>
+				        Attachment
+				      </button>
+		
+				      <div class="border-t border-outline-variant"></div>
+							
+				      <!-- CHANGE STATUS -->
+				      <button type="button"
+				        onclick="editOtherIncomeStatus('${item.refId}')"
+				        class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
+				        <span class="material-symbols-outlined text-lg">
+				          edit
+				        </span>
+				        Change Status
+				      </button>
+				    </div>
+				  </div>
+				</td>
       </tr>
     `;
   });
@@ -16275,6 +16192,20 @@ function renderOtherIncomePagination() {
       </span>
     </button>
   `;
+}
+
+function toggleOtherIncomeActionMenu(refId) {
+  const target = document.getElementById( `otherIncomeActionMenu-${refId}` );
+  if (!target) return;
+  // Tutup menu lain
+  document.querySelectorAll('[id^="otherIncomeActionMenu-"]')
+    .forEach(menu => {
+      if (menu !== target) {
+        menu.classList.add("hidden");
+      }
+    });
+  // Toggle menu yang dipilih
+  target.classList.toggle("hidden");
 }
 
 function viewOtherIncome(refId) {
@@ -16440,11 +16371,8 @@ function renderCategoryBreakdown(data = allExpenseData) {
 
   data.forEach(item => {
     const status = item.status || item.Status;
-
-    if (
-      String(status) .trim() .toUpperCase() !== "PAID"
-    ) return;
-
+    if ( String(status) .trim() .toUpperCase() !== "PAID" ) return;
+		
     const amount = Number( item.amount || item.Amount || 0 );
     const category = item.category || item.Category || "Other";
 		
@@ -16452,7 +16380,6 @@ function renderCategoryBreakdown(data = allExpenseData) {
   });
 
   const total = Object.values(map) .reduce( (a, b) => a + b, 0 );
-
   const result =
     Object.keys(map).map(cat => ({
       name: cat,
@@ -16461,13 +16388,11 @@ function renderCategoryBreakdown(data = allExpenseData) {
 				? (map[cat] / total) * 100
 				: 0
     }));
-
   drawCategory(result);
 }
 
 function drawCategory(data) {
-  const container =
-    document.querySelector("#categoryBreakdown");
+  const container = document.querySelector("#categoryBreakdown");
   if (!container) return;
   container.innerHTML = "";
   if (!Array.isArray(data) || data.length === 0) {
@@ -16482,13 +16407,8 @@ function drawCategory(data) {
   data.map(item => `
     <div class="space-y-2">
       <div class="flex justify-between text-sm">
-        <span class="font-medium">
-          ${item.name}
-        </span>
-
-        <span>
-          ${Number(item.percent).toFixed(1)}%
-        </span>
+        <span class="font-medium"> ${item.name} </span>
+        <span> ${Number(item.percent).toFixed(1)}% </span>
       </div>
 			
       <div class="h-2 w-full bg-outline-variant rounded-md">
@@ -16500,7 +16420,6 @@ function drawCategory(data) {
   `).join("");
 }
 
-
 function filterExpenseTable() {
   const f = getExpenseFilters();
   const filtered = allExpenseData.filter(item => {
@@ -16510,11 +16429,7 @@ function filterExpenseTable() {
 		const filterBranch = String( f.branch || "" )
 			.trim()
 			.toUpperCase();
-
-		const matchBranch =
-			filterBranch === "ALL" ||
-			!filterBranch ||
-			itemBranch === filterBranch;
+		const matchBranch = filterBranch === "ALL" || !filterBranch || itemBranch === filterBranch;
 		const keyword = String( f.keyword || "" )
 			.trim()
 			.toLowerCase();
@@ -16536,28 +16451,10 @@ function filterExpenseTable() {
 		const itemDate = item.tanggal
 			? new Date(item.tanggal)
 			: null;
+		const matchStart = !f.startDate || (itemDate && !isNaN(itemDate) && itemDate >= new Date( `${f.startDate}T00:00:00` ));
+		const matchEnd = !f.endDate || (itemDate && !isNaN(itemDate) && itemDate <= new Date( `${f.endDate}T23:59:59.999` ));
 
-		const matchStart = !f.startDate ||
-			(
-				itemDate &&
-				!isNaN(itemDate) &&
-				itemDate >= new Date( `${f.startDate}T00:00:00` )
-			);
-		const matchEnd = !f.endDate ||
-			(
-				itemDate &&
-				!isNaN(itemDate) &&
-				itemDate <= new Date( `${f.endDate}T23:59:59.999` )
-			);
-
-		return (
-			matchBranch &&
-			matchSearch &&
-			matchCategory &&
-			matchStatus &&
-			matchStart &&
-			matchEnd
-		);
+		return ( matchBranch && matchSearch && matchCategory && matchStatus && matchStart && matchEnd );
 	});
 
   currentPage = 1;
@@ -16578,23 +16475,18 @@ function updateExpenseKPIs(data = [], budget = null) {
   const categoryMap = {};
 
   filteredData.forEach(item => {
-    const status = String(
-      item.status ?? item.Status ?? ""
-    ).trim().toUpperCase();
+    const status = String( item.status ?? item.Status ?? "" ).trim().toUpperCase();
     // Hanya hitung yang sudah dibayar
     if (status !== "PAID") return;
+		
     const amount = Number( item.amount ?? item.Amount ?? 0 );
     totalExpense += amount;
-    const cat =
-      item.category ??
-      item.Category ??
-      "Other";
+    const cat = item.category ?? item.Category ?? "Other";
     categoryMap[cat] = (categoryMap[cat] || 0) + amount;
   });
 
   // TOTAL EXPENSE
   const totalEl = document.getElementById("kpiTotalExpense");
-
   if (totalEl) { totalEl.innerText = `IDR ${totalExpense.toLocaleString("id-ID")}`; }
 
   // LARGEST CATEGORY
@@ -16618,44 +16510,40 @@ function updateExpenseKPIs(data = [], budget = null) {
   const currentBudget = Number(budget || 0);
   const remaining = currentBudget - totalExpense;
   const usedPercent = currentBudget > 0
-      ? (totalExpense / currentBudget) * 100
-      : 0;
+		? (totalExpense / currentBudget) * 100
+		: 0;
   const safeUsed = Math.max(0, Math.min(100, usedPercent));
   const remainPercent = currentBudget > 0
-      ? (remaining / currentBudget) * 100
-      : 0;
+		? (remaining / currentBudget) * 100
+		: 0;
   const safeRemain = Math.max(0, Math.min(100, remainPercent));
   const budgetTotalEl = document.getElementById("kpiBudgetTotal");
-  if (budgetTotalEl) {
-    budgetTotalEl.innerText =
-      `/ IDR ${currentBudget.toLocaleString("id-ID")}`;
-  }
+  if (budgetTotalEl) { budgetTotalEl.innerText = `/ IDR ${currentBudget.toLocaleString("id-ID")}`; }
+	
   const usedBar = document.getElementById("kpiBudgetBar");
   if (usedBar) { usedBar.style.width = `${safeUsed}%`; }
+	
   const utilText = document.getElementById("kpiBudgetUtilizedText");
   if (utilText) { utilText.innerText = `${safeUsed.toFixed(1)}% Budget Utilized`; }
+	
   const percentEl = document.getElementById("kpiRemainingPercent");
   const remainEl = document.getElementById("kpiRemainingAmount");
   if (percentEl) { percentEl.innerText = `${safeRemain.toFixed(0)}%`; }
   if (remainEl) { remainEl.innerText = `IDR ${remaining.toLocaleString("id-ID")}`; }
+	
   const remainBar = document.getElementById("expenseBudgetBar");
   if (remainBar) { remainBar.style.width = `${safeRemain}%`; }
+	
   const monthLabel = document.getElementById("kpiBudgetMonthLabel");
   if (monthLabel) {
     const monthName = new Date().toLocaleString("en-US", { month: "short" });
     monthLabel.innerText = `Left for ${monthName}`; }
+	
   const now = new Date();
   const thisMonth = `${now.getFullYear()}-${String( now.getMonth() + 1 ).padStart(2, "0")}`;
-  const lastMonthCalc =
-    now.getMonth() === 0
-      ? {
-          y: now.getFullYear() - 1,
-          m: 12
-        }
-      : {
-          y: now.getFullYear(),
-          m: now.getMonth()
-        };
+  const lastMonthCalc = now.getMonth() === 0
+		? { y: now.getFullYear() - 1, m: 12 }
+		: { y: now.getFullYear(), m: now.getMonth() };
   const lastMonth = `${lastMonthCalc.y}-${String( lastMonthCalc.m ).padStart(2, "0")}`;
 
   let thisMonthTotal = 0;
@@ -16668,67 +16556,47 @@ function updateExpenseKPIs(data = [], budget = null) {
     const amount = Number( item.amount ?? item.Amount ?? 0 );
     const tanggal = item.tanggal ?? item.Tanggal ?? "";
     const itemMonth = typeof tanggal === "string"
-        ? tanggal.slice(0, 7)
-        : "";
+			? tanggal.slice(0, 7)
+			: "";
 
-    if (itemMonth === thisMonth) {
-      thisMonthTotal += amount;
-    }
-    if (itemMonth === lastMonth) {
-      lastMonthTotal += amount;
-    }
+    if (itemMonth === thisMonth) { thisMonthTotal += amount; }
+    if (itemMonth === lastMonth) { lastMonthTotal += amount; }
   });
 
   let trend = 0;
-  if (
-    thisMonthTotal === 0 &&
-    lastMonthTotal === 0
-  ) {
-    trend = 0;
-  } else if (lastMonthTotal === 0) {
-    trend = 0;
-  } else {
-    trend =
-      ((thisMonthTotal - lastMonthTotal) /
-        lastMonthTotal) * 100;
-  }
+  if ( thisMonthTotal === 0 && lastMonthTotal === 0
+  ) { trend = 0;
+  } else if (lastMonthTotal === 0) { trend = 0;
+  } else { trend = ((thisMonthTotal - lastMonthTotal) / lastMonthTotal) * 100; }
+	
   const safeTrend = isFinite(trend) ? trend : 0;
   const trendWrapper = document.getElementById( "kpiExpenseTrend" );
   const trendValue = document.getElementById( "kpiExpenseTrendValue" );
   const trendIcon = document.getElementById( "kpiExpenseTrendIcon" );
-  if (trendValue) {
-    trendValue.innerText =
-      `${Math.abs(safeTrend).toFixed(1)}%`;
-  }
+	
+  if (trendValue) { trendValue.innerText = `${Math.abs(safeTrend).toFixed(1)}%`; }
   if (trendWrapper) {
     if (safeTrend >= 0) {
       trendWrapper.classList.add("text-error");
-      trendWrapper.classList.remove(
-        "text-on-surface"
-      );
+      trendWrapper.classList.remove( "text-on-surface" );
     } else {
-      trendWrapper.classList.add(
-        "text-on-surface"
-      );
-      trendWrapper.classList.remove(
-        "text-error"
-      );
+      trendWrapper.classList.add( "text-on-surface" );
+      trendWrapper.classList.remove( "text-error" );
     }
   }
 
   if (trendIcon) {
-    trendIcon.innerText =
-      safeTrend >= 0
-        ? "arrow_upward"
-        : "arrow_downward";
+    trendIcon.innerText = safeTrend >= 0
+			? "arrow_upward"
+			: "arrow_downward";
   }
 }
 
 
 function loadExpenseBranches(selectId = "expenseBranchFilter") {
-  const select =
-    document.getElementById(selectId);
+  const select = document.getElementById(selectId);
   if (!select) return;
+	
   const branches = state.expenseDashboardData?.branches || [];
   select.innerHTML = "";
   branches.forEach(b => {
@@ -16757,9 +16625,7 @@ function openAddExpensePopup() {
   // default payment method
   selectExpenseMethod("Cash");
 	const statusSelect = wrapper.querySelector("#expenseStatus");
-		if (statusSelect) {
-			statusSelect.value = "PAID";
-		}
+		if (statusSelect) { statusSelect.value = "PAID"; }
   loadExpenseBranches("expenseBranchSelect");
   // ambil select branch
   const branchSelect = wrapper.querySelector("#expenseBranchSelect");
