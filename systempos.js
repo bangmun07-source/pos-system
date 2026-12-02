@@ -17159,12 +17159,10 @@ document.addEventListener("click", function (e) {
 
 async function exportExpensePDF() {
   let pdfWindow = null;
-
   try {
     // FILTER VALUES
     const f = getExpenseFilters();
     const branchId = f?.branch || "ALL";
-
     // SESSION
     const sessionId = localStorage.getItem("pos_session_id");
     if (!sessionId) { showToast("Session tidak ditemukan. Silakan login kembali.", "error"); return; }
@@ -17241,23 +17239,13 @@ async function exportExpensePDF() {
       : [];
     // FILTER
     const filteredRows = rows.filter(row => {
-      const rowBranch =
-        row.branchId ??
-        row.branch_id ??
-        row.branchid ??
-        "";
-      const rowStatus =
-        row.status ??
-        row.Status ??
-        "";
-      const rowCategory =
-        row.category ??
-        row.Category ??
-        "";
-      const rowDate =
-        row.tanggal ??
-        row.date ??
-        "";
+			const rowBranchId = row.branchId ?? row.branch_id ?? row.branchid ?? "";
+			const rowBranch = branchId === "ALL"
+				? (state.expenseDashboardData?.branches ?.find(b => normalize(b.id) === normalize(rowBranchId))?.name || rowBranchId)
+				: branchTitle;
+      const rowStatus = row.status ?? row.Status ?? "";
+      const rowCategory = row.category ?? row.Category ?? "";
+      const rowDate = row.tanggal ?? row.date ?? "";
       const rowDateOnly = String(rowDate).slice(0, 10);
       const matchBranch = branchId === "ALL" || normalize(rowBranch) === normalize(branchId);
       const matchStatus = normalizedStatus === "ALL" || normalize(rowStatus) === normalize(normalizedStatus);
