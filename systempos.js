@@ -16130,39 +16130,26 @@ function renderOtherIncomeTable() {
 
 function renderOtherIncomeStatus(status) {
   const map = {
-    Paid: {
-      color: "emerald-700"
-    },
-    Pending: {
-      color: "blue-700"
-    },
-    Void: {
-      color: "error"
-    },
-    Cancelled: {
-      color: "error"
-    }
+    Paid: { color: "emerald-700" },
+    Pending: { color: "blue-700" },
+    Void: { color: "error" },
+    Cancelled: { color: "error" }
   };
-  const config =
-    map[status] || map.Pending;
+  const config = map[status] || map.Pending;
   return `
     <div class="flex items-center gap-1.5 text-${config.color}">
       <span class="w-1.5 h-1.5 rounded-md bg-${config.color}"></span>
-
-      <span class="font-bold text-[9px] uppercase tracking-wide">
-        ${status}
-      </span>
+      <span class="font-bold text-[9px] uppercase tracking-wide"> ${status} </span>
     </div>
   `;
 }
 
 function renderOtherIncomePagination() {
-  const wrapper =
-    document.getElementById("otherIncomePagination");
+  const wrapper = document.getElementById("otherIncomePagination");
   if (!wrapper) return;
+	
   wrapper.innerHTML = "";
-  const totalPages =
-    Math.ceil(filteredOtherIncomeData.length / otherIncomeRowsPerPage);
+  const totalPages = Math.ceil(filteredOtherIncomeData.length / otherIncomeRowsPerPage);
   wrapper.innerHTML += `
     <button onclick="changeOtherIncomePage(-1)"
       class="w-8 h-8 rounded-md flex items-center justify-center transition-colors">
@@ -16172,7 +16159,6 @@ function renderOtherIncomePagination() {
       </span>
     </button>
   `;
-
   for (let i = 1; i <= totalPages; i++) {
     wrapper.innerHTML += `
       <button onclick="goToOtherIncomePage(${i})"
@@ -16196,55 +16182,69 @@ function renderOtherIncomePagination() {
 
 let activeOtherIncomeMenu = null;
 let activeOtherIncomeButton = null;
+let activeOtherIncomeParent = null;
+let activeOtherIncomeNextSibling = null;
+
 function toggleOtherIncomeActionMenu(refId) {
 	const target = document.getElementById(`otherIncomeActionMenu-${refId}`);
 	if (!target) return;
+	// Jika menu yang sama diklik, tutup
+	if (activeOtherIncomeMenu === target) { closeOtherIncomeActionMenu(); return; }
 
-	// Tutup menu sebelumnya
-	if (activeOtherIncomeMenu) { closeOtherIncomeActionMenu(); }
+	closeOtherIncomeActionMenu();
 
-	const button = target.parentElement.querySelector("button");
+	const parent = target.parentElement;
+	const button = parent.querySelector("button");
 	if (!button) return;
 
 	activeOtherIncomeMenu = target;
 	activeOtherIncomeButton = button;
-	// Pindahkan dropdown ke body agar tidak terpotong tabel
+	activeOtherIncomeParent = parent;
+	activeOtherIncomeNextSibling = target.nextSibling;
+
+	// Pindahkan ke body
 	document.body.appendChild(target);
 
 	target.classList.remove("hidden");
 	target.style.position = "fixed";
 	target.style.zIndex = "99999";
 	target.style.width = "192px";
+	target.style.visibility = "hidden";
+	target.style.display = "block";
 
 	const rect = button.getBoundingClientRect();
 	const menuHeight = target.offsetHeight;
 	const menuWidth = 192;
 	const spaceBelow = window.innerHeight - rect.bottom;
 	const spaceAbove = rect.top;
-	// Posisi horizontal
-	const left = Math.min( window.innerWidth - menuWidth - 8, Math.max(8, rect.right - menuWidth));
+	const left = Math.max(8, Math.min(window.innerWidth - menuWidth - 8, rect.right - menuWidth));
+	const top = spaceBelow >= menuHeight + 8 || spaceBelow >= spaceAbove
+		? rect.bottom + 4
+		: rect.top - menuHeight - 4;
 
 	target.style.left = `${left}px`;
-
-	// Posisi vertikal
-	if (spaceBelow < menuHeight + 8 && spaceAbove > menuHeight + 8) {
-		target.style.top = `${rect.top - menuHeight - 4}px`;
-	} else {
-		target.style.top = `${rect.bottom + 4}px`;
-	}
+	target.style.top = `${Math.max(8, top)}px`;
+	target.style.visibility = "visible";
 }
 
 function closeOtherIncomeActionMenu() {
 	if (!activeOtherIncomeMenu) return;
-	
+
 	const target = activeOtherIncomeMenu;
 	target.classList.add("hidden");
 	target.removeAttribute("style");
-	
-	// Kembalikan dropdown ke posisi HTML semula
-	if (activeOtherIncomeButton?.parentElement) { activeOtherIncomeButton.parentElement.appendChild(target); }
+
+	// Kembalikan ke posisi HTML semula
+	if (activeOtherIncomeParent) {
+		if ( activeOtherIncomeNextSibling && activeOtherIncomeNextSibling.parentNode === activeOtherIncomeParent
+		) { activeOtherIncomeParent.insertBefore( target, activeOtherIncomeNextSibling );
+		} else { activeOtherIncomeParent.appendChild(target); }
+	}
+
 	activeOtherIncomeMenu = null;
 	activeOtherIncomeButton = null;
+	activeOtherIncomeParent = null;
+	activeOtherIncomeNextSibling = null;
 }
 
 document.addEventListener("click", function(event) {
@@ -16252,6 +16252,7 @@ document.addEventListener("click", function(event) {
 
 	const clickedMenu = activeOtherIncomeMenu.contains(event.target);
 	const clickedButton = activeOtherIncomeButton?.contains(event.target);
+
 	if (!clickedMenu && !clickedButton) { closeOtherIncomeActionMenu(); }
 });
 
