@@ -16033,8 +16033,7 @@ function filterOtherIncomeTable() {
     );
   });
   otherIncomeCurrentPage = 1;
-  window.currentOtherIncomeFiltered =
-    filteredOtherIncomeData;
+  window.currentOtherIncomeFiltered = filteredOtherIncomeData;
   renderOtherIncomeTable();
 }
 
@@ -16089,7 +16088,7 @@ function renderOtherIncomeTable() {
   						class="hidden absolute right-0 top-full mt-1 z-[100] w-48 bg-background border border-outline-variant rounded-md shadow-lg overflow-hidden text-left">
 				      <!-- VIEW DETAIL -->
 				      <button type="button"
-				        onclick="viewOtherIncome('${item.refId}')"
+				        onclick="closeOtherIncomeActionMenu(); viewOtherIncome('${item.refId}')"
 				        class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
 				        <span class="material-symbols-outlined text-lg">
 				          receipt_long
@@ -16099,7 +16098,7 @@ function renderOtherIncomeTable() {
 				
 				      <!-- ATTACHMENT -->
 				      <button type="button"
-				        onclick="openOtherIncomeAttachment('${item.refId}')"
+				        onclick="closeOtherIncomeActionMenu(); openOtherIncomeAttachment('${item.refId}')"
 				        class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
 				        <span class="material-symbols-outlined text-lg">
 				          attach_file
@@ -16111,7 +16110,7 @@ function renderOtherIncomeTable() {
 							
 				      <!-- CHANGE STATUS -->
 				      <button type="button"
-				        onclick="editOtherIncomeStatus('${item.refId}')"
+				        onclick="closeOtherIncomeActionMenu(); editOtherIncomeStatus('${item.refId}')"
 				        class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
 				        <span class="material-symbols-outlined text-lg">
 				          edit
