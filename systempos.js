@@ -17240,9 +17240,7 @@ async function exportExpensePDF() {
     // FILTER
     const filteredRows = rows.filter(row => {
 			const rowBranchId = row.branchId ?? row.branch_id ?? row.branchid ?? "";
-			const rowBranch = branchId === "ALL"
-				? (state.expenseDashboardData?.branches ?.find(b => normalize(b.id) === normalize(rowBranchId))?.name || rowBranchId)
-				: branchTitle;
+			const rowBranch = rowBranchId;
       const rowStatus = row.status ?? row.Status ?? "";
       const rowCategory = row.category ?? row.Category ?? "";
       const rowDate = row.tanggal ?? row.date ?? "";
@@ -17264,11 +17262,7 @@ async function exportExpensePDF() {
 
     // PAID ROWS
     const paidRows = filteredRows.filter(row => {
-      const rowStatus =
-        row.status ??
-        row.Status ??
-        "";
-
+      const rowStatus = row.status ?? row.Status ?? "";
       return normalize(rowStatus) === "PAID";
     });
 
@@ -17277,35 +17271,20 @@ async function exportExpensePDF() {
     let categoryTotal = 0;
 
     paidRows.forEach(row => {
-      const categoryName =
-        row.category ??
-        row.Category ??
-        "Other";
-      const amount = Number(
-        row.amount ??
-        row.Amount ??
-        0
-      );
-
+      const categoryName = row.category ?? row.Category ?? "Other";
+      const amount = Number( row.amount ?? row.Amount ?? 0 );
       categoryMap[categoryName] = (categoryMap[categoryName] || 0) + amount;
       categoryTotal += amount;
     });
 
     const categoryBreakdown = Object.entries(categoryMap)
-      .map(([name, amount]) => ({
-        name,
-        amount,
-        percent: categoryTotal > 0
-          ? (amount / categoryTotal) * 100
-          : 0
+      .map(([name, amount]) => ({ name, amount,  percent: categoryTotal > 0
+				? (amount / categoryTotal) * 100
+				: 0
       })) .sort((a, b) => b.amount - a.amount);
     // TOTAL EXPENDITURE
     const total = paidRows.reduce((sum, row) => {
-      return sum + Number(
-        row.amount ??
-        row.Amount ??
-        0
-      );
+      return sum + Number( row.amount ?? row.Amount ?? 0 );
     }, 0);
     // CATEGORY HTML
     const categoryRows = categoryBreakdown.length
@@ -17327,61 +17306,38 @@ async function exportExpensePDF() {
     // LEDGER HTML
     const ledgerRows = filteredRows.length
       ? filteredRows.map(row => {
-          const date =
-            row.tanggal ??
-            row.date ??
-            "";
-          const refId =
-            row.refId ??
-            row.ref_id ??
-            "";
-          const description =
-            row.description ??
-            "";
-          const rowCategory =
-            row.category ??
-            row.Category ??
-            "";
-          const payment =
-            row.paymentMethod ??
-            row.payment_method ??
-            row.method ??
-            "";
-          const rowBranch =
-            row.branchId ??
-            row.branch_id ??
-            "";
-          const rowStatus =
-            row.status ??
-            row.Status ??
-            "";
+				const date = row.tanggal ?? row.date ?? "";
+				const refId = row.refId ?? row.ref_id ?? "";
+				const description = row.description ?? "";
+				const rowCategory = row.category ?? row.Category ?? "";
+				const payment = row.paymentMethod ?? row.payment_method ?? row.method ?? "";
+				const rowBranchId = row.branchId ?? row.branch_id ?? "";
+				const rowBranch = branchId === "ALL"
+					? ( state.expenseDashboardData?.branches ?.find(b => normalize(b.id) === normalize(rowBranchId))?.name || rowBranchId )
+					: branchTitle;
+				const rowStatus = row.status ??	row.Status ?? "";
+				const amount = Number( row.amount ?? row.Amount ?? 0 );
 
-          const amount = Number(
-            row.amount ??
-            row.Amount ??
-            0
-          );
-
-          return `
-            <tr>
-              <td>${esc(date)}</td>
-              <td>${esc(refId)}</td>
-              <td>${esc(description)}</td>
-              <td>${esc(rowCategory)}</td>
-              <td>${esc(payment)}</td>
-              <td>${esc(rowBranch)}</td>
-              <td>${esc(rowStatus)}</td>
-              <td class="right">${money(amount)}</td>
-            </tr>
-          `;
-        }).join("")
-      : `
-          <tr>
-            <td colspan="8" class="empty">
-              No expense data
-            </td>
-          </tr>
-        `;
+				return `
+					<tr>
+						<td>${esc(date)}</td>
+						<td>${esc(refId)}</td>
+						<td>${esc(description)}</td>
+						<td>${esc(rowCategory)}</td>
+						<td>${esc(payment)}</td>
+						<td>${esc(rowBranch)}</td>
+						<td>${esc(rowStatus)}</td>
+						<td class="right">${money(amount)}</td>
+					</tr>
+				`;
+			}).join("")
+		: `
+				<tr>
+					<td colspan="8" class="empty">
+						No expense data
+					</td>
+				</tr>
+			`;
 
     // REPORT HTML
     const html = `
