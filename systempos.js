@@ -16853,40 +16853,39 @@ function updateExpenseKPIs(data = [], budget = null) {
 }
 
 function loadExpenseBranches(selectId = "expenseBranchFilter") {
-	const select = document.getElementById(selectId);
-	if (!select) return;
+  const select = document.getElementById(selectId);
+  if (!select) return;
 
-	const branches = state.expenseDashboardData?.branches || [];
-	const role = String(state.user?.role || "").trim().toLowerCase();
+  const branches = state.expenseDashboardData?.branches || [];
+  const role = String(state.user?.role || "").trim().toLowerCase();
+  const previousValue = select.value;
 
-	select.innerHTML = "";
+  select.innerHTML = "";
 
-	// OWNER / ACCOUNTANT
-	if (["owner", "accountant"].includes(role)) {
-		select.add(new Option("All Branches", "ALL"));
-		branches
-			.filter(b => b.id !== "ALL")
-			.forEach(b => { select.add(new Option(b.name, b.id));
-			});
-		select.value = "ALL";
-		select.disabled = false;
-	}
+  if (["owner", "accountant"].includes(role)) {
+    select.add(new Option("All Branches", "ALL"));
 
-	// ADMIN / ROLE LAIN
-	else {
-		const userBranchId = state.user?.branchId;
-		const branch = branches.find(b => String(b.id) === String(userBranchId));
+    branches
+      .filter(b => b.id !== "ALL")
+      .forEach(b => {
+        select.add(new Option(b.name, b.id));
+      });
 
-		select.add(
-			new Option(
-				branch?.name || userBranchId,
-				userBranchId
-			)
-		);
+    select.value = branches.some(
+      b => String(b.id) === String(previousValue)
+    ) ? previousValue : "ALL";
 
-		select.value = userBranchId;
-		select.disabled = true;
-	}
+    select.disabled = false;
+  } else {
+    const userBranchId = state.user?.branchId;
+    const branch = branches.find(
+      b => String(b.id) === String(userBranchId)
+    );
+
+    select.add(new Option(branch?.name || userBranchId, userBranchId));
+    select.value = userBranchId;
+    select.disabled = true;
+  }
 }
 
 let selectedExpenseMethod = "Cash";
