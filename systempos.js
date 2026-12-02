@@ -16239,31 +16239,29 @@ function closeOtherIncomeDetailModal(){
 }
 
 function editOtherIncomeStatus(refId) {
-	const item = allOtherIncomeData.find( x => x.refId === refId );
-	if (!item) {
-		showToast("Data tidak ditemukan","error");
-		return; }
+	const item = allOtherIncomeData.find(x => x.refId === refId);
+	if (!item) { showToast("Data tidak ditemukan", "error"); return; }
+
 	selectedOtherIncome = item;
-	let modal = document.getElementById( "edit-other-income-status-modal" );
-	if (!modal) {
-		const template =
-			document.getElementById( "editOtherIncomeStatusTemplate" );
-			document.body.appendChild( template.content.cloneNode(true) );
-		modal = document.getElementById( "edit-other-income-status-modal" );
-	}
-	document.getElementById( "editOtherIncomeRef" ).textContent = item.refId;
-	document.getElementById( "editOtherIncomeStatus" ).value = item.status || "Pending";
+
+	const modal = document.getElementById("edit-other-income-status-modal");
+	if (!modal) return;
+
+	document.getElementById("editOtherIncomeRef").textContent = item.refId;
+	document.getElementById("editOtherIncomeCurrentStatus").innerHTML = renderOtherIncomeStatus(item.status);
+	document.getElementById("editOtherIncomeStatus").value = item.status || "Pending";
+
 	modal.classList.remove("hidden");
 	modal.classList.add("flex");
 }
 
-function closeOtherIncomeStatusModal(){
-	const modal = document.getElementById( "edit-other-income-status-modal" );
-	if(modal){
-		modal.classList.add("hidden");
-		modal.classList.remove("flex");
-	}
-}	
+function closeOtherIncomeStatusModal() {
+	const modal = document.getElementById("edit-other-income-status-modal");
+	if (!modal) return;
+
+	modal.classList.add("hidden");
+	modal.classList.remove("flex");
+}
 
 async function saveOtherIncomeStatus() {
   if (!selectedOtherIncome) {
