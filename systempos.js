@@ -16086,7 +16086,7 @@ function renderOtherIncomeTable() {
 				
 				    <!-- DROPDOWN MENU -->
 				    <div id="otherIncomeActionMenu-${item.refId}"
-				      class="hidden absolute right-0 top-10 z-[100] w-48 bg-background border border-outline-variant rounded-md shadow-lg overflow-hidden text-left">
+  						class="hidden absolute right-0 top-full mt-1 z-[100] w-48 bg-background border border-outline-variant rounded-md shadow-lg overflow-hidden text-left">
 				      <!-- VIEW DETAIL -->
 				      <button type="button"
 				        onclick="viewOtherIncome('${item.refId}')"
@@ -16199,32 +16199,36 @@ function toggleOtherIncomeActionMenu(refId) {
 	if (!target) return;
 
 	// Tutup menu lain
-	document.querySelectorAll('[id^="otherIncomeActionMenu-"]')
-		.forEach(menu => {
+	document.querySelectorAll('[id^="otherIncomeActionMenu-"]').forEach(menu => {
 			if (menu !== target) {
-				menu.classList.add("hidden");
-				menu.classList.remove("bottom-10", "top-10");
+					menu.classList.add("hidden");
+					menu.classList.remove("bottom-full", "mb-1");
+					menu.classList.add("top-full", "mt-1");
 			}
-		});
+	});
 
-	// Jika menu sedang terbuka, tutup
-	if (!target.classList.contains("hidden")) { target.classList.add("hidden"); return; }
+	// Jika sedang terbuka, tutup
+	if (!target.classList.contains("hidden")) {
+			target.classList.add("hidden");
+			return;
+	}
 
-	// Hitung ruang yang tersedia
+	// Hitung posisi tombol
 	const button = target.parentElement.querySelector("button");
 	const rect = button.getBoundingClientRect();
+
+	// Jika ruang bawah tidak cukup, tampilkan ke atas
 	const menuHeight = target.offsetHeight || 140;
 	const spaceBelow = window.innerHeight - rect.bottom;
-	const spaceAbove = rect.top;
 
-	// Tentukan posisi dropdown
-	if (spaceBelow < menuHeight && spaceAbove > menuHeight) {
-		target.classList.remove("top-10");
-		target.classList.add("bottom-10");
+	if (spaceBelow < menuHeight + 20) {
+			target.classList.remove("top-full", "mt-1");
+			target.classList.add("bottom-full", "mb-1");
 	} else {
-		target.classList.remove("bottom-10");
-		target.classList.add("top-10");
+			target.classList.remove("bottom-full", "mb-1");
+			target.classList.add("top-full", "mt-1");
 	}
+
 	target.classList.remove("hidden");
 }
 
