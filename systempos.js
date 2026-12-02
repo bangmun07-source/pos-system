@@ -16224,6 +16224,22 @@ function viewOtherIncome(refId) {
 	document.getElementById("otherIncomeDetailNotes").textContent = item.notes || "-";
 	document.getElementById("otherIncomeDetailStatus").innerHTML = renderOtherIncomeStatus(item.status);
 
+	// ASSET SALE INFORMATION
+	const assetSaleSection = document.getElementById("otherIncomeAssetSaleSection");
+	const bookValueElement = document.getElementById("otherIncomeDetailBookValue");
+	const gainLossElement = document.getElementById("otherIncomeDetailGainLoss");
+	
+	if (item.category === "Asset Sale") {
+		const bookValue = Number(item.assetBookValue || 0);
+		const gainLoss = Number(item.gainLoss || 0);
+
+		assetSaleSection.classList.remove("hidden");
+		bookValueElement.textContent = formatRupiah(bookValue);
+		gainLossElement.textContent = `${gainLoss >= 0 ? "Gain" : "Loss"}: ${formatRupiah(Math.abs(gainLoss))}`;
+		gainLossElement.className = `min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold ${ gainLoss >= 0 ? "text-green-600" : "text-red-600" }`;
+	} else {
+		assetSaleSection.classList.add("hidden");
+	}
 	modal.classList.remove("hidden");
 	modal.classList.add("flex");
 }
