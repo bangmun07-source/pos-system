@@ -17163,8 +17163,7 @@ async function exportExpensePDF() {
   try {
     // FILTER VALUES
     const f = getExpenseFilters();
-    const branchId = state?.branchId || "";
-    if (!branchId) { showToast("Branch login tidak ditemukan", "error"); return; }
+    const branchId = f?.branch || "ALL";
 
     // SESSION
     const sessionId = localStorage.getItem("pos_session_id");
@@ -17185,7 +17184,9 @@ async function exportExpensePDF() {
     const normalize = value => String(value ?? "").trim().toUpperCase();
     // REPORT INFORMATION
     const companyName = state.businessProfile?.company_name || "YOUR BRANCH";
-    const branchTitle = String(state.branchName || branchId);
+    const branchTitle = branchId === "ALL"
+		  ? "All Branches"
+		  : String( state.expenseDashboardData?.branches ?.find(b => String(b.id) === String(branchId))?.name || state.branchName || branchId);
     const supabaseUrl = String( supabaseClient?.supabaseUrl || "" ).replace(/\/$/, "");
     const logoUrl = supabaseUrl
       ? `${supabaseUrl}/storage/v1/object/public/Logo/LOGOEXPORT.png`
@@ -17258,7 +17259,7 @@ async function exportExpensePDF() {
         row.date ??
         "";
       const rowDateOnly = String(rowDate).slice(0, 10);
-      const matchBranch = normalize(rowBranch) === normalize(branchId);
+      const matchBranch = branchId === "ALL" || normalize(rowBranch) === normalize(branchId);
       const matchStatus = normalizedStatus === "ALL" || normalize(rowStatus) === normalize(normalizedStatus);
       const matchCategory = normalizedCategory === "ALL" || normalize(rowCategory) === normalize(normalizedCategory);
       const matchStart = !start || (rowDateOnly && rowDateOnly >= start);
