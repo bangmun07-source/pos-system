@@ -16209,33 +16209,31 @@ function toggleOtherIncomeActionMenu(refId) {
 }
 
 function viewOtherIncome(refId) {
-    const item = filteredOtherIncomeData.find( x => x.refId === refId );
-    if (!item) {
-			showToast( "Data tidak ditemukan", "error" );
-			return; }
-    let modal = document.getElementById( "other-income-detail-modal" );
-    if (!modal) {
-        const template =
-					document.getElementById( "otherIncomeDetailModalTemplate" );
-					document.body.appendChild( template.content.cloneNode(true) );
-        modal = document.getElementById( "other-income-detail-modal" );
-    }
-    document.getElementById("otherIncomeDetailRef").textContent = item.refId || "-";
-    document.getElementById("otherIncomeDetailDescription").textContent = item.description || "-";
-    document.getElementById("otherIncomeDetailCategory").textContent = item.category || "-";
-    document.getElementById("otherIncomeDetailAmount").textContent = formatRupiah(item.amount);
-    document.getElementById("otherIncomeDetailMethod").textContent = item.method || "-";
-    document.getElementById("otherIncomeDetailDate").textContent = formatDate(item.date);
-    document.getElementById("otherIncomeDetailNotes").textContent = item.notes || "-";
-    document.getElementById("otherIncomeDetailStatus").innerHTML = renderOtherIncomeStatus(item.status);
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
+	const item = filteredOtherIncomeData.find(x => x.refId === refId);
+	if (!item) { showToast("Data tidak ditemukan", "error"); return; }
+
+	const modal = document.getElementById("other-income-detail-modal");
+	if (!modal) return;
+
+	document.getElementById("otherIncomeDetailRef").textContent = item.refId || "-";
+	document.getElementById("otherIncomeDetailDescription").textContent = item.description || "-";
+	document.getElementById("otherIncomeDetailCategory").textContent = item.category || "-";
+	document.getElementById("otherIncomeDetailAmount").textContent = formatRupiah(item.amount);
+	document.getElementById("otherIncomeDetailMethod").textContent = item.method || "-";
+	document.getElementById("otherIncomeDetailDate").textContent = formatDate(item.date);
+	document.getElementById("otherIncomeDetailNotes").textContent = item.notes || "-";
+	document.getElementById("otherIncomeDetailStatus").innerHTML = renderOtherIncomeStatus(item.status);
+
+	modal.classList.remove("hidden");
+	modal.classList.add("flex");
 }
 
-function closeOtherIncomeDetailModal(){
-	const modal = document.getElementById( "other-income-detail-modal" );
+function closeOtherIncomeDetailModal() {
+	const modal = document.getElementById("other-income-detail-modal");
 	if (!modal) return;
-	modal.remove();
+
+	modal.classList.add("hidden");
+	modal.classList.remove("flex");
 }
 
 function editOtherIncomeStatus(refId) {
