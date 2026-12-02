@@ -16018,8 +16018,8 @@ function getOtherIncomeFilters() {
     category: document.getElementById("otherIncomeCategoryFilter")?.value || "ALL",
     status: document.getElementById("otherIncomeStatusFilter")?.value || "ALL",
     branch: document.getElementById("otherIncomeBranchFilter")?.value || "ALL",
-    startDate: document.getElementById("expenseStartDate")?.value || "",
-    endDate: document.getElementById("expenseEndDate")?.value || ""
+    startDate: "",
+    endDate: ""
   };
 }
 
@@ -16590,30 +16590,34 @@ function loadOtherIncomeBranches(selectId = "otherIncomeBranchFilter") {
   if (!select) return;
 
   const branches = state.expenseDashboardData?.branches || [];
-  const previousValue = select.value;
+  const role = String(state.user?.role || "").trim().toLowerCase();
 
   select.innerHTML = "";
-  branches.forEach(branch => {
-    const option = document.createElement("option");
-    option.value = branch.id;
-    option.textContent = branch.name;
-    select.appendChild(option);
-  });
 
-  // Owner / Accountant dapat memilih branch
-  const canSelectBranch = branches.some(b => b.id === "ALL");
-  select.disabled = !canSelectBranch;
+  // OWNER / ACCOUNTANT
+  if (["owner", "accountant"].includes(role)) {
+    select.add(new Option("All Branches", "ALL"));
+    branches
+      .filter(b => b.id !== "ALL")
+      .forEach(b => { select.add(new Option(b.name, b.id)); });
 
-  if (branches.some(b => String(b.id) === String(previousValue))) {
-    select.value = previousValue;
-  } else if (canSelectBranch) {
     select.value = "ALL";
-  } else if (branches.length > 0) {
-    select.value = branches[0].id;
+    select.disabled = false;
+  }
+
+  // ADMIN / ROLE LAIN
+  else {
+    const userBranchId = state.user?.branchId;
+    const branch = branches.find(b => String(b.id) === String(userBranchId));
+
+    select.add(new Option(branch?.name || userBranchId, userBranchId));
+    select.value = userBranchId;
+    select.disabled = true;
   }
 }
 
 function initOtherIncomeEvents() {
+	document.getElementById("otherIncomeBranchFilter") ?.addEventListener("change", filterOtherIncomeTable);
   document.getElementById("otherIncomeSearchInput") ?.addEventListener( "input", filterOtherIncomeTable );
   document.getElementById("otherIncomeCategoryFilter") ?.addEventListener( "change", filterOtherIncomeTable );
   document.getElementById("otherIncomeStatusFilter") ?.addEventListener( "change", filterOtherIncomeTable );
