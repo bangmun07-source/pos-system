@@ -15151,10 +15151,10 @@ function closeBudgetModal(){
   if(modal){ modal.remove(); }
 }
 
-function applyExpenseDashboard(data){
+
+function applyExpenseDashboard(data) {
   allExpenseData = data.expenses || [];
-	console.log("Expense Data:", allExpenseData);
-	console.log("First Expense:", allExpenseData[0]);
+
   populateExpenseCategoryFilter();
 
   allOtherIncome = data.otherIncome || [];
@@ -15162,17 +15162,23 @@ function applyExpenseDashboard(data){
   state.expenseBranches = expenseBranches;
   expenseCategoryData = data.categoryBreakdown || [];
   expenseBudget = data.budget || 0;
+
   currentPage = 1;
   window.currentFilteredData = allExpenseData;
 
+  // Pastikan sumber dropdown menggunakan data terbaru
+  state.expenseDashboardData = data;
+
   loadExpenseBranches();
   loadOtherIncomeBranches();
+
   paginate(allExpenseData);
   updateExpenseKPIs(allExpenseData, expenseBudget);
   renderCategoryBreakdown();
   renderOtherIncome();
   updateExpenseAIInsight();
 }
+
 
 async function loadExpenseDashboard() {
   const filter = getExpenseFilters();
@@ -16576,23 +16582,32 @@ function updateOtherIncomeTableInfo() {
   el.innerText = `Showing ${start} to ${end} of ${total} Ledger Entries`;
 }
 
-function loadOtherIncomeBranches( selectId = "otherIncomeBranchFilter" ) {
+function loadOtherIncomeBranches(selectId = "otherIncomeBranchFilter") {
   const select = document.getElementById(selectId);
   if (!select) return;
-	
+
+  const branches = state.expenseDashboardData?.branches || [];
+  const previousValue = select.value;
+
   select.innerHTML = "";
-  const branches = state.expenseDashboardData ?.branches || [];
-  branches.forEach(b => {
-    select.innerHTML += `
-      <option value="${b.id}">
-        ${b.name}
-      </option>
-    `;
+  branches.forEach(branch => {
+    const option = document.createElement("option");
+    option.value = branch.id;
+    option.textContent = branch.name;
+    select.appendChild(option);
   });
 
-  // DEFAULT = BRANCH LOGIN
-  select.value = state.branchId;
-  select.disabled = true;
+  // Owner / Accountant dapat memilih branch
+  const canSelectBranch = branches.some(b => b.id === "ALL");
+  select.disabled = !canSelectBranch;
+
+  if (branches.some(b => String(b.id) === String(previousValue))) {
+    select.value = previousValue;
+  } else if (canSelectBranch) {
+    select.value = "ALL";
+  } else if (branches.length > 0) {
+    select.value = branches[0].id;
+  }
 }
 
 function initOtherIncomeEvents() {
@@ -16830,30 +16845,36 @@ function updateExpenseKPIs(data = [], budget = null) {
   }
 }
 
+
 function loadExpenseBranches(selectId = "expenseBranchFilter") {
-	const select = document.getElementById(selectId);
-	if (!select) return;
+  const select = document.getElementById(selectId);
+  if (!select) return;
 
-	const branches = state.expenseDashboardData?.branches || [];
-	const role = "";
+  const branches = state.expenseDashboardData?.branches || [];
+  // Simpan pilihan sebelumnya agar tidak ter-reset
+  const previousValue = select.value;
 
-	select.innerHTML = "";
-	if (["owner", "accountant"].includes(String(role).toLowerCase())) {
-		select.innerHTML = `<option value="ALL">All Branches</option>`;
-		branches.forEach(b => {
-			select.innerHTML += ` <option value="${b.id}">${b.name}</option> `;
-		});
+  select.innerHTML = "";
+  branches.forEach(branch => {
+    const option = document.createElement("option");
+    option.value = branch.id;
+    option.textContent = branch.name;
+    select.appendChild(option);
+  });
 
-		select.value = "ALL";
-		select.disabled = false;
-	} else {
-		const branch = branches.find(b => String(b.id) === String(state.branchId));
-		if (branch) {
-			select.innerHTML = ` <option value="${branch.id}">${branch.name}</option> `;
-			select.value = branch.id;
-		}
-		select.disabled = true;
-	}
+  // Owner / Accountant mendapatkan opsi ALL dari RPC
+  const canSelectBranch = branches.some(b => b.id === "ALL");
+  select.disabled = !canSelectBranch;
+
+  const previousStillExists = branches.some( b => String(b.id) === String(previousValue));
+
+  if (previousStillExists) {
+    select.value = previousValue;
+  } else if (canSelectBranch) {
+    select.value = "ALL";
+  } else if (branches.length > 0) {
+    select.value = branches[0].id;
+  }
 }
 
 let selectedExpenseMethod = "Cash";
