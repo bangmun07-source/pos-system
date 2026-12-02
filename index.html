@@ -10354,7 +10354,7 @@
 			    </div>
 			  </div>
 			</div>
-			 
+
 			<!-- OTHER INCOME DETAIL MODAL -->
 			<div id="other-income-detail-modal"
 				class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
@@ -10505,6 +10505,145 @@
 						</button>
 					</div>
 				</div>
+			</div>
+			<!-- OTHER INCOME ATTACHMENT MODAL -->
+			<div id="other-income-attachment-modal"
+			  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
+			  <div class="w-full max-w-2xl max-h-[90vh] bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col">
+			    <!-- HEADER -->
+			    <div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+			      <div class="flex items-center gap-3">
+			        <div class="main-icon-box">
+			          <span class="material-symbols-outlined text-3xl">attach_file</span>
+			        </div>
+			
+			        <div>
+			          <h2 class="text-lg font-bold font-headline text-foreground">
+			            Other Income Attachment
+			          </h2>
+			          <p class="text-xs text-muted mt-1">
+			            Upload or replace income transaction evidence
+			          </p>
+			        </div>
+			      </div>
+			
+			      <button type="button"
+			        onclick="closeOtherIncomeAttachmentModal()"
+			        class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground transition">
+			        <span class="material-symbols-outlined">close</span>
+			      </button>
+			    </div>
+			    <!-- CONTENT -->
+			    <div class="p-5 space-y-5 overflow-y-auto custom-scrollbar">
+			      <!-- REFERENCE INFORMATION -->
+			      <section>
+			        <div class="pb-3 border-b border-outline-variant mb-4">
+			          <h3 class="text-sm font-semibold text-foreground">
+			            Transaction Information
+			          </h3>
+			          <p class="text-xs text-muted mt-1">
+			            Reference of the income transaction
+			          </p>
+			        </div>
+			
+			        <div>
+			          <label class="block text-xs text-muted mb-2">
+			            Reference ID
+			          </label>
+			
+			          <div id="otherIncomeAttachmentRef"
+			            class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground break-all">
+			            -
+			          </div>
+			        </div>
+			      </section>
+			      <!-- UPLOAD -->
+			      <section>
+			        <div class="pb-3 border-b border-outline-variant mb-4">
+			          <h3 class="text-sm font-semibold text-foreground">
+			            Upload Attachment
+			          </h3>
+			          <p class="text-xs text-muted mt-1">
+			            Select a new file to upload or replace the existing attachment
+			          </p>
+			        </div>
+			
+			        <input type="file"
+			          id="otherIncomeAttachmentFile"
+			          accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+			          onchange="handleOtherIncomeAttachmentFile(this)"
+			          class="hidden">
+			
+			        <label for="otherIncomeAttachmentFile"
+			          class="flex flex-col items-center justify-center gap-2 min-h-32 border border-dashed border-outline-variant rounded-md p-5 cursor-pointer hover:bg-surface transition">
+			          <span class="material-symbols-outlined text-3xl text-muted"> cloud_upload </span>
+			          <span class="text-sm font-medium text-foreground"> Choose Attachment </span>
+			          <span class="text-xs text-muted"> PDF, JPG, PNG, WEBP · Maximum 10 MB </span>
+			        </label>
+			
+			        <div id="otherIncomeAttachmentSelected"
+			          class="hidden mt-3 p-3 border border-outline-variant rounded-md flex items-center gap-3">
+			          <span class="material-symbols-outlined text-muted">
+			            description
+			          </span>
+			
+			          <div class="min-w-0 flex-1">
+			            <p id="otherIncomeAttachmentFileName"
+			              class="text-sm text-foreground truncate">-</p>
+			            <p id="otherIncomeAttachmentFileSize"
+			              class="text-xs text-muted mt-1">-</p>
+			          </div>
+			
+			          <button type="button"
+			            onclick="clearOtherIncomeAttachmentFile()"
+			            class="text-muted hover:text-error">
+			            <span class="material-symbols-outlined">close</span>
+			          </button>
+			        </div>
+			      </section>
+			      <!-- CURRENT ATTACHMENT PREVIEW -->
+			      <section>
+			        <div class="pb-3 border-b border-outline-variant mb-4">
+			          <h3 class="text-sm font-semibold text-foreground">
+			            Current Attachment
+			          </h3>
+			          <p class="text-xs text-muted mt-1">
+			            Preview of the uploaded transaction evidence
+			          </p>
+			        </div>
+			
+			        <div id="otherIncomeAttachmentPreview"
+			          class="min-h-40 border border-outline-variant rounded-md flex items-center justify-center p-4">
+			          <div class="text-center text-muted">
+			            <span class="material-symbols-outlined text-4xl">
+			              description
+			            </span>
+			            <p class="text-xs mt-2">
+			              Loading attachment...
+			            </p>
+			          </div>
+			        </div>
+			
+			        <p id="otherIncomeAttachmentPreviewName"
+			          class="text-xs text-muted mt-2 break-all"></p>
+			      </section>
+			    </div>
+			    <!-- FOOTER -->
+			    <div class="p-5 border-t border-outline-variant flex items-center justify-end gap-3 shrink-0">
+			      <button type="button"
+			        onclick="closeOtherIncomeAttachmentModal()"
+			        class="h-10 px-4 text-xs font-medium text-muted hover:text-foreground transition">
+			        Close
+			      </button>
+			
+			      <button type="button"
+			        id="otherIncomeAttachmentUploadBtn"
+			        onclick="uploadOtherIncomeAttachment()"
+			        class="h-10 px-5 text-xs font-semibold bottom-theme text-on-surface rounded-md transition">
+			        Upload Attachment
+			      </button>
+			    </div>
+			  </div>
 			</div>
 			<!-- OTHER INCOME STATUS MODAL -->
 			<div id="edit-other-income-status-modal"
