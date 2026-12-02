@@ -15117,13 +15117,14 @@ function initExpenseSettingPage() {
   document.getElementById("expenseStatusFilter") ?.addEventListener("change", filterExpenseTable);
   document.getElementById("expenseStartDate") ?.addEventListener("change", filterExpenseTable);
   document.getElementById("expenseEndDate") ?.addEventListener("change", filterExpenseTable);
-	document.getElementById("expenseBranchFilter")
-	  ?.addEventListener("change", async () => {
+	const branchFilter = document.getElementById("expenseBranchFilter");
+	if (branchFilter) {
+	  branchFilter.onchange = async () => {
 	    state.expenseDashboardData = null;
 	    state.expenseDashboardFilter = null;
 	    await loadExpenseDashboard();
-	  });
-
+	  };
+	}
   setTimeout(() => {
     document.getElementById("btnNewExpense")
       ?.addEventListener("click", openAddExpensePopup);
