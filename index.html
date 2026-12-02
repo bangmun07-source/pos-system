@@ -10354,6 +10354,104 @@
 			    </div>
 			  </div>
 			</div>
+
+			<!-- OTHER INCOME STATUS MODAL -->
+			<div id="edit-other-income-status-modal"
+				class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
+				<div class="w-full max-w-lg bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col">
+					<!-- HEADER -->
+					<div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+						<div class="flex items-center gap-3">
+							<div class="main-icon-box">
+								<span class="material-symbols-outlined text-3xl">
+									published_with_changes
+								</span>
+							</div>
+		
+							<div>
+								<h2 class="text-lg font-bold font-headline text-foreground">
+									Change Status
+								</h2>
+								<p class="text-xs text-muted mt-1">
+									Update other income transaction status
+								</p>
+							</div>
+						</div>
+		
+						<button type="button"
+							onclick="closeOtherIncomeStatusModal()"
+							class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground transition">
+							<span class="material-symbols-outlined">close</span>
+						</button>
+					</div>
+					<!-- CONTENT -->
+					<div class="p-5 space-y-5">
+						<section>
+							<div class="pb-3 border-b border-outline-variant mb-4">
+								<h3 class="text-sm font-semibold text-foreground">
+									Other Income Status Information
+								</h3>
+								<p class="text-xs text-muted mt-1">
+									Review the income reference and update its status
+								</p>
+							</div>
+		
+							<div class="space-y-4">
+								<!-- REFERENCE ID -->
+								<div>
+									<label class="block text-xs text-muted mb-2">
+										Reference ID
+									</label>
+		
+									<div id="editOtherIncomeRef"
+										class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground break-all">
+										-
+									</div>
+								</div>
+								<!-- CURRENT STATUS -->
+								<div>
+									<label class="block text-xs text-muted mb-2">
+										Current Status
+									</label>
+		
+									<div id="editOtherIncomeCurrentStatus"
+										class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+										-
+									</div>
+								</div>
+								<!-- NEW STATUS -->
+								<div>
+									<label class="block text-xs text-muted mb-2">
+										New Status
+									</label>
+		
+									<select id="editOtherIncomeStatus"
+										class="w-full min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
+										<option value="Paid">Paid</option>
+										<option value="Pending">Pending</option>
+										<option value="Void">Void</option>
+										<option value="Cancelled">Cancelled</option>
+									</select>
+								</div>
+							</div>
+						</section>
+					</div>
+					<!-- FOOTER -->
+					<div class="p-5 border-t border-outline-variant flex items-center justify-end gap-3 shrink-0">
+						<button type="button"
+							onclick="closeOtherIncomeStatusModal()"
+							class="h-10 px-4 text-xs font-medium text-muted hover:text-foreground transition">
+							Cancel
+						</button>
+		
+						<button type="button"
+							onclick="saveOtherIncomeStatus()"
+							class="h-10 px-5 text-xs font-semibold bottom-theme text-on-surface rounded-md transition">
+							Save Changes
+						</button>
+					</div>
+				</div>
+			</div> 
 		</div>
 	</div>
 </template>
@@ -10950,66 +11048,9 @@
 </template>
 
 
-<!-- POPPUP EDIT OTHER INCOME -->
-<template id="editOtherIncomeStatusTemplate">
-	<div id="edit-other-income-status-modal"
-		class="fixed inset-0 z-[90] hidden items-center justify-center p-6 bg-background backdrop-blur-md">
-		<div onclick="event.stopPropagation()"
-			class="w-full max-w-sm bg-background rounded-md overflow-hidden animate-in fade-in zoom-in duration-300">
-			<!-- HEADER -->
-				<div class="p-6 border border-outline-variant flex items-center justify-between">				
-					<div>
-						<h2 class="text-xl font-bold text-on-surface">
-							Change Status
-						</h2>
-						
-						<p class="text-xs text-on-surface uppercase tracking-wider">
-							Other Income
-						</p>
-					</div>
 	
-					<button onclick="closeOtherIncomeStatusModal()"
-						class="w-10 h-10 rounded-md text-on-surface-variant hover:text-on-surface">
-						<span class="material-symbols-outlined">
-							close
-						</span>
-					</button>
-				</div>
 
-				<!-- BODY -->
-					<div class="p-6 space-y-5">
-						<div>
-							<p class="text-xs text-on-surface-variant"> Reference ID </p>
-							<p id="editOtherIncomeRef" class="font-bold text-on-surface"> </p>
-						</div>
-					<div>
-		
-					<label class="text-xs text-on-surface-variant"> Status </label>
-	
-					<select id="editOtherIncomeStatus"
-						class="mt-2 w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-sm">
-						<option value="Paid"> Paid </option>
-						<option value="Pending"> Pending </option>
-						<option value="Void"> Void </option>
-						<option value="Cancelled"> Cancelled </option>
-					</select>
-				</div>
-			</div>
-		<!-- FOOTER -->
-			<div class="p-4 border-t border-outline-variant flex gap-3">
-				<button onclick="closeOtherIncomeStatusModal()"
-					class="flex-1 h-11 rounded-md bg-background text-on-surface-variant hover:text-on-surface ">
-					Cancel
-				</button>
-			
-				<button onclick="saveOtherIncomeStatus()"
-					class="flex-1 h-11 bg-background bottom-theme border border-primary/5 rounded-md font-bold text-on-surface">
-					Save
-				</button>
-			</div>
-		</div>
-	</div>
-</template>
+
 
 
 <!-- LOYALTY SETTINGS -->
