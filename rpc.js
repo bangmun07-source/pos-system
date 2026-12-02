@@ -2510,49 +2510,43 @@ async function getCategoriesRPC(branchId) {
     // EXPENSES & OTHER INCOME PAGE
     // ===============================
 
+
 async function getExpenseDashboardRPC(filter = {}) {
-  const sessionId =
-    localStorage.getItem("pos_session_id");
-  let branchId =
-    filter.branch;
+  const sessionId = localStorage.getItem("pos_session_id");
+  // Gunakan branch dari filter Expenses sendiri.
+  // Jangan mengambil branch dari Global Outlet Selector.
+  const branchId = filter.branch || "ALL";
 
-  if (
-    !branchId ||
-    branchId === "ALL"
-  ) {
-    branchId =
-      filter.loginBranchId || "ALL";
-  }
-
-  const {
-    data,
-    error
+  const { data, error
   } = await supabaseClient.rpc(
     "get_expense_dashboard",
     {
       p_session_id: sessionId,
       p_branch_id: branchId,
       p_status: filter.status === "All Status"
-          ? "ALL"
-          : filter.status || "ALL",
+        ? "ALL"
+        : filter.status || "ALL",
       p_category: filter.category === "All Categories"
-          ? "ALL"
-          : filter.category || "ALL",
+        ? "ALL"
+        : filter.category || "ALL",
       p_keyword: filter.keyword || "",
       p_start: filter.startDate || null,
       p_end: filter.endDate || null
     }
   );
 
-  if (error) {
-    throw error;
-  }
+  if (error) { throw error; }
+
   return data || {
     summary: {},
     expenses: [],
-    budget: {}
+    otherIncome: [],
+    categoryBreakdown: [],
+    branches: [],
+    budget: 0
   };
 }
+
 
 async function getExpenseBranchesRPC() {
   const sessionId =
