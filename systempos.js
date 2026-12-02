@@ -15096,7 +15096,7 @@ function initTaxTypeEvents() {
 function getExpenseFilters() {
   return {
     branch: state.branchId,
-    category: document.getElementById("expenseCategoryFilter")?.value || "All Categories",
+    category: document.getElementById("expenseCategoryFilter")?.value || "",
     status: document.getElementById("expenseStatusFilter")?.value || "All Status",
     startDate: document.getElementById("expenseStartDate")?.value,
     endDate: document.getElementById("expenseEndDate")?.value,
@@ -15153,6 +15153,8 @@ function closeBudgetModal(){
 
 function applyExpenseDashboard(data){
   allExpenseData = data.expenses || [];
+  populateExpenseCategoryFilter();
+
   allOtherIncome = data.otherIncome || [];
   expenseBranches = data.branches || [];
   state.expenseBranches = expenseBranches;
@@ -15160,13 +15162,14 @@ function applyExpenseDashboard(data){
   expenseBudget = data.budget || 0;
   currentPage = 1;
   window.currentFilteredData = allExpenseData;
+
   loadExpenseBranches();
   loadOtherIncomeBranches();
   paginate(allExpenseData);
   updateExpenseKPIs(allExpenseData, expenseBudget);
   renderCategoryBreakdown();
   renderOtherIncome();
-	updateExpenseAIInsight();
+  updateExpenseAIInsight();
 }
 
 async function loadExpenseDashboard() {
@@ -15199,9 +15202,32 @@ async function loadExpenseDashboard() {
   }
 }
 
+function populateExpenseCategoryFilter() {
+	const select = document.getElementById("expenseCategoryFilter");
+	if (!select) return;
+
+	const currentValue = select.value;
+	const categories = [
+		...new Set( allExpenseData
+			.map(item => item.category?.trim())
+			.filter(Boolean)
+		)
+	].sort((a, b) => a.localeCompare(b));
+
+	select.innerHTML = ` <option value="">All Categories</option>
+		${categories.map(category => `
+			<option value="${escapeHTML(category)}">
+				${escapeHTML(category)}
+			</option>
+		`).join("")}
+	`;
+	select.value = categories.includes(currentValue) ? currentValue : "";
+}
+
 function loadBudgetBranches() {
   const select = document.getElementById("budgetBranch");
   if (!select) return;
+	
   const branches = state.expenseDashboardData?.branches || [];
   select.innerHTML = "";
   branches.forEach(b => {
@@ -15300,7 +15326,6 @@ function updateExpenseAIInsight(filteredData) {
   // PENGELUARAN TERBESAR
   if (biggestExpense) {
     const biggestAmount = Number( biggestExpense.amount || 0 );
-
     const biggestPercentage = totalExpense > 0 ? ( biggestAmount / totalExpense ) * 100 : 0;
 
     insight +=
@@ -15308,87 +15333,80 @@ function updateExpenseAIInsight(filteredData) {
       `<b>${biggestExpense.description || "Tanpa deskripsi"}</b> ` +
       `sebesar <b>Rp ${biggestAmount.toLocaleString("id-ID")}</b>.`;
     // MASUKAN PENGELUARAN BESAR
-    if (
-      biggestPercentage >= 30
-    ) {
-      insight +=
-        ` <b>Masukan:</b> Pengeluaran tersebut ` +
-        `menyumbang sekitar <b>${biggestPercentage.toFixed(0)}%</b> ` +
-        `dari total pengeluaran. Sebaiknya periksa apakah biaya ini ` +
-        `bersifat rutin, penting, atau masih dapat dioptimalkan.`;
+    if ( biggestPercentage >= 30
+    ) { insight +=
+			` <b>Masukan:</b> Pengeluaran tersebut ` +
+			`menyumbang sekitar <b>${biggestPercentage.toFixed(0)}%</b> ` +
+			`dari total pengeluaran. Sebaiknya periksa apakah biaya ini ` +
+			`bersifat rutin, penting, atau masih dapat dioptimalkan.`;
     }
   }
   // MASUKAN KATEGORI
   if (biggestCategory) {
     const categoryPercentage = totalExpense > 0 ? ( biggestCategory[1] /  totalExpense ) * 100 : 0;
 
-    if (
-      categoryPercentage >= 50
+    if ( categoryPercentage >= 50
     ) { insight +=
-        ` Kategori <b>${biggestCategory[0]}</b> ` +
-        `menyumbang lebih dari setengah total pengeluaran. ` +
-        `<b>Masukan:</b> Pertimbangkan untuk mengevaluasi ` +
-        `komponen biaya pada kategori tersebut.`;
-    } else if ( 
-			categoryPercentage >= 35
-    ) {
-      insight +=
-        ` <b>Masukan:</b> Pengeluaran cukup terkonsentrasi ` +
-        `pada kategori <b>${biggestCategory[0]}</b>. ` +
-        `Kategori ini layak menjadi prioritas evaluasi.`;
+			` Kategori <b>${biggestCategory[0]}</b> ` +
+			`menyumbang lebih dari setengah total pengeluaran. ` +
+			`<b>Masukan:</b> Pertimbangkan untuk mengevaluasi ` +
+			`komponen biaya pada kategori tersebut.`;
+    } else if (  categoryPercentage >= 35
+    ) { insight +=
+			` <b>Masukan:</b> Pengeluaran cukup terkonsentrasi ` +
+			`pada kategori <b>${biggestCategory[0]}</b>. ` +
+			`Kategori ini layak menjadi prioritas evaluasi.`;
     }
   }
   // BUDGET INSIGHT
   if ( budgetPercentage !== null
-  ) { 
-		if ( budgetPercentage >= 100
+  ) {  if ( budgetPercentage >= 100
     ) { insight +=
-        ` <b>Masukan:</b> Pengeluaran sudah melewati ` +
-        `budget. Prioritaskan evaluasi terhadap pengeluaran ` +
-        `yang tidak mendesak sebelum menambah biaya baru.`;
-
+			` <b>Masukan:</b> Pengeluaran sudah melewati ` +
+			`budget. Prioritaskan evaluasi terhadap pengeluaran ` +
+			`yang tidak mendesak sebelum menambah biaya baru.`;
     } else if ( budgetPercentage >= 80
     ) { insight +=
-        ` <b>Masukan:</b> Penggunaan budget sudah cukup tinggi. ` +
-        `Sebaiknya pantau pengeluaran berikutnya agar ` +
-        `tidak melewati batas.`;
+			` <b>Masukan:</b> Penggunaan budget sudah cukup tinggi. ` +
+			`Sebaiknya pantau pengeluaran berikutnya agar ` +
+			`tidak melewati batas.`;
     } else if ( budgetPercentage <= 50
     ) { insight +=
-        ` <b>Masukan:</b> Penggunaan budget masih relatif rendah, ` +
-        `sehingga ruang pengeluaran masih cukup tersedia.`;
+			` <b>Masukan:</b> Penggunaan budget masih relatif rendah, ` +
+			`sehingga ruang pengeluaran masih cukup tersedia.`;
     }
   }
   // POLA TRANSAKSI
   if ( transactionCount >= 20 && averageExpense < 100000
   ) { insight +=
-      ` <b>Masukan:</b> Jumlah transaksi pengeluaran cukup banyak ` +
-      `dengan nilai rata-rata relatif kecil. ` +
-      `Periksa pengeluaran kecil yang berulang karena ` +
-      `akumulasinya dapat menjadi signifikan.`;
+		` <b>Masukan:</b> Jumlah transaksi pengeluaran cukup banyak ` +
+		`dengan nilai rata-rata relatif kecil. ` +
+		`Periksa pengeluaran kecil yang berulang karena ` +
+		`akumulasinya dapat menjadi signifikan.`;
   } else if ( transactionCount <= 5 && averageExpense > 1000000
   ) { insight +=
-      ` <b>Masukan:</b> Jumlah transaksi relatif sedikit, ` +
-      `tetapi nilai rata-ratanya cukup besar. ` +
-      `Sebaiknya berikan perhatian khusus pada setiap ` +
-      `pengeluaran bernilai tinggi.`;
+		` <b>Masukan:</b> Jumlah transaksi relatif sedikit, ` +
+		`tetapi nilai rata-ratanya cukup besar. ` +
+		`Sebaiknya berikan perhatian khusus pada setiap ` +
+		`pengeluaran bernilai tinggi.`;
   }
   // PAYMENT METHOD
   if (dominantPayment) {
     const paymentPercentage = ( dominantPayment[1] / transactionCount ) * 100;
     if ( paymentPercentage >= 70
     ) { insight +=
-        ` Sebagian besar transaksi menggunakan ` +
-        `<b>${dominantPayment[0]}</b> ` +
-        `(${paymentPercentage.toFixed(0)}% dari transaksi).`;
+			` Sebagian besar transaksi menggunakan ` +
+			`<b>${dominantPayment[0]}</b> ` +
+			`(${paymentPercentage.toFixed(0)}% dari transaksi).`;
     }
   }
   // KONDISI NORMAL
   if ( budgetPercentage !== null && budgetPercentage < 80 && (!biggestCategory || ( biggestCategory[1] / totalExpense ) < 0.5)
   ) { insight +=
-      ` <b>Masukan:</b> Pola pengeluaran saat ini ` +
-      `masih terlihat cukup terkendali. ` +
-      `Pertahankan pemantauan terutama pada kategori ` +
-      `dengan pertumbuhan biaya paling tinggi.`;
+		` <b>Masukan:</b> Pola pengeluaran saat ini ` +
+		`masih terlihat cukup terkendali. ` +
+		`Pertahankan pemantauan terutama pada kategori ` +
+		`dengan pertumbuhan biaya paling tinggi.`;
   }
   // STATUS BUDGET
   if (budgetStatus) { insight += ` ${budgetStatus}`; }
@@ -15398,9 +15416,7 @@ function updateExpenseAIInsight(filteredData) {
 
 async function saveExpenseBudget() {
   const branchId = state.branchId;
-  if (!branchId) {
-    showToast( "Branch belum tersedia.", "error" );
-    return; }
+  if (!branchId) { showToast( "Branch belum tersedia.", "error" ); return; }
 
   const payload = {
     branchId: branchId,
