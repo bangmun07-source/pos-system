@@ -15095,7 +15095,7 @@ function initTaxTypeEvents() {
 
 function getExpenseFilters() {
   return {
-    branch: state.branchId,
+    branch: document.getElementById("expenseBranchFilter")?.value || "ALL",
     category: document.getElementById("expenseCategoryFilter")?.value || "",
     status: document.getElementById("expenseStatusFilter")?.value || "All Status",
     startDate: document.getElementById("expenseStartDate")?.value,
@@ -16824,30 +16824,36 @@ function updateExpenseKPIs(data = [], budget = null) {
     }
   }
 
-  if (trendIcon) {
-    trendIcon.innerText = safeTrend >= 0
-			? "arrow_upward"
-			: "arrow_downward";
+  if (trendIcon) { trendIcon.innerText = safeTrend >= 0
+		? "arrow_upward"
+		: "arrow_downward";
   }
 }
 
-
 function loadExpenseBranches(selectId = "expenseBranchFilter") {
-  const select = document.getElementById(selectId);
-  if (!select) return;
-	
-  const branches = state.expenseDashboardData?.branches || [];
-  select.innerHTML = "";
-  branches.forEach(b => {
-    select.innerHTML += `
-      <option value="${b.id}">
-        ${b.name}
-      </option>
-    `;
-  });
-  // DEFAULT = BRANCH LOGIN
-  select.value = state.branchId;
-  select.disabled = true;
+	const select = document.getElementById(selectId);
+	if (!select) return;
+
+	const branches = state.expenseDashboardData?.branches || [];
+	const role = /* variabel role user */;
+
+	select.innerHTML = "";
+	if (["owner", "accountant"].includes(String(role).toLowerCase())) {
+		select.innerHTML = `<option value="ALL">All Branches</option>`;
+		branches.forEach(b => {
+			select.innerHTML += ` <option value="${b.id}">${b.name}</option> `;
+		});
+
+		select.value = "ALL";
+		select.disabled = false;
+	} else {
+		const branch = branches.find(b => String(b.id) === String(state.branchId));
+		if (branch) {
+			select.innerHTML = ` <option value="${branch.id}">${branch.name}</option> `;
+			select.value = branch.id;
+		}
+		select.disabled = true;
+	}
 }
 
 let selectedExpenseMethod = "Cash";
