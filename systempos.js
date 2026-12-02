@@ -15105,25 +15105,29 @@ function getExpenseFilters() {
 }
 
 function initExpenseSettingPage() {
-  loadExpenseBranches("expenseBranchFilter");
+  // Kosongkan tanggal saat membuka Expense
+  document.getElementById("expenseStartDate").value = "";
+  document.getElementById("expenseEndDate").value = "";
+
+  // Muat dashboard, dropdown branch akan diisi setelah data diterima
   loadExpenseDashboard();
-  document .getElementById( "expenseSearchInput" ) ?.addEventListener( "input", filterExpenseTable );
-  document .getElementById( "expenseCategoryFilter" ) ?.addEventListener( "change", filterExpenseTable );
-  document .getElementById( "expenseStatusFilter" ) ?.addEventListener( "change", filterExpenseTable );
-  document .getElementById("expenseStartDate") ?.addEventListener( "change", filterExpenseTable );
-	document .getElementById("expenseEndDate") ?.addEventListener( "change", filterExpenseTable );
-  document .getElementById( "expenseBranchFilter" )
-    ?.addEventListener( "change",
-      async () => {
-        state.expenseDashboardData = null;
-        state.expenseDashboardFilter = null;
-        await loadExpenseDashboard();
-      }
-    );
+
+  document.getElementById("expenseSearchInput") ?.addEventListener("input", filterExpenseTable);
+  document.getElementById("expenseCategoryFilter") ?.addEventListener("change", filterExpenseTable);
+  document.getElementById("expenseStatusFilter") ?.addEventListener("change", filterExpenseTable);
+  document.getElementById("expenseStartDate") ?.addEventListener("change", filterExpenseTable);
+  document.getElementById("expenseEndDate") ?.addEventListener("change", filterExpenseTable);
+  document.getElementById("expenseBranchFilter")
+    ?.addEventListener("change", async () => {
+      state.expenseDashboardData = null;
+      state.expenseDashboardFilter = null;
+      await loadExpenseDashboard();
+    });
 
   setTimeout(() => {
-    document .getElementById( "btnNewExpense" )
-      ?.addEventListener( "click", openAddExpensePopup ); }, 50);
+    document.getElementById("btnNewExpense")
+      ?.addEventListener("click", openAddExpensePopup);
+  }, 50);
 }
 
 function bindExpenseSearch() {
