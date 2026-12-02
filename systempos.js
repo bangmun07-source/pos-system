@@ -16194,54 +16194,68 @@ function renderOtherIncomePagination() {
   `;
 }
 
+let activeOtherIncomeMenu = null;
+let activeOtherIncomeButton = null;
 function toggleOtherIncomeActionMenu(refId) {
 	const target = document.getElementById(`otherIncomeActionMenu-${refId}`);
 	if (!target) return;
 
-	// Tutup menu lain
-	document.querySelectorAll('[id^="otherIncomeActionMenu-"]').forEach(menu => {
-			if (menu !== target) {
-					menu.classList.add("hidden");
-					menu.classList.remove("bottom-full", "mb-1");
-					menu.classList.add("top-full", "mt-1");
-			}
-	});
+	// Tutup menu sebelumnya
+	if (activeOtherIncomeMenu) { closeOtherIncomeActionMenu(); }
 
-	// Jika sedang terbuka, tutup
-	if (!target.classList.contains("hidden")) {
-			target.classList.add("hidden");
-			return;
-	}
-
-	// Hitung posisi tombol
 	const button = target.parentElement.querySelector("button");
-	const rect = button.getBoundingClientRect();
+	if (!button) return;
 
-	// Jika ruang bawah tidak cukup, tampilkan ke atas
-	const menuHeight = target.offsetHeight || 140;
-	const spaceBelow = window.innerHeight - rect.bottom;
-
-	if (spaceBelow < menuHeight + 20) {
-			target.classList.remove("top-full", "mt-1");
-			target.classList.add("bottom-full", "mb-1");
-	} else {
-			target.classList.remove("bottom-full", "mb-1");
-			target.classList.add("top-full", "mt-1");
-	}
+	activeOtherIncomeMenu = target;
+	activeOtherIncomeButton = button;
+	// Pindahkan dropdown ke body agar tidak terpotong tabel
+	document.body.appendChild(target);
 
 	target.classList.remove("hidden");
+	target.style.position = "fixed";
+	target.style.zIndex = "99999";
+	target.style.width = "192px";
+
+	const rect = button.getBoundingClientRect();
+	const menuHeight = target.offsetHeight;
+	const menuWidth = 192;
+	const spaceBelow = window.innerHeight - rect.bottom;
+	const spaceAbove = rect.top;
+	// Posisi horizontal
+	const left = Math.min( window.innerWidth - menuWidth - 8, Math.max(8, rect.right - menuWidth));
+
+	target.style.left = `${left}px`;
+
+	// Posisi vertikal
+	if (spaceBelow < menuHeight + 8 && spaceAbove > menuHeight + 8) {
+		target.style.top = `${rect.top - menuHeight - 4}px`;
+	} else {
+		target.style.top = `${rect.bottom + 4}px`;
+	}
 }
 
-document.addEventListener("click", function (event) {
-	const clickedMenu = event.target.closest('[id^="otherIncomeActionMenu-"]');
-	const clickedButton = event.target.closest('[onclick*="toggleOtherIncomeActionMenu"]');
+function closeOtherIncomeActionMenu() {
+	if (!activeOtherIncomeMenu) return;
+	
+	const target = activeOtherIncomeMenu;
+	target.classList.add("hidden");
+	target.removeAttribute("style");
+	
+	// Kembalikan dropdown ke posisi HTML semula
+	if (activeOtherIncomeButton?.parentElement) { activeOtherIncomeButton.parentElement.appendChild(target); }
+	activeOtherIncomeMenu = null;
+	activeOtherIncomeButton = null;
+}
 
-	// Jika klik di luar menu dan tombol tiga titik
-	if (!clickedMenu && !clickedButton) {
-		document.querySelectorAll('[id^="otherIncomeActionMenu-"]')
-			.forEach(menu => menu.classList.add("hidden"));
-	}
+document.addEventListener("click", function(event) {
+	if (!activeOtherIncomeMenu) return;
+
+	const clickedMenu = activeOtherIncomeMenu.contains(event.target);
+	const clickedButton = activeOtherIncomeButton?.contains(event.target);
+	if (!clickedMenu && !clickedButton) { closeOtherIncomeActionMenu(); }
 });
+
+window.addEventListener("scroll", closeOtherIncomeActionMenu, true);
 
 function viewOtherIncome(refId) {
 	const item = filteredOtherIncomeData.find(x => x.refId === refId);
