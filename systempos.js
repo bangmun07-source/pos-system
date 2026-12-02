@@ -16002,7 +16002,6 @@ async function loadOtherIncomeDashboard() {
     if (error) throw error;
     allOtherIncome = data || [];
     allOtherIncomeData = data || [];
-    loadOtherIncomeBranches();
     filterOtherIncomeTable();
   } catch (err) {
     console.error("LOAD OTHER INCOME ERROR:", err);
@@ -16600,22 +16599,19 @@ function loadOtherIncomeBranches(selectId = "otherIncomeBranchFilter") {
 
   const branches = state.expenseDashboardData?.branches || [];
   const role = String(state.user?.role || "").trim().toLowerCase();
+  const previousValue = select.value;
 
   select.innerHTML = "";
 
-  // OWNER / ACCOUNTANT
   if (["owner", "accountant"].includes(role)) {
     select.add(new Option("All Branches", "ALL"));
     branches
       .filter(b => b.id !== "ALL")
       .forEach(b => { select.add(new Option(b.name, b.id)); });
 
-    select.value = "ALL";
+    select.value = branches.some(b => String(b.id) === String(previousValue)) ? previousValue : "ALL";
     select.disabled = false;
-  }
-
-  // ADMIN / ROLE LAIN
-  else {
+  } else {
     const userBranchId = state.user?.branchId;
     const branch = branches.find(b => String(b.id) === String(userBranchId));
 
