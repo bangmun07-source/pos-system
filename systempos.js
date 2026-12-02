@@ -16231,9 +16231,179 @@ function viewOtherIncome(refId) {
 function closeOtherIncomeDetailModal() {
 	const modal = document.getElementById("other-income-detail-modal");
 	if (!modal) return;
+	
+	modal.classList.add("hidden");
+	modal.classList.remove("flex");
+}
+
+let selectedOtherIncomeAttachment = null;
+async function openOtherIncomeAttachment(refId) {
+	const item = allOtherIncomeData.find(x => x.refId === refId);
+	if (!item) { showToast("Data tidak ditemukan", "error"); return; }
+
+	selectedOtherIncomeAttachment = item;
+
+	const modal = document.getElementById("other-income-attachment-modal");
+	if (!modal) return;
+
+	document.getElementById("otherIncomeAttachmentRef").textContent = item.refId || "-";
+
+	clearOtherIncomeAttachmentFile();
+
+	modal.classList.remove("hidden");
+	modal.classList.add("flex");
+	await loadOtherIncomeAttachmentPreview(item.refId);
+}
+
+function clearOtherIncomeAttachmentFile() {
+	const input = document.getElementById("otherIncomeAttachmentFile");
+	if (input) input.value = "";
+
+	document.getElementById("otherIncomeAttachmentSelected") .classList.add("hidden");
+	document.getElementById("otherIncomeAttachmentFileName") .textContent = "-";
+	document.getElementById("otherIncomeAttachmentFileSize") .textContent = "-";
+}
+
+async function loadOtherIncomeAttachmentPreview(refId) {
+	const preview = document.getElementById("otherIncomeAttachmentPreview");
+	const previewName = document.getElementById("otherIncomeAttachmentPreviewName");
+
+	preview.innerHTML = `
+		<div class="text-center text-muted">
+			<span class="material-symbols-outlined text-4xl">hourglass_top</span>
+			<p class="text-xs mt-2">Loading attachment...</p>
+		</div>
+	`;
+	previewName.textContent = "";
+
+	try {
+		const formData = new FormData();
+		formData.append("action", "preview");
+		formData.append("session_id", localStorage.getItem("pos_session_id") || "");
+		formData.append("ref_id", refId);
+
+		const { data, error } = await supabaseClient.functions.invoke( "other-income-attachment", { body: formData } );
+		if (error || !data?.success) {
+			preview.innerHTML = `
+				<div class="text-center text-muted">
+					<span class="material-symbols-outlined text-4xl">attachment</span>
+					<p class="text-sm mt-2">No attachment available</p>
+				</div>
+			`;
+			return;
+		}
+		
+		const url = data.signed_url;
+		const fileName = data.file_name || "";
+		const extension = fileName.split(".").pop().toLowerCase();
+
+		preview.innerHTML = "";
+		if (["jpg", "jpeg", "png", "webp"].includes(extension)) {
+			const img = document.createElement("img");
+			img.src = url;
+			img.alt = "Other Income Attachment";
+			img.className = "max-h-[450px] max-w-full object-contain rounded-md";
+			preview.appendChild(img);
+		} else if (extension === "pdf") {
+			const iframe = document.createElement("iframe");
+			iframe.src = url;
+			iframe.title = "Other Income Attachment";
+			iframe.className = "w-full h-[450px] rounded-md";
+			preview.appendChild(iframe);
+		} else {
+			const link = document.createElement("a");
+			link.href = url;
+			link.target = "_blank";
+			link.rel = "noopener noreferrer";
+			link.textContent = "Open Attachment";
+			link.className = "text-sm text-primary underline";
+			preview.appendChild(link);
+		}
+		previewName.textContent = fileName;
+	} catch (err) {
+		console.error("Other Income preview error:", err);
+		preview.innerHTML = `
+			<p class="text-sm text-error">
+					Failed to load attachment preview.
+			</p>
+		`;
+	}
+}
+
+async function uploadOtherIncomeAttachment() {
+	if (!selectedOtherIncomeAttachment) { showToast("Data tidak ditemukan.", "error"); return; }
+
+	const input = document.getElementById("otherIncomeAttachmentFile");
+	const file = input?.files?.[0];
+	if (!file) { showToast("Pilih file terlebih dahulu.", "warning"); return; }
+
+	const button = document.getElementById("otherIncomeAttachmentUploadBtn");
+	try {
+		button.disabled = true;
+		button.textContent = "Uploading...";
+
+		const formData = new FormData();
+
+		formData.append("action", "upload");
+		formData.append("session_id", localStorage.getItem("pos_session_id") || "");
+		formData.append("ref_id", selectedOtherIncomeAttachment.refId);
+		formData.append("original_name", file.name);
+		formData.append("file", file);
+
+		const { data, error } = await supabaseClient.functions.invoke( "other-income-attachment", { body: formData } );
+		if (error || !data?.success) { throw new Error( data?.message || error?.message || "Gagal mengupload attachment." ); }
+
+		showToast("Attachment berhasil diupload.", "success");
+		clearOtherIncomeAttachmentFile();
+		await loadOtherIncomeAttachmentPreview( selectedOtherIncomeAttachment.refId );
+
+	} catch (err) {
+		console.error("Other Income upload error:", err);
+		showToast(err.message || "Gagal mengupload attachment.", "error");
+
+	} finally {
+		button.disabled = false;
+		button.textContent = "Upload Attachment";
+	}
+}
+
+function handleOtherIncomeAttachmentFile(input) {
+	const file = input.files?.[0];
+	if (!file) return;
+
+	const allowedTypes = [
+		"application/pdf",
+		"image/jpeg",
+		"image/png",
+		"image/webp"
+	];
+
+	if (!allowedTypes.includes(file.type)) {
+		showToast("Format file tidak diperbolehkan.", "warning");
+		input.value = "";
+		return;
+	}
+	if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
+		showToast("Ukuran file maksimal 10 MB.", "warning");
+		input.value = "";
+		return;
+	}
+
+	document.getElementById("otherIncomeAttachmentSelected") .classList.remove("hidden");
+	document.getElementById("otherIncomeAttachmentFileName") .textContent = file.name;
+	document.getElementById("otherIncomeAttachmentFileSize") .textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+}
+
+function closeOtherIncomeAttachmentModal() {
+	const modal = document.getElementById("other-income-attachment-modal");
+	if (!modal) return;
 
 	modal.classList.add("hidden");
 	modal.classList.remove("flex");
+
+	clearOtherIncomeAttachmentFile();
+
+	selectedOtherIncomeAttachment = null;
 }
 
 function editOtherIncomeStatus(refId) {
@@ -16299,13 +16469,10 @@ async function saveOtherIncomeStatus() {
 }
 
 function changeOtherIncomePage(direction) {
-  const totalPages =
-    Math.ceil(filteredOtherIncomeData.length / otherIncomeRowsPerPage);
+  const totalPages = Math.ceil(filteredOtherIncomeData.length / otherIncomeRowsPerPage);
   otherIncomeCurrentPage += direction;
-  if (otherIncomeCurrentPage < 1)
-    otherIncomeCurrentPage = 1;
-  if (otherIncomeCurrentPage > totalPages)
-    otherIncomeCurrentPage = totalPages;
+  if (otherIncomeCurrentPage < 1) otherIncomeCurrentPage = 1;
+  if (otherIncomeCurrentPage > totalPages) otherIncomeCurrentPage = totalPages;
   renderOtherIncomeTable();
 }
 
@@ -16321,21 +16488,16 @@ function updateOtherIncomeTableInfo() {
   const start = total === 0
 		? 0
 		: ((otherIncomeCurrentPage - 1) * otherIncomeRowsPerPage) + 1;
-  const end = Math.min(
-		otherIncomeCurrentPage * otherIncomeRowsPerPage,
-		total );
+  const end = Math.min( otherIncomeCurrentPage * otherIncomeRowsPerPage, total );
   el.innerText = `Showing ${start} to ${end} of ${total} Ledger Entries`;
 }
 
-function loadOtherIncomeBranches(
-  selectId = "otherIncomeBranchFilter"
-) {
+function loadOtherIncomeBranches( selectId = "otherIncomeBranchFilter" ) {
   const select = document.getElementById(selectId);
-
   if (!select) return;
+	
   select.innerHTML = "";
   const branches = state.expenseDashboardData ?.branches || [];
-
   branches.forEach(b => {
     select.innerHTML += `
       <option value="${b.id}">
@@ -16376,13 +16538,12 @@ function renderCategoryBreakdown(data = allExpenseData) {
   });
 
   const total = Object.values(map) .reduce( (a, b) => a + b, 0 );
-  const result =
-    Object.keys(map).map(cat => ({
-      name: cat,
-      amount: map[cat],
-      percent: total > 0
-				? (map[cat] / total) * 100
-				: 0
+  const result = Object.keys(map).map(cat => ({
+		name: cat,
+		amount: map[cat],
+		percent: total > 0
+			? (map[cat] / total) * 100
+			: 0
     }));
   drawCategory(result);
 }
@@ -16631,14 +16792,10 @@ function openAddExpensePopup() {
   }
   // tombol close
   const closeBtn = wrapper.querySelector("#btnCloseExpensePopup");
-  if (closeBtn) {
-    closeBtn.addEventListener("click", closeAddExpensePopup);
-  }
+  if (closeBtn) { closeBtn.addEventListener("click", closeAddExpensePopup); }
   // tombol save
   const saveBtn = wrapper.querySelector("#btnSaveExpense");
-  if (saveBtn) {
-    saveBtn.addEventListener("click", saveExpense);
-  }
+  if (saveBtn) { saveBtn.addEventListener("click", saveExpense); }
 }
 
 function selectExpenseMethod(method) {
@@ -16661,12 +16818,9 @@ function selectExpenseMethod(method) {
   });
 
   let activeId = "";
-  if (method === "Cash")
-    activeId = "expenseMethodCash";
-  if (method === "Bank")
-    activeId = "expenseMethodBank";
-  if (method === "QRIS")
-    activeId = "expenseMethodQris";
+  if (method === "Cash") activeId = "expenseMethodCash";
+  if (method === "Bank") activeId = "expenseMethodBank";
+  if (method === "QRIS") activeId = "expenseMethodQris";
   document
     .getElementById(activeId)
     .classList.add(
@@ -16683,13 +16837,7 @@ function closeAddExpensePopup() {
 	
 async function saveExpense() {
   const branchSelect = document.getElementById("expenseBranchSelect");
-  if (!branchSelect) {
-    showToast(
-      "Branch tidak ditemukan",
-      "error"
-    );
-    return;
-  }
+  if (!branchSelect) { showToast( "Branch tidak ditemukan", "error" ); return; }
 
   const data = {
     branchId: branchSelect.value,
@@ -16706,10 +16854,8 @@ async function saveExpense() {
   try {
     // SUPABASE RPC
     const res = await addExpenseRPC(data);
-    if ( res && res.success === false )  
-				{ throw new Error( res.message || "Gagal menyimpan expense" ); }
-		if ( String(data.category || "").trim().toUpperCase() === "ASSET" ) 
-				{ clearAssetCache(); }
+    if ( res && res.success === false )   { throw new Error( res.message || "Gagal menyimpan expense" ); }
+		if ( String(data.category || "").trim().toUpperCase() === "ASSET" )  { clearAssetCache(); }
 	
     state.cashFlowData = null;
     state.cashFlowFilter = null;
@@ -16719,10 +16865,7 @@ async function saveExpense() {
     state.expenseDashboardFilter = null;
     await loadExpenseDashboard();
 		closeAddExpensePopup();
-    showToast(
-      "Expense berhasil disimpan",
-      "success"
-    );
+    showToast( "Expense berhasil disimpan", "success" );
   }
   catch (error) {
     const errText = error?.message || JSON.stringify(error);
@@ -16733,10 +16876,7 @@ async function saveExpense() {
     else if ( errText.includes( "Saldo Bank tidak mencukupi" )
     ) { message = "Saldo Bank tidak mencukupi"; }
     else if (errText) {  message = errText; }
-    showToast(
-      message,
-      "error"
-    );
+    showToast(  message, "error" );
   }
 }
 
@@ -16789,13 +16929,10 @@ function openAddNewOtherIncome() {
       const info = document.getElementById( "otherIncomeAssetInfo" );
       const bookValue = document.getElementById( "otherIncomeAssetBookValue" );
 
-      if (!this.value) { info.classList.add( "hidden" );
-        return;
-      }
+      if (!this.value) { info.classList.add( "hidden" ); return; }
 
       const value = Number( option.dataset.bookValue || 0 );
-      bookValue.textContent =
-        "Rp" + value.toLocaleString("id-ID");
+      bookValue.textContent = "Rp" + value.toLocaleString("id-ID");
       info.classList.remove( "hidden" );
     }
   );
@@ -16806,10 +16943,8 @@ async function loadOtherIncomeAssets() {
   const select = document.getElementById("otherIncomeAsset");
   const sessionId = localStorage.getItem("pos_session_id");
 
-  if (!branchId) { select.innerHTML = '<option value="">Pilih Branch terlebih dahulu</option>';
-    return; }
-  if (!sessionId) {  select.innerHTML = '<option value="">Session tidak ditemukan</option>';
-    return; }
+  if (!branchId) { select.innerHTML = '<option value="">Pilih Branch terlebih dahulu</option>'; return; }
+  if (!sessionId) {  select.innerHTML = '<option value="">Session tidak ditemukan</option>'; return; }
 	
   select.innerHTML = '<option value="">Loading asset...</option>';
 	
@@ -16823,13 +16958,11 @@ async function loadOtherIncomeAssets() {
       }
     );
 
-    if (error) { select.innerHTML = '<option value="">Gagal memuat asset</option>';
-      return; }
+    if (error) { select.innerHTML = '<option value="">Gagal memuat asset</option>'; return; }
 		
     select.innerHTML = '<option value="">Pilih Asset</option>';
 
-    if (!data || data.length === 0) { select.innerHTML = '<option value="">Tidak ada asset aktif</option>';
-      return; }
+    if (!data || data.length === 0) { select.innerHTML = '<option value="">Tidak ada asset aktif</option>'; return; }
 
     data.forEach(asset => {
       const option = document.createElement("option");
@@ -16854,14 +16987,7 @@ async function submitOtherIncome() {
   let assetId = null;
   if (category === "Asset Sale") {
     assetId = document.getElementById("otherIncomeAsset")?.value || null;
-
-    if (!assetId) {
-      showToast(
-        "Silakan pilih asset yang akan dijual",
-        "error" 
-			);
-      return;
-    }
+    if (!assetId) { showToast( "Silakan pilih asset yang akan dijual", "error" ); return; }
   }
 
   const data = {
@@ -16880,9 +17006,7 @@ async function submitOtherIncome() {
 
   try {
     const res = await saveOtherIncomeRPC(data);
-
-    if ( res && res.success === false ) 
-		{ throw new Error( res.message || "Gagal menyimpan Other Income" ); }
+    if ( res && res.success === false )  { throw new Error( res.message || "Gagal menyimpan Other Income" ); }
 
     document .getElementById( "addNewOtherIncomeWrapper" ) ?.remove();
     state.expenseDashboardData = null;
