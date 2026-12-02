@@ -16835,7 +16835,7 @@ function loadExpenseBranches(selectId = "expenseBranchFilter") {
 	if (!select) return;
 
 	const branches = state.expenseDashboardData?.branches || [];
-	const role = /* variabel role user */;
+	const role = "";
 
 	select.innerHTML = "";
 	if (["owner", "accountant"].includes(String(role).toLowerCase())) {
