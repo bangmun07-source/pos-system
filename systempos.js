@@ -16030,8 +16030,8 @@ function getOtherIncomeFilters() {
     category: document.getElementById("otherIncomeCategoryFilter")?.value || "ALL",
     status: document.getElementById("otherIncomeStatusFilter")?.value || "ALL",
     branch: document.getElementById("otherIncomeBranchFilter")?.value || "ALL",
-    startDate: "",
-    endDate: ""
+    startDate: document.getElementById("expenseStartDate")?.value || "",
+    endDate: document.getElementById("expenseEndDate")?.value || ""
   };
 }
 
