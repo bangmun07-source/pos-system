@@ -16086,7 +16086,7 @@ function renderOtherIncomeTable() {
 				
 				    <!-- DROPDOWN MENU -->
 				    <div id="otherIncomeActionMenu-${item.refId}"
-				      class="hidden absolute right-0 top-10 z-50 w-48 bg-background border border-outline-variant rounded-md shadow-lg overflow-hidden text-left">
+				      class="hidden absolute right-0 top-10 z-[100] w-48 bg-background border border-outline-variant rounded-md shadow-lg overflow-hidden text-left">
 				      <!-- VIEW DETAIL -->
 				      <button type="button"
 				        onclick="viewOtherIncome('${item.refId}')"
@@ -16195,18 +16195,49 @@ function renderOtherIncomePagination() {
 }
 
 function toggleOtherIncomeActionMenu(refId) {
-  const target = document.getElementById( `otherIncomeActionMenu-${refId}` );
-  if (!target) return;
-  // Tutup menu lain
-  document.querySelectorAll('[id^="otherIncomeActionMenu-"]')
-    .forEach(menu => {
-      if (menu !== target) {
-        menu.classList.add("hidden");
-      }
-    });
-  // Toggle menu yang dipilih
-  target.classList.toggle("hidden");
+	const target = document.getElementById(`otherIncomeActionMenu-${refId}`);
+	if (!target) return;
+
+	// Tutup menu lain
+	document.querySelectorAll('[id^="otherIncomeActionMenu-"]')
+		.forEach(menu => {
+			if (menu !== target) {
+				menu.classList.add("hidden");
+				menu.classList.remove("bottom-10", "top-10");
+			}
+		});
+
+	// Jika menu sedang terbuka, tutup
+	if (!target.classList.contains("hidden")) { target.classList.add("hidden"); return; }
+
+	// Hitung ruang yang tersedia
+	const button = target.parentElement.querySelector("button");
+	const rect = button.getBoundingClientRect();
+	const menuHeight = target.offsetHeight || 140;
+	const spaceBelow = window.innerHeight - rect.bottom;
+	const spaceAbove = rect.top;
+
+	// Tentukan posisi dropdown
+	if (spaceBelow < menuHeight && spaceAbove > menuHeight) {
+		target.classList.remove("top-10");
+		target.classList.add("bottom-10");
+	} else {
+		target.classList.remove("bottom-10");
+		target.classList.add("top-10");
+	}
+	target.classList.remove("hidden");
 }
+
+document.addEventListener("click", function (event) {
+	const clickedMenu = event.target.closest('[id^="otherIncomeActionMenu-"]');
+	const clickedButton = event.target.closest('[onclick*="toggleOtherIncomeActionMenu"]');
+
+	// Jika klik di luar menu dan tombol tiga titik
+	if (!clickedMenu && !clickedButton) {
+		document.querySelectorAll('[id^="otherIncomeActionMenu-"]')
+			.forEach(menu => menu.classList.add("hidden"));
+	}
+});
 
 function viewOtherIncome(refId) {
 	const item = filteredOtherIncomeData.find(x => x.refId === refId);
