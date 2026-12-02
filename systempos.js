@@ -16680,9 +16680,7 @@ function filterExpenseTable() {
 			 ${item.refId || ""}`
 			.toLowerCase();
 		const matchSearch = !keyword || text.includes(keyword);
-		const matchCategory = f.category === "All Categories" ||
-			String( item.category || "" ).trim() ===
-			String( f.category || "" ).trim();
+		const matchCategory = !f.category || String(item.category || "").trim() === String(f.category).trim();
 		const matchStatus = f.status === "All Status" ||
 			String( item.status || "" )
 			.trim()
