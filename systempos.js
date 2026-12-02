@@ -15182,7 +15182,6 @@ function applyExpenseDashboard(data) {
 
 async function loadExpenseDashboard() {
   const filter = getExpenseFilters();
-  filter.loginBranchId = state.branchId;
   const filterKey = JSON.stringify(filter);
   // CACHE HIT
   if ( state.expenseDashboardData && state.expenseDashboardFilter === filterKey
@@ -16845,36 +16844,41 @@ function updateExpenseKPIs(data = [], budget = null) {
   }
 }
 
-
 function loadExpenseBranches(selectId = "expenseBranchFilter") {
-  const select = document.getElementById(selectId);
-  if (!select) return;
+	const select = document.getElementById(selectId);
+	if (!select) return;
 
-  const branches = state.expenseDashboardData?.branches || [];
-  // Simpan pilihan sebelumnya agar tidak ter-reset
-  const previousValue = select.value;
+	const branches = state.expenseDashboardData?.branches || [];
+	const role = String(state.user?.role || "").trim().toLowerCase();
 
-  select.innerHTML = "";
-  branches.forEach(branch => {
-    const option = document.createElement("option");
-    option.value = branch.id;
-    option.textContent = branch.name;
-    select.appendChild(option);
-  });
+	select.innerHTML = "";
 
-  // Owner / Accountant mendapatkan opsi ALL dari RPC
-  const canSelectBranch = branches.some(b => b.id === "ALL");
-  select.disabled = !canSelectBranch;
+	// OWNER / ACCOUNTANT
+	if (["owner", "accountant"].includes(role)) {
+		select.add(new Option("All Branches", "ALL"));
+		branches
+			.filter(b => b.id !== "ALL")
+			.forEach(b => { select.add(new Option(b.name, b.id));
+			});
+		select.value = "ALL";
+		select.disabled = false;
+	}
 
-  const previousStillExists = branches.some( b => String(b.id) === String(previousValue));
+	// ADMIN / ROLE LAIN
+	else {
+		const userBranchId = state.user?.branchId;
+		const branch = branches.find(b => String(b.id) === String(userBranchId));
 
-  if (previousStillExists) {
-    select.value = previousValue;
-  } else if (canSelectBranch) {
-    select.value = "ALL";
-  } else if (branches.length > 0) {
-    select.value = branches[0].id;
-  }
+		select.add(
+			new Option(
+				branch?.name || userBranchId,
+				userBranchId
+			)
+		);
+
+		select.value = userBranchId;
+		select.disabled = true;
+	}
 }
 
 let selectedExpenseMethod = "Cash";
