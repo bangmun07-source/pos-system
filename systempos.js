@@ -15110,7 +15110,9 @@ function initExpenseSettingPage() {
   document.getElementById("expenseEndDate").value = "";
 
   // Muat dashboard, dropdown branch akan diisi setelah data diterima
-  loadExpenseDashboard();
+	loadExpenseDashboard().then(() => {
+    loadOtherIncomeDashboard();
+  });
 
   document.getElementById("expenseSearchInput") ?.addEventListener("input", filterExpenseTable);
   document.getElementById("expenseCategoryFilter") ?.addEventListener("change", filterExpenseTable);
@@ -15175,12 +15177,9 @@ function applyExpenseDashboard(data) {
   state.expenseDashboardData = data;
 
   loadExpenseBranches();
-  loadOtherIncomeBranches();
-
   paginate(allExpenseData);
   updateExpenseKPIs(allExpenseData, expenseBudget);
   renderCategoryBreakdown();
-  renderOtherIncome();
   updateExpenseAIInsight();
 }
 
@@ -15967,36 +15966,50 @@ async function uploadExpenseAttachment() {
     // UPLOAD TO SUPABASE EDGE FUNCTION
     const result = await callExpenseAttachmentFunction(formData);
 
-    if (!result.attachment_path) {
-      throw new Error("Attachment path tidak ditemukan.");
-    }
+    if (!result.attachment_path) { throw new Error("Attachment path tidak ditemukan."); }
 
     showToast("Attachment berhasil disimpan.", "success");
-
     currentExpenseAttachmentSignedUrl = null;
-
     closeExpenseAddAttachmentModal();
-
     // CLEAR CACHE
     state.expenseDashboardData = null;
     state.expenseDashboardFilter = null;
 
     await loadExpenseDashboard();
-
   } catch (err) {
-    console.error("Upload Expense Attachment:", err);
-
     showToast(
       err?.message || "Upload attachment gagal.",
       "error"
     );
-
   } finally {
     if (button) button.disabled = false;
   }
 }
 
 // OTHER INCOME
+async function loadOtherIncomeDashboard() {
+  try {
+    const sessionId = localStorage.getItem("pos_session_id");
+    const filter = getOtherIncomeFilters();
+    const { data, error } = await supabaseClient.rpc(
+      "get_other_income",
+      {
+        p_session_id: sessionId,
+        p_branch_id: filter.branch || "ALL"
+      }
+    );
+
+    if (error) throw error;
+    allOtherIncome = data || [];
+    allOtherIncomeData = data || [];
+    loadOtherIncomeBranches();
+    filterOtherIncomeTable();
+  } catch (err) {
+    console.error("LOAD OTHER INCOME ERROR:", err);
+    showToast(err?.message || "Gagal memuat Other Income.", "error");
+  }
+}
+
 function renderOtherIncome() {
   allOtherIncomeData =
     Array.isArray(allOtherIncome)
@@ -16525,14 +16538,10 @@ function closeOtherIncomeStatusModal() {
 }
 
 async function saveOtherIncomeStatus() {
-  if (!selectedOtherIncome) {
-    showToast( "Data tidak ditemukan", "error" );
-    return; }
+  if (!selectedOtherIncome) { showToast( "Data tidak ditemukan", "error" ); return; }
+	
   const status = document.getElementById( "editOtherIncomeStatus" )?.value;
-
-  if (!status) {
-    showToast( "Status tidak dipilih", "warning" );
-    return; }
+  if (!status) { showToast( "Status tidak dipilih", "warning" ); return; }
 
   try {
     const res =
@@ -16621,9 +16630,10 @@ function initOtherIncomeEvents() {
   document.getElementById("otherIncomeSearchInput") ?.addEventListener( "input", filterOtherIncomeTable );
   document.getElementById("otherIncomeCategoryFilter") ?.addEventListener( "change", filterOtherIncomeTable );
   document.getElementById("otherIncomeStatusFilter") ?.addEventListener( "change", filterOtherIncomeTable );
-  document.getElementById("otherIncomeBranchFilter") ?.addEventListener( "change", filterOtherIncomeTable );
   document.getElementById("expenseStartDate") ?.addEventListener( "change", filterOtherIncomeTable );
   document.getElementById("expenseEndDate") ?.addEventListener( "change", filterOtherIncomeTable );
+	const branchFilter = document.getElementById("otherIncomeBranchFilter");
+	if (branchFilter) { branchFilter.onchange = loadOtherIncomeDashboard; }
 }
 
 function closeAddNewOtherIncome() {
