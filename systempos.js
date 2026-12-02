@@ -15117,8 +15117,8 @@ function initExpenseSettingPage() {
   document.getElementById("expenseSearchInput") ?.addEventListener("input", filterExpenseTable);
   document.getElementById("expenseCategoryFilter") ?.addEventListener("change", filterExpenseTable);
   document.getElementById("expenseStatusFilter") ?.addEventListener("change", filterExpenseTable);
-  document.getElementById("expenseStartDate") ?.addEventListener("change", filterExpenseTable);
-  document.getElementById("expenseEndDate") ?.addEventListener("change", filterExpenseTable);
+	document.getElementById("expenseStartDate")?.addEventListener("change", () => { filterExpenseTable(); filterOtherIncomeTable(); });
+	document.getElementById("expenseEndDate")?.addEventListener("change", () => { filterExpenseTable(); filterOtherIncomeTable(); });
 	const branchFilter = document.getElementById("expenseBranchFilter");
 	if (branchFilter) {
 	  branchFilter.onchange = async () => {
