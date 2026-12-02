@@ -15098,8 +15098,8 @@ function getExpenseFilters() {
     branch: document.getElementById("expenseBranchFilter")?.value || "ALL",
     category: document.getElementById("expenseCategoryFilter")?.value || "",
     status: document.getElementById("expenseStatusFilter")?.value || "All Status",
-    startDate: null,
-    endDate: null,
+    startDate: document.getElementById("expenseStartDate")?.value || "",
+    endDate: document.getElementById("expenseEndDate")?.value || "",
     keyword: document.getElementById("expenseSearchInput")?.value?.toLowerCase() || ""
   };
 }
