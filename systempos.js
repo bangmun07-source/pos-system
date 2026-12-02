@@ -17929,11 +17929,8 @@ document.addEventListener("click", function (e) {
 
 async function exportOtherIncomePDF() {
   const f = getOtherIncomeFilters();
-  const branchId = state?.branchId || "";
+  const branchId = f?.branch || "ALL";
   const sessionId = localStorage.getItem("pos_session_id");
-
-  // VALIDATION
-  if (!branchId) { alert("Branch tidak valid"); return; }
   if (!sessionId) { alert("Session login tidak ditemukan"); return; }
 
   const win = window.open("", "_blank");
@@ -17973,7 +17970,9 @@ async function exportOtherIncomePDF() {
       ? `${supabaseUrl}/storage/v1/object/public/Logo/LOGOEXPORT.png`
       : "";
     const companyName = state.businessProfile?.company_name || "YOUR BRANCH";
-    const branchName = state.branchName || branchId;
+    const branchName = branchId === "ALL"
+		  ? "All Branches"
+		  : String( state.expenseDashboardData?.branches ?.find(b => norm(b.id) === norm(branchId))?.name || state.branchName || branchId);
     // GET DATA
     const { data, error } = await supabaseClient.rpc(
       "get_expense_dashboard",
@@ -18079,23 +18078,29 @@ async function exportOtherIncomePDF() {
         `;
     // LEDGER ROWS
     const ledgerRows = filteredRows.length
-      ? filteredRows.map(r => `
-          <tr>
-            <td>${esc(r.date || "-")}</td>
-            <td>${esc(r.refId || "-")}</td>
-            <td>${esc(r.description || "-")}</td>
-            <td>${esc(r.category || "-")}</td>
-            <td>${esc(r.method || "-")}</td>
-            <td class="right">${money(r.amount)}</td>
-            <td>${esc(r.status || "-")}</td>
-            <td>${esc(r.branchId || "-")}</td>
-          </tr>
-        `).join("")
-      : `
-          <tr>
-            <td colspan="8" class="empty">No Data Found</td>
-          </tr>
-        `;
+			? filteredRows.map(r => {
+				const rowBranchId = r.branchId ?? r.branch_id ?? "";
+				const rowBranchName = branchId === "ALL"
+					? (state.expenseDashboardData?.branches ?.find(b => norm(b.id) === norm(rowBranchId))?.name || rowBranchId)
+					: branchName;
+				return `
+					<tr>
+						<td>${esc(r.date || "-")}</td>
+						<td>${esc(r.refId || "-")}</td>
+						<td>${esc(r.description || "-")}</td>
+						<td>${esc(r.category || "-")}</td>
+						<td>${esc(r.method || "-")}</td>
+						<td class="right">${money(r.amount)}</td>
+						<td>${esc(r.status || "-")}</td>
+						<td>${esc(rowBranchName)}</td>
+					</tr>
+				`;
+			}).join("")
+		: `
+				<tr>
+					<td colspan="8" class="empty">No Data Found</td>
+				</tr>
+			`;
     // HTML REPORT
     const html = `
       <!DOCTYPE html>
