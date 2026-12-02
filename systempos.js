@@ -15153,6 +15153,8 @@ function closeBudgetModal(){
 
 function applyExpenseDashboard(data){
   allExpenseData = data.expenses || [];
+	console.log("Expense Data:", allExpenseData);
+	console.log("First Expense:", allExpenseData[0]);
   populateExpenseCategoryFilter();
 
   allOtherIncome = data.otherIncome || [];
@@ -15209,12 +15211,13 @@ function populateExpenseCategoryFilter() {
 	const currentValue = select.value;
 	const categories = [
 		...new Set( allExpenseData
-			.map(item => item.category?.trim())
+			.map(item => String(item.category ?? item.Category ?? "").trim())
 			.filter(Boolean)
 		)
 	].sort((a, b) => a.localeCompare(b));
 
-	select.innerHTML = ` <option value="">All Categories</option>
+	select.innerHTML = `
+		<option value="">All Categories</option>
 		${categories.map(category => `
 			<option value="${escapeHTML(category)}">
 				${escapeHTML(category)}
