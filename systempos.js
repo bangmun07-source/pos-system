@@ -31795,7 +31795,7 @@ function initTaxTransactionsFilters() {
       return;
     }
 
-		taxPayableDetailCache.clear();
+		clearTaxPayableDetailCache();
     taxTransactionsFilter = filter;
     taxTransactionsPage = 1;
 
@@ -32196,7 +32196,6 @@ function viewPbjtPayableDetail() {
 
 /* == TAX PAYABLE DETAIL CACHE == */
 const taxPayableDetailCache = new Map();
-const TAX_PAYABLE_DETAIL_CACHE_TTL = 30 * 1000;
 const TAX_PAYABLE_DETAIL_PAGE_SIZE = 10;
 
 function getTaxOutletName(branchId) {
@@ -32364,7 +32363,7 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
 		    Date.now() - cached.timestamp < TAX_PAYABLE_DETAIL_CACHE_TTL
 		});
 		
-    const cacheValid = !forceRefresh && cached && Date.now() - cached.timestamp < TAX_PAYABLE_DETAIL_CACHE_TTL;
+    const cacheValid = !forceRefresh && !!cached;
     /* == 1. CHECK CACHE == */
     if (cacheValid) {
       taxRows = cached.taxRows;
@@ -32618,6 +32617,11 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
     if (paymentPagination) paymentPagination.innerHTML = "";
     alert(error.message || "Gagal memuat Tax Payable Detail.");
   }
+}
+
+function clearTaxPayableDetailCache() {
+  taxPayableDetailCache.clear();
+  console.log("Tax Payable Detail: Cache Cleared");
 }
 
 function openTaxPayableDetail(taxType) {
@@ -32947,7 +32951,7 @@ async function saveTaxPayment() {
 
     closeTaxPaymentModal();
     // Bersihkan cache detail
-    if (taxPayableDetailCache instanceof Map) {  taxPayableDetailCache.clear(); }
+    if (taxPayableDetailCache instanceof Map) {  clearTaxPayableDetailCache(); }
     // Refresh data setelah pembayaran
     await loadTaxPayable();
     await loadTaxTransactions();
@@ -33106,7 +33110,7 @@ async function submitTaxPaymentProof() {
 		showToast("Bukti pembayaran berhasil diupload.", "success");
 		closeTaxPaymentProofModal();
 		// Bersihkan cache detail agar data terbaru diambil
-		taxPayableDetailCache.clear();
+		clearTaxPayableDetailCache();
 		// Refresh detail pembayaran jika modal detail masih terbuka
 		const detailModal = document.getElementById("taxPayableDetailModal");
 		if (detailModal && !detailModal.classList.contains("hidden")) {
