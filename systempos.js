@@ -32352,18 +32352,14 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
     let payments = [];
 
     const cached = taxPayableDetailCache.get(cacheKey);
+		const cacheValid = !forceRefresh && !!cached;
+		
 		console.log("TAX CACHE CHECK:", {
 		  cacheSize: taxPayableDetailCache.size,
 		  cacheExists: !!cached,
-		  cacheAge: cached
-		    ? Math.round((Date.now() - cached.timestamp) / 1000) + "s"
-		    : "NO CACHE",
 		  forceRefresh,
-		  cacheValid: !forceRefresh && !!cached &&
-		    Date.now() - cached.timestamp < TAX_PAYABLE_DETAIL_CACHE_TTL
+		  cacheValid
 		});
-		
-    const cacheValid = !forceRefresh && !!cached;
     /* == 1. CHECK CACHE == */
     if (cacheValid) {
       taxRows = cached.taxRows;
