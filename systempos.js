@@ -15664,53 +15664,110 @@ function openExpenseDetails() {
 }
 
 function showExpenseStatusModal(expense) {
-	const modal = document.getElementById("expense-status-modal");
-	if (!modal) return;
+  const modal = document.getElementById("expense-status-modal");
+  if (!modal || !expense) return;
 
-	document.getElementById("expenseStatusRef").textContent = expense.refId || "-";
-	document.getElementById("expenseCurrentStatus").textContent = expense.status || "-";
-	document.getElementById("expenseNewStatus").value = expense.status || "Pending";
+  const currentStatus = String(expense.status || "")
+    .trim()
+    .toUpperCase();
 
-	modal.classList.remove("hidden");
-	modal.classList.add("flex");
+  const statusSelect = document.getElementById("expenseNewStatus");
+
+  document.getElementById("expenseStatusRef").textContent =
+    expense.refId || "-";
+
+  document.getElementById("expenseCurrentStatus").textContent =
+    currentStatus || "-";
+
+  if (currentStatus === "DRAFT") {
+    statusSelect.innerHTML = `
+      <option value="PENDING">Pending</option>
+      <option value="VOID">Void</option>
+    `;
+  } else if (currentStatus === "PENDING") {
+    statusSelect.innerHTML = `
+      <option value="VOID">Void</option>
+    `;
+  } else {
+    showToast("Status ini tidak dapat diubah.", "info");
+    return;
+  }
+
+  statusSelect.value = currentStatus === "DRAFT" ? "PENDING" : "VOID";
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 }
+
 
 async function saveExpenseStatus() {
   const expense = expenseData[selectedExpenseIndex];
   if (!expense) return;
-	
-  const newStatus = document.getElementById( "expenseNewStatus" ).value;
-  if (newStatus === expense.status) { showToast( "Status tidak berubah.", "info" ); return; }
+
+  const newStatus = document
+    .getElementById("expenseNewStatus")
+    .value
+    .toUpperCase();
+  const oldStatus = String(expense.status || "")
+    .trim()
+    .toUpperCase();
+  if (newStatus === oldStatus) { showToast("Status tidak berubah.", "info"); return; }
+
+  const allowedTransitions = { DRAFT: ["PENDING", "VOID"], PENDING: ["VOID"] };
+  if (!allowedTransitions[oldStatus]?.includes(newStatus)) { showToast("Perubahan status tidak diizinkan.", "error"); return; }
+
+  const saveButton = document.querySelector( '#expense-status-modal button[onclick="saveExpenseStatus()"]' );
 
   try {
-    const res = await updateExpenseStatusRPC( expense.refId, newStatus );
-    if (!res?.success) { showToast( res?.message || "Gagal memperbarui status.", "error" ); return; }
+    if (saveButton) saveButton.disabled = true;
 
-    showToast( "Status berhasil diperbarui.", "success" );
+		const sessionId = localStorage.getItem("pos_session_id");
+		if (!sessionId) { throw new Error("Session tidak ditemukan. Silakan login kembali."); }
+		
+		const { data: res, error } = await supabaseClient.rpc(
+		  "update_expense_status",
+		  {
+		    p_ref_id: expense.refId,
+		    p_status: newStatus,
+		    p_session_id: sessionId
+		  }
+		);
+		
+		if (error) throw error;
+    if (!res?.success) { throw new Error( res?.message || "Gagal memperbarui status." ); }
+
+    showToast( res.message || "Status berhasil diperbarui.", "success" );
     closeExpenseStatusModal();
-    // CLEAR CACHE
+
+    /* CLEAR CACHE */
     state.cashFlowData = null;
     state.cashFlowFilter = null;
     state.expenseDashboardData = null;
     state.expenseDashboardFilter = null;
-		state.accountingReportsData = null;
-		state.accountingReportsFilter = null;
+    state.accountingReportsData = null;
+    state.accountingReportsFilter = null;
+
     selectedExpenseIndex = null;
+
     await loadExpenseDashboard();
-  }
 
-  catch (err) {
-    showToast( err?.message || "Gagal memperbarui status.", "error" );
+  } catch (err) {
+    showToast(
+      err?.message || "Gagal memperbarui status.",
+      "error"
+    );
+  } finally {
+    if (saveButton) saveButton.disabled = false;
   }
 }
-	
+
 function closeExpenseStatusModal() {
-	const modal = document.getElementById("expense-status-modal");
-	if (!modal) return;
+  const modal = document.getElementById("expense-status-modal");
+  if (!modal) return;
 
-	modal.classList.remove("flex");
-	modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  modal.classList.add("hidden");
 }
+
 
 function viewExpenseAttachment() {
   const expense = expenseData[selectedExpenseIndex];
