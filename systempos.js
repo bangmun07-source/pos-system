@@ -52438,12 +52438,9 @@ window.ensurePayReimbursementModal = function () {
   const modal = document.createElement('div');
 
   modal.id = 'payReimbursementModal';
-  modal.className = 'fixed inset-0 z-[160] hidden items-center justify-center bg-background/70 p-4';
+  modal.className = 'fixed inset-0 z-[160] hidden items-center justify-center bg-background p-4';
   modal.innerHTML = `
-    <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-md
-      bg-background border border-outline-variant
-      shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-
+    <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-md bg-background border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
       <!-- HEADER -->
       <div class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-outline-variant bg-background p-5">
         <div>
@@ -52465,7 +52462,6 @@ window.ensurePayReimbursementModal = function () {
 
       <form id="payReimbursementForm" class="p-5 space-y-4">
         <input type="hidden" id="payReimbursementId">
-
         <!-- REIMBURSEMENT SUMMARY -->
         <div class="rounded-md border border-outline-variant p-4 space-y-3">
           <div class="flex items-start justify-between gap-3">
