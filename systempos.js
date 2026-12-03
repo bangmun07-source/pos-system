@@ -32210,6 +32210,14 @@ function getTaxOutletName(branchId) {
 
 /* == LOAD TAX PAYABLE DETAIL == */
 async function loadTaxPayableDetail(taxType, forceRefresh = false) {
+
+	  // DEBUG: LACAK SIAPA YANG MEMANGGIL FUNGSI
+  console.log("LOAD TAX DETAIL CALLED:", {
+    taxType,
+    forceRefresh,
+    time: new Date().toLocaleTimeString()
+  });
+  console.trace("CALLER");
   const sessionId = localStorage.getItem("pos_session_id");
   if (!sessionId) { alert("Session tidak ditemukan."); return; }
 
