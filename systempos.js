@@ -15663,7 +15663,7 @@ function openExpenseDetails() {
   showExpenseReceipt(index);
 }
 
-function openExpenseStatusModal(expense) {
+function openExpenseStatusModal() {
   const modal = document.getElementById("expense-status-modal");
   if (!modal || !expense) return;
 
