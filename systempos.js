@@ -32345,6 +32345,17 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
     let payments = [];
 
     const cached = taxPayableDetailCache.get(cacheKey);
+		console.log("TAX CACHE CHECK:", {
+		  cacheSize: taxPayableDetailCache.size,
+		  cacheExists: !!cached,
+		  cacheAge: cached
+		    ? Math.round((Date.now() - cached.timestamp) / 1000) + "s"
+		    : "NO CACHE",
+		  forceRefresh,
+		  cacheValid: !forceRefresh && !!cached &&
+		    Date.now() - cached.timestamp < TAX_PAYABLE_DETAIL_CACHE_TTL
+		});
+		
     const cacheValid = !forceRefresh && cached && Date.now() - cached.timestamp < TAX_PAYABLE_DETAIL_CACHE_TTL;
     /* == 1. CHECK CACHE == */
     if (cacheValid) {
@@ -32352,6 +32363,7 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
       taxSummary = cached.taxSummary;
       payments = cached.payments;
       console.log("Tax Payable Detail: Cache Hit");
+			console.trace("TAX PAYABLE RPC REQUESTED");
 
     } else {
       /* == 2. LOAD DATA FROM RPC == */
