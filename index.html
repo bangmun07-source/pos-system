@@ -10924,7 +10924,6 @@
 							<label class="block font-label text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Category</label>
 								<div class="relative group">
 									<select id="expenseCategory" class="w-full appearance-none bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface focus:ring-0 focus:bg-background cursor-pointer transition-all">
-										<option value="Salary">Salary</option>
 										<option value="Supplies">Supplies</option>
 										<option value="Rent">Rent</option>
 										<option value="Utilities">Utilities</option>
@@ -10943,6 +10942,77 @@
 						<div class="space-y-2">
 							<label class="block font-label text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Vendor / Supplier</label>
 							<input id="expenseVendor" class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface focus:ring-0 focus:bg-surface-container-high transition-all placeholder:text-surface-variant" placeholder="Select or type vendor" type="text"/>
+						</div>
+
+						<!-- VAT / INPUT PPN -->
+						<div class="space-y-4 md:col-span-2 border border-outline-variant rounded-md p-5">
+						  <div class="flex items-center justify-between">
+						    <div>
+						      <label class="block font-label text-sm font-semibold text-on-surface-variant uppercase tracking-wider">
+						        Purchase Tax
+						      </label>
+						      <p class="text-xs text-on-surface-variant mt-1">
+						        Optional. Select PPN only if charged by supplier.
+						      </p>
+						    </div>
+						  </div>
+						  <!-- Tax Type -->
+						  <div class="space-y-2">
+						    <label class="block font-label text-sm font-semibold text-on-surface-variant">
+						      Tax Type
+						    </label>
+						    <select id="expenseTaxType"
+						      class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface">
+						      <option value="">No Tax</option>
+						      <option value="PPN">PPN</option>
+						    </select>
+						  </div>
+						  <!-- PPN Details -->
+						  <div id="expenseVatFields" class="hidden space-y-4">
+						    <!-- VAT Category -->
+						    <div class="space-y-2">
+						      <label class="block font-label text-sm font-semibold text-on-surface-variant">
+						        VAT Category
+						      </label>
+						      <select id="expenseVatCategory"
+						        class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface">
+						        <option value="">Select VAT Category</option>
+						        <option value="CREDITABLE">Creditable (PPN Masukan)</option>
+						        <option value="NON_CREDITABLE">Non-Creditable</option>
+						      </select>
+						    </div>
+						    <!-- Tax Rate -->
+						    <div class="space-y-2">
+						      <label class="block font-label text-sm font-semibold text-on-surface-variant">
+						        PPN Rate (%)
+						      </label>
+						      <input id="expenseTaxRate" type="number" min="0" step="0.01"
+						        placeholder="Enter tax rate"
+						        class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface"/>
+						    </div>
+						    <!-- Invoice Information -->
+						    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+						      <div class="space-y-2">
+						        <label class="block font-label text-sm font-semibold text-on-surface-variant">
+						          Invoice Number
+						        </label>
+						        <input id="expenseInvoiceNo" type="text"
+						          placeholder="Invoice number"
+						          class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface"/>
+						      </div>
+						
+						      <div class="space-y-2">
+						        <label class="block font-label text-sm font-semibold text-on-surface-variant">
+						          Invoice Date
+						        </label>
+						        <input id="expenseInvoiceDate" type="date"
+						          class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface"/>
+						      </div>
+						    </div>
+						    <p class="text-xs text-on-surface-variant">
+						      Supplier name will use the Vendor / Supplier field above.
+						    </p>
+						  </div>
 						</div>
 						<!-- Date Picker -->
 						<div class="space-y-2">
