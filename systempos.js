@@ -15238,34 +15238,49 @@ function populateExpenseCategoryFilter() {
 function loadBudgetBranches() {
   const select = document.getElementById("budgetBranch");
   if (!select) return;
-	
-  const branches = state.expenseDashboardData?.branches || [];
-  select.innerHTML = "";
-  branches.forEach(b => {
-    select.innerHTML += `
-      <option value="${b.id}">
-        ${b.name}
-      </option>
-    `;
-  });
 
-  // DEFAULT = BRANCH LOGIN
-  select.value = state.branchId;
-  select.disabled = true;
+  const branches = state.expenseDashboardData?.branches || [];
+  const role = String(state.user?.role || "").trim().toLowerCase();
+  const loginBranch = state.user?.branchId || state.branchId;
+
+  select.innerHTML = "";
+
+  if (["owner", "accountant"].includes(role)) {
+    branches
+      .filter(b => b.id !== "ALL")
+      .forEach(b => { select.add(new Option(b.name, b.id)); });
+    select.disabled = false;
+    select.value = loginBranch;
+
+    // Jika branch login tidak ditemukan, pilih outlet pertama
+    if (!select.value && select.options.length) { select.selectedIndex = 0; }
+  } else {
+    const branch = branches.find(b => String(b.id) === String(loginBranch));
+
+    select.add(new Option(branch?.name || loginBranch, loginBranch));
+    select.value = loginBranch;
+    select.disabled = true;
+  }
+  updateBudgetPreview();
 }
 
-document.addEventListener("input",function(e){
-	if(e.target.id==="budgetAmount"){
-	 const amount = Number(e.target.value||0)
-	 	.toLocaleString("id-ID");
-	 document.getElementById("budgetPreviewAmount")
-	 	.innerText = "Rp " + amount;
-	}
-	if(e.target.id==="budgetMonth"){
-	 const branch = document.getElementById("budgetBranch").value;
-	 document.getElementById("budgetPreviewText")
-	 	.innerText = `${branch} • ${e.target.value}`;
-	}
+function updateBudgetPreview() {
+  const branchSelect = document.getElementById("budgetBranch");
+  const month = document.getElementById("budgetMonth")?.value || "";
+  const branchName = branchSelect?.selectedOptions[0]?.textContent || "";
+
+  document.getElementById("budgetPreviewText").innerText = `${branchName} • ${month || "-"}`;
+}
+
+document.addEventListener("input", function(e) {
+  if (e.target.id === "budgetAmount") {
+    const amount = Number(e.target.value || 0).toLocaleString("id-ID");
+    document.getElementById("budgetPreviewAmount").innerText = "Rp " + amount; }
+  if (e.target.id === "budgetMonth") { updateBudgetPreview(); }
+});
+
+document.addEventListener("change", function(e) {
+  if (e.target.id === "budgetBranch") { updateBudgetPreview(); }
 });
 
 function updateExpenseAIInsight(filteredData) {
@@ -15426,13 +15441,13 @@ function updateExpenseAIInsight(filteredData) {
 }
 
 async function saveExpenseBudget() {
-  const branchId = state.branchId;
-  if (!branchId) { showToast( "Branch belum tersedia.", "error" ); return; }
+  const branchId = document.getElementById("budgetBranch")?.value;
+  if (!branchId) { showToast("Silakan pilih branch.", "error"); return; }
 
   const payload = {
     branchId: branchId,
-    Month: document.getElementById( "budgetMonth" ).value,
-    Budget: Number( document.getElementById( "budgetAmount" ).value )
+    Month: document.getElementById("budgetMonth").value,
+    Budget: Number(document.getElementById("budgetAmount").value)
   };
 
   try {
