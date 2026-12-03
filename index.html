@@ -10875,199 +10875,189 @@
 	</div>
 </template>
 
-<!-- POPPUP ADD NEW EXPENSES -->
-<template id="addnewexpenses" >
-<!-- Overlay Backing -->
-	<div class="fixed inset-0 bg-background backdrop-blur-sm z-50 flex items-center justify-center p-4">
-		<!-- Add New Expense Modal -->
-		<div class="bg-background w-full max-w-2xl rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-			<!-- Modal Header -->
-		<div class="px-8 py-6 flex items-center justify-between border-b border-outline-variant">
-			<div class="flex items-center gap-3">
-				<div class="w-10 h-10 rounded-md flex items-center justify-center text-on-surface">
-					<span class="material-symbols-outlined"
-						style="font-variation-settings:'FILL' 1;">
-							receipt_long
-					</span>
-				</div>
-				
-				<div>
-					<h2 class="font-headline text-xl font-bold text-on-surface">Add New Expense</h2>
-					<p class="text-xs font-label text-on-surface-variant uppercase tracking-widest mt-0.5">Operational Ledger Entry</p>
-				</div>
-			</div>
-			<button id="btnCloseExpensePopup" class="text-on-surface-variant hover:text-on-surface transition-colors">
-				<span class="material-symbols-outlined">close</span>
-			</button>
-		</div>
-		<!-- Modal Content (Form) -->
-		<div class="px-8 py-8 space-y-6">
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-				<div class="space-y-2 md:col-span-2">
-					<label class="block font-label text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Branch Selection</label>
-						<div class="relative group">
-							<div class="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">
-								<span class="material-symbols-outlined text-xl">store</span>
-								</div>
-									<select id="expenseBranchSelect" class="w-full appearance-none bg-background border border-outline-variant rounded-md pl-12 pr-12 py-3 text-on-surface focus:ring-0 focus:bg-background cursor-pointer transition-all">
-									</select>
-									<div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">
-										<span class="material-symbols-outlined">unfold_more</span>
-									</div>
-							</div>
-						</div><div class="space-y-2">
-							<label class="block font-label text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Description</label>
-							<input id="expenseTitle" class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface focus:ring-0 focus:bg-background transition-all placeholder:text-surface-variant" placeholder="e.g., Monthly HVAC Maintenance" type="text"/>
-						</div>
-						<!-- Category -->
-						<div class="space-y-2">
-							<label class="block font-label text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Category</label>
-								<div class="relative group">
-									<select id="expenseCategory" class="w-full appearance-none bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface focus:ring-0 focus:bg-background cursor-pointer transition-all">
-										<option value="Supplies">Supplies</option>
-										<option value="Rent">Rent</option>
-										<option value="Utilities">Utilities</option>
-										<option value="Maintenance">Maintenance</option>
-										<option value="Marketing">Marketing</option>
-										<option value="Fee & Administrasi">Fee & Administrasi</option>
-										<option value="Transportation">Transportation</option>
-										<option value="Tax">tax</option>
-										<option value="Small Tools">Small Tools</option>
-										<option value="Other">Other</option>
-									</select>
-								<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant">expand_more</span>
-							</div>
-						</div>
-						<!-- Vendor -->
-						<div class="space-y-2">
-							<label class="block font-label text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Vendor / Supplier</label>
-							<input id="expenseVendor" class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface focus:ring-0 focus:bg-surface-container-high transition-all placeholder:text-surface-variant" placeholder="Select or type vendor" type="text"/>
-						</div>
+<!-- ADD NEW EXPENSE MODAL -->
+<template id="addnewexpenses">
+  <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background px-4">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+      <!-- HEADER -->
+      <div class="p-5 border-b border-outline-variant flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold font-headline text-foreground">
+            Add New Expense
+          </h2>
+          <p class="text-xs text-muted mt-1">
+            Record operational expenses
+          </p>
+        </div>
 
-						<!-- VAT / INPUT PPN -->
-						<div class="space-y-4 md:col-span-2 border border-outline-variant rounded-md p-5">
-						  <div class="flex items-center justify-between">
-						    <div>
-						      <label class="block font-label text-sm font-semibold text-on-surface-variant uppercase tracking-wider">
-						        Purchase Tax
-						      </label>
-						      <p class="text-xs text-on-surface-variant mt-1">
-						        Optional. Select PPN only if charged by supplier.
-						      </p>
-						    </div>
-						  </div>
-						  <!-- Tax Type -->
-						  <div class="space-y-2">
-						    <label class="block font-label text-sm font-semibold text-on-surface-variant">
-						      Tax Type
-						    </label>
-						    <select id="expenseTaxType"
-						      class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface">
-						      <option value="">No Tax</option>
-						      <option value="PPN">PPN</option>
-						    </select>
-						  </div>
-						  <!-- PPN Details -->
-						  <div id="expenseVatFields" class="hidden space-y-4">
-						    <!-- VAT Category -->
-						    <div class="space-y-2">
-						      <label class="block font-label text-sm font-semibold text-on-surface-variant">
-						        VAT Category
-						      </label>
-						      <select id="expenseVatCategory"
-						        class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface">
-						        <option value="">Select VAT Category</option>
-						        <option value="CREDITABLE">Creditable (PPN Masukan)</option>
-						        <option value="NON_CREDITABLE">Non-Creditable</option>
-						      </select>
-						    </div>
-						    <!-- Tax Rate -->
-						    <div class="space-y-2">
-						      <label class="block font-label text-sm font-semibold text-on-surface-variant">
-						        PPN Rate (%)
-						      </label>
-						      <input id="expenseTaxRate" type="number" min="0" step="0.01"
-						        placeholder="Enter tax rate"
-						        class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface"/>
-						    </div>
-						    <!-- Invoice Information -->
-						    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-						      <div class="space-y-2">
-						        <label class="block font-label text-sm font-semibold text-on-surface-variant">
-						          Invoice Number
-						        </label>
-						        <input id="expenseInvoiceNo" type="text"
-						          placeholder="Invoice number"
-						          class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface"/>
-						      </div>
-						
-						      <div class="space-y-2">
-						        <label class="block font-label text-sm font-semibold text-on-surface-variant">
-						          Invoice Date
-						        </label>
-						        <input id="expenseInvoiceDate" type="date"
-						          class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface"/>
-						      </div>
-						    </div>
-						    <p class="text-xs text-on-surface-variant">
-						      Supplier name will use the Vendor / Supplier field above.
-						    </p>
-						  </div>
-						</div>
-						<!-- Date Picker -->
-						<div class="space-y-2">
-							<label class="block font-label text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Date</label>
-						<div class="relative">
-							<input id="expenseDate" class="w-full bg-background border border-outline-variant rounded-md px-4 py-3 text-on-surface focus:ring-0 focus:bg-surface-container-high transition-all [color-scheme:dark]" type="date"/>
-						</div>
-					</div>
-				</div>
-				<!-- Payment Method Segmented Picker -->
-				<div class="space-y-3">
-					<label class="block font-label text-sm font-semibold text-on-surface-variant uppercase tracking-wider">Payment Method</label>
-						<div class="flex p-1 bg-background border border-outline-variant rounded-md max-w-md">
-							<button id="expenseMethodCash"
-							  onclick="selectExpenseMethod('Cash')" class="flex-1 py-2 text-sm font-semibold rounded-md bg-urface-container-highs text-on-surface shadow-sm">Cash</button>
-							<button id="expenseMethodBank"
-							  onclick="selectExpenseMethod('Bank')" class="flex-1 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors">Bank</button>
-							<button id="expenseMethodQris"
-							  onclick="selectExpenseMethod('QRIS')" class="flex-1 py-2 text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors">Qris</button>
-						</div>
-					</div>
-					<!-- Amount Input (Highlight Section) -->
-					<div class="p-6 bg-background rounded-md border border-outline-variant">
-						<div class="flex items-center justify-between">
-							<label class="block font-label text-sm font-semibold font-headline text-on-surface uppercase tracking-widest">Amount (IDR)</label>
-							<span class="text-xs text-on-surface-variant">CURRENCY CODE: IDR</span>
-						</div>
-						<div class="mt-2 flex items-baseline">
-							<span class="font-display text-2xl font-bold text-on-surface mr-2">Rp</span>
-							<input id="expenseAmount" class="w-full bg-transparent border-none p-0 text-4xl font-display font-extrabold text-on-surface focus:ring-0 placeholder:10000000" type="text" value=""/>
-						</div>
-					</div>
-				</div>
-				<!-- Modal Footer (Actions) -->
-				<div class="px-8 py-6 bg-background border-t border-outline-variant flex items-center justify-end gap-4">
-					<button class="px-8 py-3 rounded-md font-semibold text-on-surface-variant hover:text-on-surface transition-all">
-						 Cancel
-					</button>
-					<button id="btnSaveExpense" class="px-10 py-3 rounded-md bottom-theme uppercase font-headline font-bold tracking-[0.20em] text-on-surface transition-all flex items-center gap-2">
-					  Confirm Expense
-					  <span class="material-symbols-outlined text-xl">arrow_forward</span>
-					</button>
-				</div>
-			</div>
-		</div>
-		<!-- Optional Toast Notification -->
-		<div class="fixed bottom-8 right-8 z-[60] hidden">
-			<div class="bg-surface-container-highest border-l-4 border-primary p-4 rounded-r-lg shadow-[0_2px_10px_rgba(0,0,0,0.15)] flex items-center gap-3">
-				<span class="material-symbols-outlined text-on-surface">check_circle</span>
-				<div>
-					<p class="text-sm font-bold">Draft Saved</p>
-					<p class="text-xs text-on-surface-variant">Expense has been auto-saved as a draft.</p>
-				</div>
-			</div>
-		</div>
+        <button type="button"
+          id="btnCloseExpensePopup"
+          class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground rounded-md">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <!-- CONTENT -->
+      <div class="p-5 space-y-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+        <!-- BRANCH -->
+        <div>
+          <label class="block text-xs text-muted mb-2">Branch</label>
+          <select id="expenseBranchSelect"
+            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+          </select>
+        </div>
+        <!-- DESCRIPTION -->
+        <div>
+          <label class="block text-xs text-muted mb-2">Description</label>
+          <input id="expenseTitle"
+            type="text"
+            placeholder="e.g. Monthly HVAC Maintenance"
+            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none">
+        </div>
+        <!-- CATEGORY -->
+        <div>
+          <label class="block text-xs text-muted mb-2">Category</label>
+          <select id="expenseCategory"
+            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+            <option value="Supplies">Supplies</option>
+            <option value="Rent">Rent</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Fee & Administrasi">Fee & Administrasi</option>
+            <option value="Transportation">Transportation</option>
+            <option value="Tax">Tax</option>
+            <option value="Small Tools">Small Tools</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <!-- VENDOR -->
+        <div>
+          <label class="block text-xs text-muted mb-2">Vendor / Supplier</label>
+          <input id="expenseVendor"
+            type="text"
+            placeholder="Enter vendor or supplier"
+            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none">
+        </div>
+        <!-- PURCHASE TAX -->
+        <div class="border border-outline-variant rounded-md p-4 space-y-4">
+          <div>
+            <p class="text-xs font-semibold text-foreground">Purchase Tax</p>
+            <p class="text-xs text-muted mt-1">
+              Optional. Select PPN if charged by supplier.
+            </p>
+          </div>
+          <!-- TAX TYPE -->
+          <div>
+            <label class="block text-xs text-muted mb-2">Tax Type</label>
+            <select id="expenseTaxType"
+              class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+              <option value="">No Tax</option>
+              <option value="PPN">PPN</option>
+            </select>
+          </div>
+          <!-- PPN DETAILS -->
+          <div id="expenseVatFields" class="hidden space-y-4">
+            <!-- VAT CATEGORY -->
+            <div>
+              <label class="block text-xs text-muted mb-2">VAT Category</label>
+              <select id="expenseVatCategory"
+                class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+                <option value="">Select VAT Category</option>
+                <option value="CREDITABLE">Creditable (PPN Masukan)</option>
+                <option value="NON_CREDITABLE">Non-Creditable</option>
+              </select>
+            </div>
+            <!-- TAX RATE -->
+            <div>
+              <label class="block text-xs text-muted mb-2">PPN Rate (%)</label>
+              <input id="expenseTaxRate"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="Enter tax rate"
+                class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none">
+            </div>
+            <!-- INVOICE NUMBER -->
+            <div>
+              <label class="block text-xs text-muted mb-2">Invoice Number</label>
+              <input id="expenseInvoiceNo"
+                type="text"
+                placeholder="Optional"
+                class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none">
+            </div>
+            <!-- INVOICE DATE -->
+            <div>
+              <label class="block text-xs text-muted mb-2">Invoice Date</label>
+              <input id="expenseInvoiceDate"
+                type="date"
+                class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+            </div>
+
+            <p class="text-xs text-muted">
+              Invoice information can be completed later when the supplier issues the invoice or tax invoice.
+            </p>
+          </div>
+        </div>
+        <!-- EXPENSE DATE -->
+        <div>
+          <label class="block text-xs text-muted mb-2">Expense Date</label>
+          <input id="expenseDate"
+            type="date"
+            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+        </div>
+        <!-- PAYMENT METHOD -->
+        <div>
+          <label class="block text-xs text-muted mb-2">Payment Method</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button"
+              id="expenseMethodCash"
+              onclick="selectExpenseMethod('Cash')"
+              class="h-10 rounded-md border border-outline-variant bg-surface-container-high text-sm font-medium text-foreground">
+              	Cash
+            </button>
+            <button type="button"
+              id="expenseMethodBank"
+              onclick="selectExpenseMethod('Bank')"
+              class="h-10 rounded-md border border-outline-variant text-sm font-medium text-muted hover:text-foreground">
+              	Bank
+            </button>
+            <button type="button"
+              id="expenseMethodQris"
+              onclick="selectExpenseMethod('QRIS')"
+              class="h-10 rounded-md border border-outline-variant text-sm font-medium text-muted hover:text-foreground">
+              	QRIS
+            </button>
+          </div>
+        </div>
+        <!-- AMOUNT -->
+        <div class="border border-outline-variant rounded-md p-4">
+          <label class="block text-xs text-muted mb-2">Amount (IDR)</label>
+          <div class="flex items-center gap-2">
+            <span class="text-lg font-semibold text-foreground">Rp</span>
+            <input id="expenseAmount"
+              type="text"
+              value=""
+              placeholder="0"
+              class="w-full bg-transparent border-none p-0 text-2xl font-bold text-foreground placeholder:text-muted outline-none focus:ring-0">
+          </div>
+        </div>
+      </div>
+      <!-- FOOTER -->
+      <div class="p-5 border-t border-outline-variant flex justify-end gap-3">
+        <button type="button"
+          onclick="closeAddExpensePopup()"
+          class="h-10 px-4 text-muted hover:text-foreground text-sm font-medium">
+          Cancel
+        </button>
+
+        <button id="btnSaveExpense"
+          type="button"
+          class="h-10 px-4 rounded-md bottom-theme text-sm font-medium">
+          Confirm Expense
+        </button>
+      </div>
+    </div>
+  </div>
 </template>
 
 
