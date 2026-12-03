@@ -15664,8 +15664,12 @@ function openExpenseDetails() {
 }
 
 function openExpenseStatusModal() {
+  const index = selectedExpenseIndex;
+  if (index === null || !expenseData[index]) return;
+
+  const expense = expenseData[index];
   const modal = document.getElementById("expense-status-modal");
-  if (!modal || !expense) return;
+  if (!modal) return;
 
   const currentStatus = String(expense.status || "")
     .trim()
@@ -15685,10 +15689,10 @@ function openExpenseStatusModal() {
   } else { showToast("Status ini tidak dapat diubah.", "info"); return; }
 
   statusSelect.value = currentStatus === "DRAFT" ? "PENDING" : "VOID";
+
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 }
-
 
 async function saveExpenseStatus() {
   const expense = expenseData[selectedExpenseIndex];
