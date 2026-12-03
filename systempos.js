@@ -16911,36 +16911,51 @@ function loadExpenseBranches(selectId = "expenseBranchFilter") {
 
 let selectedExpenseMethod = "Cash";
 function openAddExpensePopup() {
-  // hapus dulu kalau popup lama masih ada
   document.getElementById("expensePopupWrapper")?.remove();
+
   const template = document.getElementById("addnewexpenses");
   if (!template) return;
+
   const clone = template.content.cloneNode(true);
   const wrapper = document.createElement("div");
+
   wrapper.id = "expensePopupWrapper";
   wrapper.appendChild(clone);
   document.body.appendChild(wrapper);
-  // default payment method
+
+  // DEFAULT VALUES
+  selectedExpenseMethod = "Cash";
   selectExpenseMethod("Cash");
-	const statusSelect = wrapper.querySelector("#expenseStatus");
-		if (statusSelect) { statusSelect.value = "PAID"; }
+  // BRANCH SELECTION
+  // loadExpenseBranches mengatur hak akses Owner, Accountant, dan role lainnya.
   loadExpenseBranches("expenseBranchSelect");
-  // ambil select branch
-  const branchSelect = wrapper.querySelector("#expenseBranchSelect");
-  if (branchSelect) {
-    branchSelect.value = state.branchId;
-    branchSelect.disabled = true;
+  // CLOSE BUTTON
+  wrapper.querySelector("#btnCloseExpensePopup") ?.addEventListener("click", closeAddExpensePopup);
+  // SAVE BUTTON
+  wrapper.querySelector("#btnSaveExpense") ?.addEventListener("click", saveExpense);
+
+  // TAX TYPE TOGGLE
+  const taxTypeSelect = wrapper.querySelector("#expenseTaxType");
+  const vatFields = wrapper.querySelector("#expenseVatFields");
+
+  if (taxTypeSelect && vatFields) {
+    taxTypeSelect.addEventListener("change", () => {
+      const isPPN = taxTypeSelect.value === "PPN";
+      vatFields.classList.toggle("hidden", !isPPN);
+
+      if (!isPPN) {
+        wrapper.querySelector("#expenseVatCategory").value = "";
+        wrapper.querySelector("#expenseTaxRate").value = "";
+        wrapper.querySelector("#expenseInvoiceNo").value = "";
+        wrapper.querySelector("#expenseInvoiceDate").value = "";
+      }
+    });
   }
-  // tombol close
-  const closeBtn = wrapper.querySelector("#btnCloseExpensePopup");
-  if (closeBtn) { closeBtn.addEventListener("click", closeAddExpensePopup); }
-  // tombol save
-  const saveBtn = wrapper.querySelector("#btnSaveExpense");
-  if (saveBtn) { saveBtn.addEventListener("click", saveExpense); }
 }
 
 function selectExpenseMethod(method) {
   selectedExpenseMethod = method;
+
   const buttons = [
     "expenseMethodCash",
     "expenseMethodBank",
@@ -16948,78 +16963,173 @@ function selectExpenseMethod(method) {
   ];
 
   buttons.forEach(id => {
-    document
-      .getElementById(id)
-      .classList.remove(
-        "bg-outline-variant",
-        "text-on-surface",
-        "shadow-sm",
-        "rounded-md"
-      );
-  });
+    const button = document.getElementById(id);
+    if (!button) return;
 
-  let activeId = "";
-  if (method === "Cash") activeId = "expenseMethodCash";
-  if (method === "Bank") activeId = "expenseMethodBank";
-  if (method === "QRIS") activeId = "expenseMethodQris";
-  document
-    .getElementById(activeId)
-    .classList.add(
+    button.classList.remove(
       "bg-outline-variant",
       "text-on-surface",
       "shadow-sm",
       "rounded-md"
     );
+  });
+
+  const activeId = {
+    Cash: "expenseMethodCash",
+    Bank: "expenseMethodBank",
+    QRIS: "expenseMethodQris"
+  }[method];
+  const activeButton = document.getElementById(activeId);
+  if (activeButton) {
+    activeButton.classList.add(
+      "bg-outline-variant",
+      "text-on-surface",
+      "shadow-sm",
+      "rounded-md"
+    );
+  }
 }
 
 function closeAddExpensePopup() {
   document.getElementById("expensePopupWrapper")?.remove();
 }
-	
-async function saveExpense() {
-  const branchSelect = document.getElementById("expenseBranchSelect");
-  if (!branchSelect) { showToast( "Branch tidak ditemukan", "error" ); return; }
 
+async function saveExpense() {
+  const getValue = id => document.getElementById(id)?.value?.trim() || "";
+  const branchSelect = document.getElementById("expenseBranchSelect");
+  if (!branchSelect || !branchSelect.value) { showToast("Branch tidak ditemukan", "error"); return; }
+
+  const description = getValue("expenseTitle");
+  const tanggal = getValue("expenseDate");
+
+  if (!description) { showToast("Description harus diisi", "error"); return; }
+  if (!tanggal) { showToast("Tanggal expense harus diisi", "error"); return; }
+
+  // AMOUNT INPUT
+  const inputAmount = Number(getValue("expenseAmount").replace(/[^\d]/g, ""));
+  if (!Number.isFinite(inputAmount) || inputAmount <= 0) { showToast("Amount harus lebih dari 0", "error"); return; }
+
+  // TAX INFORMATION
+  const taxType = getValue("expenseTaxType");
+  const vatCategory = getValue("expenseVatCategory");
+	
+  let taxRate = 0;
+  let taxBase = 0;
+  let taxAmount = 0;
+  let expenseAmount = inputAmount;
+
+  if (taxType === "PPN") {
+    if (!vatCategory) { showToast("Pilih VAT Category", "error"); return; }
+		
+		taxRate = Number(getValue("expenseTaxRate"));
+		if (!Number.isFinite(taxRate) || taxRate <= 0 || taxRate > 100) { showToast("Tarif PPN tidak valid", "error"); return; }
+
+    // INPUT AMOUNT DIARTIKAN SEBAGAI DPP
+    taxBase = inputAmount;
+    taxAmount = Math.round(taxBase * taxRate / 100);
+    // CREDITABLE: PPN tidak masuk expense
+    // NON-CREDITABLE: PPN masuk expense
+    expenseAmount = vatCategory === "NON_CREDITABLE"
+      ? taxBase + taxAmount
+      : taxBase;
+  }
+
+  // TOTAL UANG YANG DIBAYARKAN KE SUPPLIER
+  const totalPayment = taxType === "PPN"
+    ? taxBase + taxAmount
+    : expenseAmount;
   const data = {
     branchId: branchSelect.value,
-    tanggal: document.getElementById( "expenseDate" )?.value || "",
-    category: document.getElementById( "expenseCategory" )?.value || "",
-    description: document.getElementById( "expenseTitle" )?.value || "",
-    amount: Number( ( document.getElementById( "expenseAmount" )?.value || "0" ).replace(/[^\d]/g, "") ),
+    tanggal,
+    category: getValue("expenseCategory"),
+    description,
+    // Amount untuk perhitungan biaya dan Analytics
+    amount: expenseAmount,
+    // Informasi PPN
+    taxType: taxType || null,
+    taxRate,
+    taxBase,
+    taxAmount,
+    vatCategory: taxType === "PPN" ? vatCategory : null,
+    // Supplier dan invoice
+    supplierName: getValue("expenseVendor") || null,
+    invoiceNo: taxType === "PPN"
+      ? getValue("expenseInvoiceNo") || null
+      : null,
+    invoiceDate: taxType === "PPN"
+      ? getValue("expenseInvoiceDate") || null
+      : null,
+    // Nominal pembayaran aktual
+    totalPayment,
     method: selectedExpenseMethod,
     createdBy: state.userName || "Admin",
     type: "Expense",
-    outlet: branchSelect.options[ branchSelect.selectedIndex ]?.text || "", 
-		status: document.getElementById("expenseStatus")?.value || "PAID" };
+    outlet: branchSelect.options[branchSelect.selectedIndex]?.text || "",
+    status: "DRAFT"
+  };
+
+  const saveButton = document.getElementById("btnSaveExpense");
 
   try {
-    // SUPABASE RPC
-    const res = await addExpenseRPC(data);
-    if ( res && res.success === false )   { throw new Error( res.message || "Gagal menyimpan expense" ); }
-		if ( String(data.category || "").trim().toUpperCase() === "ASSET" )  { clearAssetCache(); }
-	
+    if (saveButton) saveButton.disabled = true;
+    const sessionId = localStorage.getItem("pos_session_id");
+		const { data: res, error } = await supabaseClient.rpc(
+		  "add_expense",
+		  {
+		    p_branch_id: data.branchId,
+		    p_session_id: sessionId,
+		    p_tanggal: data.tanggal,
+		    p_category: data.category,
+		    p_description: data.description,
+		    p_amount: data.amount,
+		    p_method: data.method,
+		    p_created_by: data.createdBy,
+		    p_type: data.type,
+		    p_status: data.status,
+		
+		    // PPN
+		    p_tax_type: data.taxType,
+		    p_tax_rate: data.taxRate,
+		    p_tax_base: data.taxBase,
+		    p_tax_amount: data.taxAmount,
+		    p_vat_category: data.vatCategory,
+		    p_supplier_name: data.supplierName,
+		    p_invoice_no: data.invoiceNo,
+		    p_invoice_date: data.invoiceDate
+		  }
+		);
+		
+		if (error) throw error;
+    if (res && res.success === false) { throw new Error(res.message || "Gagal menyimpan expense"); }
+    if (String(data.category || "").trim().toUpperCase() === "ASSET") { clearAssetCache(); }
+
     state.cashFlowData = null;
     state.cashFlowFilter = null;
-		state.accountingReportsData = null;
-		state.accountingReportsFilter = null;
+    state.accountingReportsData = null;
+    state.accountingReportsFilter = null;
     state.expenseDashboardData = null;
     state.expenseDashboardFilter = null;
-    await loadExpenseDashboard();
-		closeAddExpensePopup();
-    showToast( "Expense berhasil disimpan", "success" );
-  }
-  catch (error) {
-    const errText = error?.message || JSON.stringify(error);
 
+    await loadExpenseDashboard();
+    closeAddExpensePopup();
+    showToast("Expense berhasil disimpan", "success");
+
+  } catch (error) {
+    const errText = error?.message || JSON.stringify(error);
     let message = "Gagal menyimpan expense";
-    if ( errText.includes( "Saldo Cash tidak mencukupi" )
-    ) { message = "Saldo Cash tidak mencukupi"; }
-    else if ( errText.includes( "Saldo Bank tidak mencukupi" )
-    ) { message = "Saldo Bank tidak mencukupi"; }
-    else if (errText) {  message = errText; }
-    showToast(  message, "error" );
+    if (errText.includes("Saldo Cash tidak mencukupi")) {
+      message = "Saldo Cash tidak mencukupi";
+    } else if (errText.includes("Saldo Bank tidak mencukupi")) {
+      message = "Saldo Bank tidak mencukupi";
+    } else if (errText) {
+      message = errText;
+    }
+    showToast(message, "error");
+  } finally {
+    if (saveButton) saveButton.disabled = false;
   }
 }
+
 
 function openAddNewOtherIncome() {
   const template = document.getElementById("addneweotherincome");
