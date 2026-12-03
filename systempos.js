@@ -15663,21 +15663,17 @@ function openExpenseDetails() {
   showExpenseReceipt(index);
 }
 
-function showExpenseStatusModal(expense) {
+function openExpenseStatusModal(expense) {
   const modal = document.getElementById("expense-status-modal");
   if (!modal || !expense) return;
 
   const currentStatus = String(expense.status || "")
     .trim()
     .toUpperCase();
-
   const statusSelect = document.getElementById("expenseNewStatus");
 
-  document.getElementById("expenseStatusRef").textContent =
-    expense.refId || "-";
-
-  document.getElementById("expenseCurrentStatus").textContent =
-    currentStatus || "-";
+  document.getElementById("expenseStatusRef").textContent = expense.refId || "-";
+  document.getElementById("expenseCurrentStatus").textContent = currentStatus || "-";
 
   if (currentStatus === "DRAFT") {
     statusSelect.innerHTML = `
@@ -15685,13 +15681,8 @@ function showExpenseStatusModal(expense) {
       <option value="VOID">Void</option>
     `;
   } else if (currentStatus === "PENDING") {
-    statusSelect.innerHTML = `
-      <option value="VOID">Void</option>
-    `;
-  } else {
-    showToast("Status ini tidak dapat diubah.", "info");
-    return;
-  }
+    statusSelect.innerHTML = ` <option value="VOID">Void</option> `;
+  } else { showToast("Status ini tidak dapat diubah.", "info"); return; }
 
   statusSelect.value = currentStatus === "DRAFT" ? "PENDING" : "VOID";
   modal.classList.remove("hidden");
