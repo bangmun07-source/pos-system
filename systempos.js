@@ -32371,9 +32371,8 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
       taxSummary = cached.taxSummary;
       payments = cached.payments;
       console.log("Tax Payable Detail: Cache Hit");
-			console.trace("TAX PAYABLE RPC REQUESTED");
-
     } else {
+			console.trace("TAX PAYABLE RPC REQUESTED");
       /* == 2. LOAD DATA FROM RPC == */
       const [
         transactionResponse,
