@@ -16143,25 +16143,86 @@ function openExpensePaymentModal() {
   document.getElementById("expensePaymentMaxAmount").textContent = formatCurrency(outstanding);
 
   // RESET PAYMENT FORM
-  const today = new Date();
-  const localDate = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0")
-  ].join("-");
-
-  document.getElementById("expensePaymentDate").value = localDate;
-  document.getElementById("expensePaymentMethod").value = "CASH";
-  document.getElementById("expensePaymentAmount").value = "";
-  document.getElementById("expensePaymentNote").value = "";
-  // HIDE EMPLOYEE SELECT
-  document.getElementById("expenseEmployeeSelect")?.classList.add("hidden");
-  document.getElementById("expensePaymentEmployee").value = "";
+	const today = new Date();
+	const localDate = [
+		today.getFullYear(),
+		String(today.getMonth() + 1).padStart(2, "0"),
+		String(today.getDate()).padStart(2, "0")
+	].join("-");
+	
+	document.getElementById("expensePaymentDate").value = localDate;
+	document.getElementById("expensePaymentMethod").value = "CASH";
+	document.getElementById("expensePaymentAmount").value = "";
+	document.getElementById("expensePaymentNote").value = "";
+	
+	// RESET EMPLOYEE SELECT
+	const employeeContainer = document.getElementById("expenseEmployeeSelect");
+	const employeeSelect = document.getElementById("expensePaymentEmployee");
+	
+	employeeContainer.classList.add("hidden");
+	employeeSelect.innerHTML = '<option value="">Select Employee</option>';
+	employeeSelect.value = "";
+	employeeSelect.disabled = false;
 
   closeExpenseMenu();
 
   modal.classList.remove("hidden");
   modal.classList.add("flex");
+}
+
+async function handleExpensePaymentMethodChange() {
+  const method = document.getElementById("expensePaymentMethod").value;
+  const employeeContainer = document.getElementById("expenseEmployeeSelect");
+  const employeeSelect = document.getElementById("expensePaymentEmployee");
+
+  employeeSelect.innerHTML = '<option value="">Select Employee</option>';
+  employeeSelect.value = "";
+
+  if (method !== "PERSONAL_ADVANCE") {
+    employeeContainer.classList.add("hidden");
+    return;
+  }
+
+  const expense = expenseData[selectedExpenseIndex];
+  if (!expense?.branchId) {
+    employeeContainer.classList.add("hidden");
+    showToast("Branch Expense tidak ditemukan.", "error");
+    return;
+  }
+
+  employeeContainer.classList.remove("hidden");
+  employeeSelect.disabled = true;
+  employeeSelect.innerHTML = '<option value="">Loading employees...</option>';
+
+  try {
+    const sessionId = localStorage.getItem("pos_session_id");
+    const { data, error } = await supabaseClient.rpc("get_employees", {
+      p_session_id: sessionId,
+      p_branch_id: expense.branchId,
+      p_status: "ACTIVE",
+      p_search: null
+    });
+
+    if (error) throw error;
+
+    employeeSelect.innerHTML = '<option value="">Select Employee</option>';
+
+    if (!data || data.length === 0) { employeeSelect.innerHTML = '<option value="">No active employees in this branch</option>'; return; }
+
+    data.forEach(employee => {
+      const option = document.createElement("option");
+      option.value = employee.Employee_ID;
+      option.textContent = employee.Full_Name;
+      employeeSelect.appendChild(option);
+    });
+
+  } catch (error) {
+    console.error("Load expense employees error:", error);
+    employeeSelect.innerHTML = '<option value="">Failed to load employees</option>';
+    showToast(error.message || "Gagal memuat data karyawan.", "error");
+  } finally {
+    employeeSelect.disabled = false;
+  }
 }
 
 function closeExpensePaymentModal() {
