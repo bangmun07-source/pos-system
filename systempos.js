@@ -16119,8 +16119,46 @@ async function uploadExpenseAttachment() {
 }
 
 function openExpensePaymentModal() {
+  const expense = expenseData[selectedExpenseIndex];
+  if (!expense) { showToast("Expense tidak ditemukan.", "error"); return; }
+
   const modal = document.getElementById("expense-payment-modal");
   if (!modal) return;
+
+  // EXPENSE INFORMATION
+  document.getElementById("expensePaymentRef").textContent = expense.refId || "-";
+  document.getElementById("expensePaymentBranch").textContent = expense.branchId || "-";
+  document.getElementById("expensePaymentDescription").textContent = expense.description || "-";
+  document.getElementById("expensePaymentCategory").textContent = expense.category || "-";
+  document.getElementById("expensePaymentStatus").textContent = String(expense.status || "PENDING").toUpperCase();
+
+  // PAYMENT SUMMARY
+  const total = Number(expense.amount || 0);
+  const paid = Number(expense.paid || 0);
+  const outstanding = Number(expense.outstanding ?? (total - paid));
+
+  document.getElementById("expensePaymentTotal").textContent = formatCurrency(total);
+  document.getElementById("expensePaymentPaid").textContent = formatCurrency(paid);
+  document.getElementById("expensePaymentOutstanding").textContent = formatCurrency(outstanding);
+  document.getElementById("expensePaymentMaxAmount").textContent = formatCurrency(outstanding);
+
+  // RESET PAYMENT FORM
+  const today = new Date();
+  const localDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+
+  document.getElementById("expensePaymentDate").value = localDate;
+  document.getElementById("expensePaymentMethod").value = "CASH";
+  document.getElementById("expensePaymentAmount").value = "";
+  document.getElementById("expensePaymentNote").value = "";
+  // HIDE EMPLOYEE SELECT
+  document.getElementById("expenseEmployeeSelect")?.classList.add("hidden");
+  document.getElementById("expensePaymentEmployee").value = "";
+
+  closeExpenseMenu();
 
   modal.classList.remove("hidden");
   modal.classList.add("flex");
