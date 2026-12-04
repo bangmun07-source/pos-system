@@ -15543,38 +15543,86 @@ function showExpenseReceipt(index) {
 	if (!expense) return;
 
 	const modal = document.getElementById("expense-receipt-modal");
-	if (!modal) { return; }
+	if (!modal) return;
 
-	// Isi Data
-	document.getElementById("receipt-ref").textContent = expense.refId || "-";
-	document.getElementById("receipt-date").textContent = formatDate(expense.tanggal);
-	document.getElementById("receipt-category").textContent = expense.category || "-";
-	document.getElementById("receipt-description").textContent = expense.description || "-";
-	document.getElementById("receipt-payment").textContent = expense.paymentMethod || "-";
-	document.getElementById("receipt-branch").textContent = expense.outlet || "-";
-	document.getElementById("receipt-user").textContent = expense.createdBy || "-";
-	document.getElementById("receipt-amount").textContent = formatCurrency(expense.amount || 0);
+	const setText = (id, value) => {
+			const el = document.getElementById(id);
+			if (el) el.textContent = value ?? "-";
+	};
+	const formatOptionalDate = value => { if (!value) return "-"; return formatDate(value); };
 
-	// Status
+	// EXPENSE INFORMATION
+	setText("receipt-ref", expense.refId);
+	setText("receipt-date", formatOptionalDate(expense.tanggal));
+	setText("receipt-category", expense.category);
+	setText("receipt-type", expense.type);
+	setText("receipt-branch", expense.branchId);
+	setText("receipt-outlet", expense.outlet);
+	setText("receipt-user", expense.createdBy);
+	setText("receipt-created-at", formatOptionalDate(expense.createdAt));
+	setText("receipt-updated-at", formatOptionalDate(expense.updatedAt));
+	setText("receipt-description", expense.description);
+	// ATTACHMENT
+	setText("receipt-attachment", expense.attachmentPath);
+
+	// STATUS
 	const status = document.getElementById("receipt-status");
-	status.textContent = expense.status || "-";
-	status.className = "min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground text-sm font-semibold";
+	if (status) {
+		status.textContent = expense.status || "-";
+		status.className = "min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold";
 
-	switch ((expense.status || "").toLowerCase()) {
-		case "paid":
-			status.classList.add("text-on-surface");
-		break;
-		case "pending":
-			status.classList.add("text-yellow-700");
-		break;
-		case "void":
-			status.classList.add("text-red-700");
-		break;
-		default:
-			status.classList.add("text-gray-700");
-		break;
+		switch (String(expense.status || "").toUpperCase()) {
+			case "PAID":
+				status.classList.add("text-on-surface");
+				break;
+			case "PENDING":
+				status.classList.add("text-yellow-700");
+				break;
+			case "VOID":
+				status.classList.add("text-red-700");
+				break;
+			default:
+				status.classList.add("text-gray-700");
+				break;
+		}
 	}
 
+	// TAX INFORMATION
+	const taxSection = document.getElementById("expenseTaxInformationSection");
+	const hasTax = Boolean(expense.taxType);
+	if (taxSection) { taxSection.classList.toggle("hidden", !hasTax); }
+
+	setText("receipt-tax-type", expense.taxType);
+	setText("receipt-tax-rate", hasTax ? `${Number(expense.taxRate || 0)}%` : "-");
+	setText("receipt-vat-category", expense.vatCategory);
+	setText("receipt-tax-base", formatCurrency(expense.taxBase || 0));
+	setText("receipt-tax-amount", formatCurrency(expense.taxAmount || 0));
+	setText("receipt-supplier", expense.supplierName);
+	setText("receipt-invoice-no", expense.invoiceNo);
+	setText("receipt-invoice-date", formatOptionalDate(expense.invoiceDate));
+	// EXPENSE SUMMARY
+	setText("receipt-amount", formatCurrency(expense.amount || 0));
+	// Payment values will be populated from the payment RPC
+	setText("receipt-paid", formatCurrency(expense.paid || 0));
+	setText( "receipt-outstanding", formatCurrency(expense.outstanding ?? expense.amount ?? 0));
+
+	// RESET PAYMENT HISTORY
+	const historyBody = document.getElementById("expensePaymentHistoryBody");
+	if (historyBody) {
+			historyBody.innerHTML = `
+					<tr>
+							<td colspan="6" class="px-4 py-8 text-center text-muted">
+									No payment history
+							</td>
+					</tr>
+			`;
+	}
+
+	document.getElementById("expensePaymentHistoryPagination")?.replaceChildren();
+	document.getElementById("expensePaymentDetailContainer")?.classList.add("hidden");
+	document.getElementById("expensePaymentProofViewContainer")?.classList.add("hidden");
+
+	// OPEN MODAL
 	modal.classList.remove("hidden");
 	modal.classList.add("flex");
 }
