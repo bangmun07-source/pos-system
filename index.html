@@ -9557,32 +9557,36 @@
 								<div class="grid grid-cols-12 gap-2">
 									<div class="col-span-4 relative">
 										<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
-										<input id="expenseSearchInput" class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Search by Vendor or Ref#..." type="text"/>
+										<input id="expenseSearchInput"
+											class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary"
+											placeholder="Search by Vendor or Ref#..."
+											type="text"/>
 									</div>
-	
+								
 									<div class="col-span-3">
 										<select id="expenseCategoryFilter"
 											class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary appearance-none">
 											<option value="">All Categories</option>
 										</select>
 									</div>
-									
-									<select id="expenseStatusFilter"
-									    class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
-									    <option value="">All Status</option>
-									    <option value="DRAFT">Draft</option>
-									    <option value="PENDING">Pending</option>
-									    <option value="PAID">Paid</option>
-									    <option value="VOID">Void</option>
-									</select>
-			
+								
+									<div class="col-span-2">
+										<select id="expenseStatusFilter"
+											class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
+											<option value="">All Status</option>
+											<option value="DRAFT">Draft</option>
+											<option value="PENDING">Pending</option>
+											<option value="PAID">Paid</option>
+											<option value="VOID">Void</option>
+										</select>
+									</div>
+								
 									<div class="col-span-3">
 										<select id="expenseBranchFilter"
 											class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
 										</select>
 									</div>
 								</div>
-							</div>
 							<!-- Comprehensive Table -->
 							<div class="custom-scrollbar overflow-x-auto">
 								<table class="w-full text-left border-collapse min-w-[900px]">
@@ -11004,30 +11008,6 @@
           <input id="expenseDate"
             type="date"
             class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
-        </div>
-        <!-- PAYMENT METHOD -->
-        <div>
-          <label class="block text-xs text-muted mb-2">Payment Method</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button"
-              id="expenseMethodCash"
-              onclick="selectExpenseMethod('Cash')"
-              class="h-10 rounded-md border border-outline-variant bg-surface-container-high text-sm font-medium text-foreground">
-              	Cash
-            </button>
-            <button type="button"
-              id="expenseMethodBank"
-              onclick="selectExpenseMethod('Bank')"
-              class="h-10 rounded-md border border-outline-variant text-sm font-medium text-muted hover:text-foreground">
-              	Bank
-            </button>
-            <button type="button"
-              id="expenseMethodQris"
-              onclick="selectExpenseMethod('QRIS')"
-              class="h-10 rounded-md border border-outline-variant text-sm font-medium text-muted hover:text-foreground">
-              	QRIS
-            </button>
-          </div>
         </div>
         <!-- AMOUNT -->
         <div class="border border-outline-variant rounded-md p-4">
