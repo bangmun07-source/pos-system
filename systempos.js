@@ -15690,6 +15690,18 @@ function showExpenseMenu(event, index) {
         <span>Attachment</span>
       </button>
 
+			${String(expenseData[index]?.status || "").toUpperCase() === "PENDING" ? `
+			  <!-- PAY -->
+			  <button type="button"
+			    onclick="openExpensePaymentModal()"
+			    class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left text-sm text-on-surface hover:bg-background-high transition">
+			    <span class="material-symbols-outlined text-lg">
+			      payments
+			    </span>
+			    <span>Pay</span>
+			  </button>
+			` : ""}
+
       <div class="border-t border-outline-variant my-1"></div>
 
       <!-- CHANGE STATUS -->
