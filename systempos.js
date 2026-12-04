@@ -15917,8 +15917,13 @@ async function openExpenseAttachmentFile() {
 
     currentExpenseAttachmentSignedUrl = signedUrl;
 
-    const fileName = result.file_name || "Attachment";
-    if (name) name.textContent = fileName;
+		const fileName = result.file_name || "Attachment";
+		if (name) {
+		  name.textContent = fileName.length > 35
+		    ? fileName.slice(0, 32) + "..."
+		    : fileName;
+		  name.title = fileName;
+		}
 
     if (preview) {
       preview.innerHTML = "";
