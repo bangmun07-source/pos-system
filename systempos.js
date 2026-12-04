@@ -15878,7 +15878,7 @@ async function openExpenseAttachmentFile() {
   const modal = document.getElementById("expense-view-attachment-modal");
   if (!modal) return;
 
-  const attachmentPath = expense.Attachment_Path;
+  const attachmentPath = expense.attachmentPath;
   const ref = document.getElementById("viewAttachmentRef");
   if (ref) ref.textContent = expense.refId || "-";
 
