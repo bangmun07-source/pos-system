@@ -9629,138 +9629,138 @@
 							</div>
 						</div>
 					</div>
-					<!-- Right Area: Other Income Ledger -->
-					<div class="col-span-12 mt-4 rounded-md bg-background border border-outline-variant overflow-visible flex flex-col shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-						<div class="p-5 border-b border-outline-variant">
-							<div class="mb-6 flex items-center justify-between">
-								<div class="flex items-center gap-4">
-									<div class="main-icon-box">		                
-										<span class="material-symbols-outlined text-3xl"
-												style="font-variation-settings:'FILL' 1;">
-											account_balance_wallet
-										</span>
-									</div>
-									<h2 class="text-lg font-bold font-headline text-foreground">
-										Other Income Ledger
-									</h2>
+				</div>
+				<!-- Right Area: Other Income Ledger -->
+				<div class="col-span-12 mt-4 rounded-md bg-background border border-outline-variant overflow-visible flex flex-col shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+					<div class="p-5 border-b border-outline-variant">
+						<div class="mb-6 flex items-center justify-between">
+							<div class="flex items-center gap-4">
+								<div class="main-icon-box">		                
+									<span class="material-symbols-outlined text-3xl"
+											style="font-variation-settings:'FILL' 1;">
+										account_balance_wallet
+									</span>
 								</div>
-							
-								<div class="flex gap-2">
-									<button id="btnExportOtherIncomePDF" class="flex items-center gap-2 px-4 py-2 bottom-theme border border-outline-variant rounded-md text-xs font-bold text-on-surface transition-colors">
-										<span class="material-symbols-outlined text-sm">download</span> 
-										Export
-									</button>
-					
-									<button  onclick="openAddNewOtherIncome()" class="flex items-center gap-2 px-4 py-2 rounded-md bottom-theme border border-outline-variant text-on-surface font-semibold text-xs">
-										<span class="material-symbols-outlined">add</span>
-										New Income
-									</button>
-								</div>
+								<h2 class="text-lg font-bold font-headline text-foreground">
+									Other Income Ledger
+								</h2>
 							</div>
 						
-							<div class="grid grid-cols-12 gap-2">
-								<div class="col-span-4 relative">
-									<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
-									<input id="otherIncomeSearchInput" class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Search by Vendor or Ref#..." type="text"/>
-								</div>
-							
-								<div class="col-span-3">
-									<select id="otherIncomeCategoryFilter" class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary appearance-none">
-										<option value="ALL">All Categories</option>
-										<option value="Cashback">Cashback</option>
-										<option value="Asset Sale">Asset Sale</option>
-										<option value="Rental">Rental</option>
-										<option value="Miscellaneous">Miscellaneous</option>
-									</select>
-								</div>
-							
-								<div class="col-span-2">
-									<select id="otherIncomeStatusFilter" 
-										class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
-										<option value="ALL">All Status</option>
-										<option value="Paid">Paid</option>
-										<option value="Pending">Pending</option>
-										<option value="Cancelled">Cancelled</option>
-										<option>Void</option>
-									</select>
-								</div>
+							<div class="flex gap-2">
+								<button id="btnExportOtherIncomePDF" class="flex items-center gap-2 px-4 py-2 bottom-theme border border-outline-variant rounded-md text-xs font-bold text-on-surface transition-colors">
+									<span class="material-symbols-outlined text-sm">download</span> 
+									Export
+								</button>
+				
+								<button  onclick="openAddNewOtherIncome()" class="flex items-center gap-2 px-4 py-2 rounded-md bottom-theme border border-outline-variant text-on-surface font-semibold text-xs">
+									<span class="material-symbols-outlined">add</span>
+									New Income
+								</button>
+							</div>
+						</div>
 					
-								<div class="col-span-3">
-									<select id="otherIncomeBranchFilter"
-										class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
-										
-									</select>
-								</div>
+						<div class="grid grid-cols-12 gap-2">
+							<div class="col-span-4 relative">
+								<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+								<input id="otherIncomeSearchInput" class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Search by Vendor or Ref#..." type="text"/>
+							</div>
+						
+							<div class="col-span-3">
+								<select id="otherIncomeCategoryFilter" class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary appearance-none">
+									<option value="ALL">All Categories</option>
+									<option value="Cashback">Cashback</option>
+									<option value="Asset Sale">Asset Sale</option>
+									<option value="Rental">Rental</option>
+									<option value="Miscellaneous">Miscellaneous</option>
+								</select>
+							</div>
+						
+							<div class="col-span-2">
+								<select id="otherIncomeStatusFilter" 
+									class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
+									<option value="ALL">All Status</option>
+									<option value="Paid">Paid</option>
+									<option value="Pending">Pending</option>
+									<option value="Cancelled">Cancelled</option>
+									<option>Void</option>
+								</select>
+							</div>
+				
+							<div class="col-span-3">
+								<select id="otherIncomeBranchFilter"
+									class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
+									
+								</select>
 							</div>
 						</div>
-						<!-- Comprehensive Table -->
-						<div class="custom-scrollbar overflow-x-auto">
-							<table class="w-full text-left border-collapse min-w-[900px]">
-								<thead>
-									<tr class="border-b border-outline-variant text-muted text-sm lg:text-base font-medium headline-font uppercase tracking-widest">
-										<th class="px-5 py-4 whitespace-nowrap">Date &amp; Ref#</th>
-										<th class="px-5 py-4">Description</th>
-										<th class="px-5 py-4">Category</th>
-										<th class="px-5 py-4 text-center">Method</th>
-										<th class="px-5 py-4">Amount</th>
-										<th class="px-5 py-4 text-center">Status</th>
-										<th class="px-5 py-4 text-right">Actions</th>
-									</tr>
-								</thead>
-								
-								<tbody id="otherIncomeTableBody" class="text-xs lg:text-md">
-									<tr>
-										<td colspan="7" class="text-center text-muted ">
-											Loading...
-										</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-						<!-- Footer / Pagination -->
-						<div class="p-5 border-t border-outline-variant flex items-center justify-between">
-							<span id="otherIncomeTableInfo" class="text-[8px] text-muted font-bold uppercase tracking-widest">Showing 4 of 124 Ledger Entries</span>
-								<div id="otherIncomePagination" class="flex gap-2">
-									<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-surface-container-high transition-colors">
-										<span class="material-symbols-outlined text-sm">chevron_left</span>
-									</button>
-									<button class="w-8 h-8 rounded-md flex items-center justify-center bg-outline-variant text-on-primary font-bold text-xs">1</button>
-									<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors text-xs">2</button>
-									<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors">
-										<span class="material-symbols-outlined text-sm">chevron_right</span>
-									</button>
-								</div>
+					</div>
+					<!-- Comprehensive Table -->
+					<div class="custom-scrollbar overflow-x-auto">
+						<table class="w-full text-left border-collapse min-w-[900px]">
+							<thead>
+								<tr class="border-b border-outline-variant text-muted text-sm lg:text-base font-medium headline-font uppercase tracking-widest">
+									<th class="px-5 py-4 whitespace-nowrap">Date &amp; Ref#</th>
+									<th class="px-5 py-4">Description</th>
+									<th class="px-5 py-4">Category</th>
+									<th class="px-5 py-4 text-center">Method</th>
+									<th class="px-5 py-4">Amount</th>
+									<th class="px-5 py-4 text-center">Status</th>
+									<th class="px-5 py-4 text-right">Actions</th>
+								</tr>
+							</thead>
+							
+							<tbody id="otherIncomeTableBody" class="text-xs lg:text-md">
+								<tr>
+									<td colspan="7" class="text-center text-muted ">
+										Loading...
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<!-- Footer / Pagination -->
+					<div class="p-5 border-t border-outline-variant flex items-center justify-between">
+						<span id="otherIncomeTableInfo" class="text-[8px] text-muted font-bold uppercase tracking-widest">Showing 4 of 124 Ledger Entries</span>
+							<div id="otherIncomePagination" class="flex gap-2">
+								<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-surface-container-high transition-colors">
+									<span class="material-symbols-outlined text-sm">chevron_left</span>
+								</button>
+								<button class="w-8 h-8 rounded-md flex items-center justify-center bg-outline-variant text-on-primary font-bold text-xs">1</button>
+								<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors text-xs">2</button>
+								<button class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors">
+									<span class="material-symbols-outlined text-sm">chevron_right</span>
+								</button>
 							</div>
 						</div>
-					</section>
-			
-					<!-- Left Sidebar: Category & Vendors & AI -->
-					<section class="grid grid-cols-12 gap-4">
-						<div class="col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-4">
-					<!-- Category Breakdown with Trends -->
-							<div class="bg-background p-8 rounded-md space-y-8 border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden">
-								<div class="flex justify-between items-center">
-									<h4 class="text-xl md:text-lg font-bold">Expense Categories</h4>
-									<span class="material-symbols-outlined text-on-surface-variant cursor-pointer">more_vert</span>
-								</div>
-								<div id="categoryBreakdown" class="space-y-6"> </div>
+					</div>
+				</section>
+		
+				<!-- Left Sidebar: Category & Vendors & AI -->
+				<section class="grid grid-cols-12 gap-4">
+					<div class="col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-4">
+				<!-- Category Breakdown with Trends -->
+						<div class="bg-background p-8 rounded-md space-y-8 border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden">
+							<div class="flex justify-between items-center">
+								<h4 class="text-xl md:text-lg font-bold">Expense Categories</h4>
+								<span class="material-symbols-outlined text-on-surface-variant cursor-pointer">more_vert</span>
 							</div>
-					
-							<!-- Concierge AI Insights Section -->
-							<div class="bg-background p-6 rounded-md border border-shite/10 relative overflow-hidden">
-								<div class="absolute -right-4 -bottom-4 opacity-10">
-									<span class="material-symbols-outlined text-8xl">psychology</span>
-								</div>
-								
-								<div class="flex items-center gap-2 mb-4">
-									<span class="material-symbols-outlined text-on-surface">auto_awesome</span>
-									<h4 class="text-sm font-bold text-on-surface uppercase tracking-widest">Concierge AI Insights</h4>
-								</div>
-									<p id="expenseAIInsight"
-									   class="text-xs lg:text-sm text-on-surface leading-relaxed mb-4">
-									    Menganalisis pengeluaran...
-									</p>
-								</div>
+							<div id="categoryBreakdown" class="space-y-6"> </div>
+						</div>
+				
+						<!-- Concierge AI Insights Section -->
+						<div class="bg-background p-6 rounded-md border border-shite/10 relative overflow-hidden">
+							<div class="absolute -right-4 -bottom-4 opacity-10">
+								<span class="material-symbols-outlined text-8xl">psychology</span>
+							</div>
+							
+							<div class="flex items-center gap-2 mb-4">
+								<span class="material-symbols-outlined text-on-surface">auto_awesome</span>
+								<h4 class="text-sm font-bold text-on-surface uppercase tracking-widest">Concierge AI Insights</h4>
+							</div>
+								<p id="expenseAIInsight"
+									 class="text-xs lg:text-sm text-on-surface leading-relaxed mb-4">
+										Menganalisis pengeluaran...
+								</p>
 							</div>
 						</div>
 					</section>
