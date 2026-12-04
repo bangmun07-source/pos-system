@@ -16972,7 +16972,6 @@ function loadExpenseBranches(selectId = "expenseBranchFilter") {
   }
 }
 
-let selectedExpenseMethod = "Cash";
 function openAddExpensePopup() {
   document.getElementById("expensePopupWrapper")?.remove();
 
@@ -16985,10 +16984,6 @@ function openAddExpensePopup() {
   wrapper.id = "expensePopupWrapper";
   wrapper.appendChild(clone);
   document.body.appendChild(wrapper);
-
-  // DEFAULT VALUES
-  selectedExpenseMethod = "Cash";
-  selectExpenseMethod("Cash");
   // BRANCH SELECTION
   // loadExpenseBranches mengatur hak akses Owner, Accountant, dan role lainnya.
   loadExpenseBranches("expenseBranchSelect");
@@ -17097,40 +17092,32 @@ async function saveExpense() {
       : taxBase;
   }
 
-  // TOTAL UANG YANG DIBAYARKAN KE SUPPLIER
-  const totalPayment = taxType === "PPN"
-    ? taxBase + taxAmount
-    : expenseAmount;
   const data = {
-    branchId: branchSelect.value,
-    tanggal,
-    category: getValue("expenseCategory"),
-    description,
-    // Amount untuk perhitungan biaya dan Analytics
-    amount: expenseAmount,
-    // Informasi PPN
-    taxType: taxType || null,
-    taxRate,
-    taxBase,
-    taxAmount,
-    vatCategory: taxType === "PPN" ? vatCategory : null,
-    // Supplier dan invoice
-    supplierName: getValue("expenseVendor") || null,
-    invoiceNo: taxType === "PPN"
-      ? getValue("expenseInvoiceNo") || null
-      : null,
-    invoiceDate: taxType === "PPN"
-      ? getValue("expenseInvoiceDate") || null
-      : null,
-    // Nominal pembayaran aktual
-    totalPayment,
-    method: selectedExpenseMethod,
-    createdBy: state.userName || "Admin",
-    type: "Expense",
-    outlet: branchSelect.options[branchSelect.selectedIndex]?.text || "",
-    status: "DRAFT"
-  };
-
+	  branchId: branchSelect.value,
+	  tanggal,
+	  category: getValue("expenseCategory"),
+	  description,
+	  amount: expenseAmount,
+	  // PPN
+	  taxType: taxType || null,
+	  taxRate,
+	  taxBase,
+	  taxAmount,
+	  vatCategory: taxType === "PPN" ? vatCategory : null,
+	  // Supplier dan invoice
+	  supplierName: getValue("expenseVendor") || null,
+	  invoiceNo: taxType === "PPN"
+	    ? getValue("expenseInvoiceNo") || null
+	    : null,
+	  invoiceDate: taxType === "PPN"
+	    ? getValue("expenseInvoiceDate") || null
+	    : null,
+	  createdBy: state.userName || "Admin",
+	  type: "Expense",
+	  outlet: branchSelect.options[branchSelect.selectedIndex]?.text || "",
+	  status: "DRAFT"
+	};
+		
   const saveButton = document.getElementById("btnSaveExpense");
 
   try {
@@ -17145,11 +17132,9 @@ async function saveExpense() {
 		    p_category: data.category,
 		    p_description: data.description,
 		    p_amount: data.amount,
-		    p_method: data.method,
 		    p_created_by: data.createdBy,
 		    p_type: data.type,
 		    p_status: data.status,
-		
 		    // PPN
 		    p_tax_type: data.taxType,
 		    p_tax_rate: data.taxRate,
