@@ -15829,7 +15829,6 @@ function closeExpenseStatusModal() {
   modal.classList.add("hidden");
 }
 
-
 function viewExpenseAttachment() {
   const expense = expenseData[selectedExpenseIndex];
   if (!expense) return;
@@ -15976,7 +15975,6 @@ function closeExpenseViewAttachmentModal() {
   modal.classList.add("hidden");
 }
 
-
 function downloadExpenseAttachment() {
   if (!currentExpenseAttachmentSignedUrl) { showToast("Attachment belum tersedia.", "info"); return; }
 
@@ -15987,9 +15985,7 @@ function downloadExpenseAttachment() {
   );
 }
 
-
 let selectedAttachmentExpenseIndex = null;
-
 function openExpenseAddAttachmentModal() {
   const expense = expenseData[selectedExpenseIndex];
   if (!expense) return;
