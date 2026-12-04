@@ -15285,7 +15285,6 @@ document.addEventListener("change", function(e) {
 
 function updateExpenseAIInsight(filteredData) {
   const el = document.getElementById( "expenseAIInsight" );
-
   if (!el) return;
 	
   const data = filteredData || allExpenseData || [];
@@ -15971,7 +15970,6 @@ async function openExpenseAttachmentFile() {
   }
 }
 
-
 function closeExpenseViewAttachmentModal() {
   const modal = document.getElementById("expense-view-attachment-modal");
   if (!modal) return;
@@ -16120,6 +16118,22 @@ async function uploadExpenseAttachment() {
   }
 }
 
+function openExpensePaymentModal() {
+  const modal = document.getElementById("expense-payment-modal");
+  if (!modal) return;
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closeExpensePaymentModal() {
+  const modal = document.getElementById("expense-payment-modal");
+  if (!modal) return;
+
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
 // OTHER INCOME
 async function loadOtherIncomeDashboard() {
   try {
@@ -16144,17 +16158,15 @@ async function loadOtherIncomeDashboard() {
 }
 
 function renderOtherIncome() {
-  allOtherIncomeData =
-    Array.isArray(allOtherIncome)
-      ? allOtherIncome.map(item => ({
-          ...item,
-          date: item.date
-						? String(item.date).trim()
-						: ""
-        }))
-      : [];
-  filteredOtherIncomeData =
-    [...allOtherIncomeData];
+  allOtherIncomeData = Array.isArray(allOtherIncome)
+		? allOtherIncome.map(item => ({
+				...item,
+				date: item.date
+					? String(item.date).trim()
+					: ""
+			}))
+		: [];
+  filteredOtherIncomeData = [...allOtherIncomeData];
   renderOtherIncomeTable();
 }
 
@@ -16197,14 +16209,7 @@ function filterOtherIncomeTable() {
     if (item.date) { itemDate = new Date(item.date + "T00:00:00"); }
     const matchStart = !f.startDate || (itemDate && itemDate >= new Date(f.startDate + "T00:00:00"));
     const matchEnd = !f.endDate || (itemDate && itemDate <= new Date(f.endDate + "T23:59:59"));
-    return (
-      matchSearch &&
-      matchCategory &&
-      matchStatus &&
-      matchBranch &&
-      matchStart &&
-      matchEnd
-    );
+    return ( matchSearch && matchCategory && matchStatus && matchBranch && matchStart && matchEnd );
   });
   otherIncomeCurrentPage = 1;
   window.currentOtherIncomeFiltered = filteredOtherIncomeData;
