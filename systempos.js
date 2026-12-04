@@ -15468,17 +15468,18 @@ function getCurrentMonthKey() {
   return new Date().toISOString().slice(0, 7);
 }
 
+
 let expenseData = [];
 function renderExpenseTable(data) {
   expenseData = data;
   const table = document.getElementById("expenseTableBody");
-
   if (!table) return;
+
   table.innerHTML = "";
   if (!data.length) {
     table.innerHTML = `
       <tr>
-        <td colspan="7" class="text-center py-10 text-muted">
+        <td colspan="8" class="text-center py-10 text-muted">
           No expense data
         </td>
       </tr>
@@ -15488,45 +15489,54 @@ function renderExpenseTable(data) {
 
   data.forEach((item, index) => {
     const amount = Number(item.amount || 0);
-    const statusColor = 
-			item.status === "Paid"
-			? "text-on-surface"
-			: item.status === "Pending"
-			? "text-secondary"
-			: "text-error";
-
+    // PAYMENT SUMMARY
+    const paid = Number(item.paid ?? 0);
+    const outstanding = Number(item.outstanding ?? (amount - paid));
+    // STATUS COLOR
+    const status = String(item.status || "").toUpperCase();
+    const statusColor =
+      status === "PAID"
+        ? "text-on-surface"
+        : status === "PENDING"
+        ? "text-secondary"
+        : status === "VOID"
+        ? "text-error"
+        : "text-muted";
     table.innerHTML += `
       <tr class="border-b border-outline-variant hover:bg-outline-variant transition-colors">
         <td class="px-5 py-4 whitespace-nowrap">
-          <p class="font-bold text-on-surface"> ${formatDate(item.tanggal)} </p>
-          <p class="text-[10px] text-on-surface-variant mt-0.5"> ${item.refId || "-"} </p>
+          <p class="font-bold text-on-surface">
+            ${formatDate(item.tanggal)}
+          </p>
+          <p class="text-[10px] text-on-surface-variant mt-0.5">
+            ${item.refId || "-"}
+          </p>
         </td>
         <td class="px-5 py-4 font-medium text-on-surface"> ${item.description || "-"} </td>
         <td class="px-5 py-4">
           <span class="px-2 py-0.5 text-xs text-on-surface uppercase font-headline font-bold tracking-[0.20em]"> ${item.category || "-"} </span>
         </td>
-        <td class="px-5 py-4 text-on-surface-variant text-center"> ${item.paymentMethod || "-"} </td>
-        <td class="px-5 py-4 font-bold text-on-surface text-sm whitespace-nowra"> Rp ${amount.toLocaleString("id-ID")} </td>
-				<td class="px-5 py-4 text-center">
-          <div class="flex items-center gap-1.5 ${statusColor}">
-            <span class="font-bold text-xs uppercase tracking-wide"> ${item.status || "-"} </span>
-          </div>
+        <td class="px-5 py-4 font-bold text-on-surface whitespace-nowrap"> Rp ${amount.toLocaleString("id-ID")} </td>
+        <td class="px-5 py-4 text-secondary whitespace-nowrap"> Rp ${outstanding.toLocaleString("id-ID")} </td>
+        <td class="px-5 py-4 text-on-surface-variant whitespace-nowrap"> Rp ${paid.toLocaleString("id-ID")} </td>
+        <td class="px-5 py-4 text-center">
+          <span class="font-bold text-xs uppercase tracking-wide ${statusColor}"> ${status || "-"} </span>
         </td>
         <td class="px-5 py-4 text-right">
-				  <button type="button"
-				    onclick="showExpenseMenu(event, ${index})"
-				    class="w-9 h-9 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:bg-background-high hover:text-on-surface transition-colors"
-				    title="Actions" >
-				    <span class="material-symbols-outlined text-xl">more_vert</span>
-				  </button>
-				</td>
+          <button
+            type="button"
+            onclick="showExpenseMenu(event, ${index})"
+            class="w-9 h-9 inline-flex items-center justify-center rounded-md text-on-surface-variant hover:bg-background-high hover:text-on-surface transition-colors"
+            title="Actions">
+            <span class="material-symbols-outlined text-xl">more_vert</span>
+          </button>
+        </td>
       </tr>
     `;
   });
   document.getElementById("expenseTableInfo").innerText =
-    `Showing ${data.length} Ledger Entries`;
+    `Showing ${data.length} Expense Records`;
 }
-
 
 function showExpenseReceipt(index) {
 	const expense = expenseData[index];
