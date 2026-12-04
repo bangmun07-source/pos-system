@@ -9538,7 +9538,7 @@
 									</span>
 									</div>
 										<h2 class="text-lg font-bold font-headline text-foreground">
-											Expense Ledger
+											Expense Records
 										</h2>
 									</div>
 								
@@ -9567,14 +9567,14 @@
 										</select>
 									</div>
 									
-									<div class="col-span-2">
-										<select id="expenseStatusFilter" class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
-											<option>All Status</option>
-											<option>Paid</option>
-											<option>Pending</option>
-											<option>Void</option>
-										</select>
-									</div>
+									<select id="expenseStatusFilter"
+									    class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
+									    <option value="">All Status</option>
+									    <option value="DRAFT">Draft</option>
+									    <option value="PENDING">Pending</option>
+									    <option value="PAID">Paid</option>
+									    <option value="VOID">Void</option>
+									</select>
 			
 									<div class="col-span-3">
 										<select id="expenseBranchFilter"
@@ -9587,15 +9587,16 @@
 							<div class="custom-scrollbar overflow-x-auto">
 								<table class="w-full text-left border-collapse min-w-[900px]">
 									<thead>
-										<tr class="border-b border-outline-variant text-muted text-sm lg:text-base font-medium headline-font uppercase tracking-widest">
-											<th class="px-5 py-3 whitespace-nowrap">Date &amp; Ref#</th>
-											<th class="px-5 py-3">Description</th>
-											<th class="px-5 py-3">Category</th>
-											<th class="px-5 py-3 text-center">Method</th>
-											<th class="px-5 py-3 ">Amount</th>
-											<th class="px-5 py-3 text-center">Status</th>
-											<th class="px-5 py-3 text-right">Actions</th>
-										</tr>
+									    <tr class="border-b border-outline-variant text-muted text-sm lg:text-base font-medium headline-font uppercase tracking-widest">
+									        <th class="px-5 py-3 whitespace-nowrap">Date &amp; Ref#</th>
+									        <th class="px-5 py-3">Description</th>
+									        <th class="px-5 py-3">Category</th>
+									        <th class="px-5 py-3">Amount</th>
+									        <th class="px-5 py-3">Outstanding</th>
+									        <th class="px-5 py-3">Paid</th>
+									        <th class="px-5 py-3 text-center">Status</th>
+									        <th class="px-5 py-3 text-right">Actions</th>
+									    </tr>
 									</thead>
 									
 									<tbody id="expenseTableBody" class="text-xs lg:text-md">
