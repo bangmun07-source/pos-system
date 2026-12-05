@@ -16225,6 +16225,68 @@ async function handleExpensePaymentMethodChange() {
   }
 }
 
+async function submitExpensePayment() {
+  const expense = expenseData[selectedExpenseIndex];
+  if (!expense) { showToast("Expense tidak ditemukan.", "error"); return; }
+
+  const date = document.getElementById("expensePaymentDate").value;
+  const method = document.getElementById("expensePaymentMethod").value;
+  const amount = Number(document.getElementById("expensePaymentAmount").value);
+  const note = document.getElementById("expensePaymentNote").value.trim();
+  const employeeId = method === "PERSONAL_ADVANCE"
+    ? document.getElementById("expensePaymentEmployee").value
+    : null;
+  const outstanding = Number(expense.outstanding ?? (Number(expense.amount || 0) - Number(expense.paid || 0)));
+	
+  if (!date) { showToast("Tanggal pembayaran wajib diisi.", "error"); return; }
+  if (!Number.isFinite(amount) || amount <= 0) { showToast("Masukkan jumlah pembayaran yang valid.", "error"); return; }
+  if (amount > outstanding) { showToast("Pembayaran melebihi outstanding.", "error"); return; }
+  if (method === "PERSONAL_ADVANCE" && !employeeId) { showToast("Pilih karyawan terlebih dahulu.", "error"); return; }
+
+  const submitButton = document.getElementById("btnConfirmExpensePayment");
+  if (submitButton?.disabled) return;
+
+  try {
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.dataset.originalText = submitButton.textContent;
+      submitButton.textContent = "Processing...";
+    }
+
+    const sessionId = localStorage.getItem("pos_session_id");
+    const { data, error } = await supabaseClient.rpc("pay_expense", {
+      p_ref_id: expense.refId,
+      p_payment_date: date,
+      p_amount: amount,
+      p_payment_method: method,
+      p_note: note || null,
+      p_employee_id: employeeId,
+      p_session_id: sessionId
+    });
+
+    if (error) throw error;
+    if (!data?.success) { throw new Error(data?.message || "Pembayaran Expense gagal."); }
+
+    showToast( data.status === "PAID"
+			? "Expense berhasil dilunasi."
+			: "Pembayaran Expense berhasil disimpan.", "success"
+    );
+
+    closeExpensePaymentModal();
+    // Refresh expense list
+    await loadExpenses();
+
+  } catch (error) {
+    console.error("Submit expense payment error:", error);
+    showToast(error.message || "Gagal menyimpan pembayaran.", "error");
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = submitButton.dataset.originalText || "Submit Payment";
+    }
+  }
+}
+
 function closeExpensePaymentModal() {
   const modal = document.getElementById("expense-payment-modal");
   if (!modal) return;
@@ -26173,10 +26235,7 @@ function renderAccountingBranchOptions(branches) {
       String(branchId || "").trim()
     );
 
-    const branchName =
-      userBranch?.name ||
-      branchId ||
-      "Unnamed Branch";
+    const branchName = userBranch?.name || branchId || "Unnamed Branch";
 
     select.innerHTML = "";
 
