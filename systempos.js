@@ -17169,6 +17169,28 @@ function openAddExpensePopup() {
       }
     });
   }
+  // DPP AND TOTAL AMOUNT CALCULATION
+  const taxBaseInput = wrapper.querySelector("#expenseTaxBase");
+  const amountInput = wrapper.querySelector("#expenseAmount");
+  const taxRateInput = wrapper.querySelector("#expenseTaxRate");
+
+  function calculateExpenseTotal() {
+    const dpp = Number( taxBaseInput?.value?.replace(/[^\d]/g, "") || 0 );
+    const taxRate = taxTypeSelect?.value === "PPN"
+      ? Number(taxRateInput?.value || 0)
+      : 0;
+    const taxAmount = Math.round(dpp * taxRate / 100);
+    const total = dpp + taxAmount;
+
+    if (amountInput) { amountInput.value = total > 0
+			? total.toLocaleString("id-ID")
+			: "";
+    }
+  }
+
+  taxBaseInput?.addEventListener("input", calculateExpenseTotal);
+  taxRateInput?.addEventListener("input", calculateExpenseTotal);
+  taxTypeSelect?.addEventListener("change", calculateExpenseTotal);
 }
 
 function selectExpenseMethod(method) {
@@ -17223,34 +17245,37 @@ async function saveExpense() {
   if (!description) { showToast("Description harus diisi", "error"); return; }
   if (!tanggal) { showToast("Tanggal expense harus diisi", "error"); return; }
 
-  // AMOUNT INPUT
-  const inputAmount = Number(getValue("expenseAmount").replace(/[^\d]/g, ""));
-  if (!Number.isFinite(inputAmount) || inputAmount <= 0) { showToast("Amount harus lebih dari 0", "error"); return; }
-
-  // TAX INFORMATION
+  // DPP / TAX BASE INPUT
   const taxType = getValue("expenseTaxType");
   const vatCategory = getValue("expenseVatCategory");
+  const taxBaseInput = Number( getValue("expenseTaxBase").replace(/[^\d]/g, ""));
+
+  if (!Number.isFinite(taxBaseInput) || taxBaseInput <= 0) { showToast("DPP / Tax Base harus lebih dari 0", "error"); return; }
 	
   let taxRate = 0;
-  let taxBase = 0;
-  let taxAmount = 0;
-  let expenseAmount = inputAmount;
+	let taxBase = 0;
+	let taxAmount = 0;
+	
+	if (taxType === "PPN") {
+	  if (!vatCategory) {
+	    showToast("Pilih VAT Category", "error");
+	    return;
+	  }
+	
+	  taxRate = Number(getValue("expenseTaxRate"));
+	
+	  if (!Number.isFinite(taxRate) || taxRate <= 0 || taxRate > 100) {
+	    showToast("Tarif PPN tidak valid", "error");
+	    return;
+	  }
+	
+	  taxBase = taxBaseInput;
+	  taxAmount = Math.round(taxBase * taxRate / 100);
+	}
+	
+	// TOTAL AMOUNT
+	const expenseAmount = taxBaseInput + taxAmount;
 
-  if (taxType === "PPN") {
-    if (!vatCategory) { showToast("Pilih VAT Category", "error"); return; }
-		
-		taxRate = Number(getValue("expenseTaxRate"));
-		if (!Number.isFinite(taxRate) || taxRate <= 0 || taxRate > 100) { showToast("Tarif PPN tidak valid", "error"); return; }
-
-    // INPUT AMOUNT DIARTIKAN SEBAGAI DPP
-    taxBase = inputAmount;
-    taxAmount = Math.round(taxBase * taxRate / 100);
-    // CREDITABLE: PPN tidak masuk expense
-    // NON-CREDITABLE: PPN masuk expense
-    expenseAmount = vatCategory === "NON_CREDITABLE"
-      ? taxBase + taxAmount
-      : taxBase;
-  }
 
   const data = {
 	  branchId: branchSelect.value,
