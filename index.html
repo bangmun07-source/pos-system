@@ -11425,19 +11425,32 @@
             type="date"
             class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
         </div>
-        <!-- AMOUNT -->
-        <div class="border border-outline-variant rounded-md p-4">
-          <label class="block text-xs text-muted mb-2">Amount (IDR)</label>
-          <div class="flex items-center gap-2">
-            <span class="text-lg font-semibold text-foreground">Rp</span>
-            <input id="expenseAmount"
-              type="text"
-              value=""
-              placeholder="0"
-              class="w-full bg-transparent border-none p-0 text-2xl font-bold text-foreground placeholder:text-muted outline-none focus:ring-0">
-          </div>
-        </div>
-      </div>
+				<!-- DPP / TAX BASE -->
+				<div class="border border-outline-variant rounded-md p-4">
+				  <label class="block text-xs text-muted mb-2">DPP / Tax Base (IDR)</label>
+				  <div class="flex items-center gap-2">
+				    <span class="text-lg font-semibold text-foreground">Rp</span>
+				    <input id="expenseTaxBase"
+				      type="text"
+				      value=""
+				      placeholder="0"
+				      class="w-full bg-transparent border-none p-0 text-2xl font-bold text-foreground placeholder:text-muted outline-none focus:ring-0">
+				  </div>
+				</div>
+				<!-- AMOUNT -->
+				<div class="border border-outline-variant rounded-md p-4">
+				  <label class="block text-xs text-muted mb-2">Total Amount (IDR)</label>
+				  <div class="flex items-center gap-2">
+				    <span class="text-lg font-semibold text-foreground">Rp</span>
+				    <input id="expenseAmount"
+				      type="text"
+				      value=""
+				      placeholder="0"
+				      readonly
+				      class="w-full bg-transparent border-none p-0 text-2xl font-bold text-foreground placeholder:text-muted outline-none focus:ring-0">
+				  </div>
+				</div>
+
       <!-- FOOTER -->
       <div class="p-5 border-t border-outline-variant flex justify-end gap-3">
         <button type="button"
