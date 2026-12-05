@@ -15537,7 +15537,7 @@ function renderExpenseTable(data) {
     `Showing ${data.length} Expense Records`;
 }
 
-function showExpenseReceipt(index) {
+async function showExpenseReceipt(index) {
 	const expense = expenseData[index];
 	if (!expense) return;
 
