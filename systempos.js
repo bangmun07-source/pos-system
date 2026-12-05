@@ -16273,6 +16273,10 @@ async function submitExpensePayment() {
     );
 
     closeExpensePaymentModal();
+		state.expenseDashboardData = null;
+		state.expenseDashboardFilter = null;
+		
+		await loadExpenseDashboard();
   } catch (error) {
     console.error("Submit expense payment error:", error);
     showToast(error.message || "Gagal menyimpan pembayaran.", "error");
