@@ -15605,16 +15605,17 @@ function showExpenseReceipt(index) {
 	setText("receipt-paid", formatCurrency(expense.paid || 0));
 	setText( "receipt-outstanding", formatCurrency(expense.outstanding ?? expense.amount ?? 0));
 
-	// RESET PAYMENT HISTORY
+	// EXPENSE SUMMARY & PAYMENT HISTORY
 	const historyBody = document.getElementById("expensePaymentHistoryBody");
+
 	if (historyBody) {
-			historyBody.innerHTML = `
-					<tr>
-							<td colspan="6" class="px-4 py-8 text-center text-muted">
-									No payment history
-							</td>
-					</tr>
-			`;
+		historyBody.innerHTML = `
+			<tr>
+				<td colspan="6" class="px-4 py-8 text-center text-muted">
+					Loading payment history...
+				</td>
+			</tr>
+		`;
 	}
 
 	document.getElementById("expensePaymentHistoryPagination")?.replaceChildren();
@@ -15624,6 +15625,83 @@ function showExpenseReceipt(index) {
 	// OPEN MODAL
 	modal.classList.remove("hidden");
 	modal.classList.add("flex");
+
+	// LOAD PAYMENT DATA
+	await loadExpensePaymentHistory(expense);
+}
+
+async function loadExpensePaymentHistory(expense) {
+	const historyBody = document.getElementById("expensePaymentHistoryBody");
+	if (!historyBody) return;
+
+	try {
+		const sessionId = localStorage.getItem("pos_session_id");
+
+		const { data, error } = await supabaseClient.rpc(
+			"get_expense_payment_history",
+			{
+				p_ref_id: expense.refId,
+				p_session_id: sessionId
+			}
+		);
+
+		if (error) throw error;
+
+		const payments = data?.payments || [];
+		const paid = Number(data?.paid || 0);
+		const outstanding = Number(
+			data?.outstanding ?? (Number(expense.amount || 0) - paid)
+		);
+
+		document.getElementById("receipt-amount").textContent =
+			formatCurrency(expense.amount || 0);
+
+		document.getElementById("receipt-paid").textContent =
+			formatCurrency(paid);
+
+		document.getElementById("receipt-outstanding").textContent =
+			formatCurrency(outstanding);
+
+		if (!payments.length) {
+			historyBody.innerHTML = `
+				<tr>
+					<td colspan="6" class="px-4 py-8 text-center text-muted">
+						No payment history
+					</td>
+				</tr>
+			`;
+			return;
+		}
+
+		historyBody.innerHTML = payments.map(payment => `
+			<tr>
+				<td class="px-4 py-3">${formatDate(payment.Tanggal)}</td>
+				<td class="px-4 py-3 text-right font-medium"> ${formatCurrency(payment.Amount)} </td>
+				<td class="px-4 py-3">${payment.Payment_Method || "-"}</td>
+				<td class="px-4 py-3">${payment.Ref_ID || "-"}</td>
+				<td class="px-4 py-3"> ${payment.Attachment_Path ? "Available" : "-"} </td>
+				<td class="px-4 py-3 text-center">
+					<button type="button"
+						onclick="viewExpensePaymentDetail('${payment.Ref_ID}')"
+						class="text-sm text-primary hover:underline">
+							View
+					</button>
+				</td>
+			</tr>
+		`).join("");
+
+	} catch (error) {
+		console.error("Load expense payment history error:", error);
+
+		historyBody.innerHTML = `
+			<tr>
+				<td colspan="6" class="px-4 py-8 text-center text-red-600">
+					Failed to load payment history
+				</td>
+			</tr>
+		`;
+		showToast(error.message || "Gagal memuat riwayat pembayaran.", "error");
+	}
 }
 
 function closeExpenseReceipt() {
