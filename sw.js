@@ -10,11 +10,23 @@ const ASSETS_TO_CACHE = [
 // 1. INSTALL
 // =====================================================
 self.addEventListener("install", (event) => {
-
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => {
-        return cache.addAll(ASSETS_TO_CACHE);
+      .then(async (cache) => {
+        for (const asset of ASSETS_TO_CACHE) {
+          try {
+            const response = await fetch(asset);
+
+            if (!response.ok) {
+              console.error("Cache failed:", asset, response.status);
+              continue;
+            }
+
+            await cache.put(asset, response);
+          } catch (error) {
+            console.error("Cache error:", asset, error);
+          }
+        }
       })
   );
 
