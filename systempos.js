@@ -15621,7 +15621,6 @@ async function showExpenseReceipt(index) {
 	document.getElementById("expensePaymentHistoryPagination")?.replaceChildren();
 	document.getElementById("expensePaymentDetailContainer")?.classList.add("hidden");
 	document.getElementById("expensePaymentProofViewContainer")?.classList.add("hidden");
-
 	// OPEN MODAL
 	modal.classList.remove("hidden");
 	modal.classList.add("flex");
@@ -15679,21 +15678,22 @@ async function loadExpensePaymentHistory(expense) {
 				<td class="px-4 py-3 text-right font-medium"> ${formatCurrency(payment.Amount)} </td>
 				<td class="px-4 py-3">${payment.Payment_Method || "-"}</td>
 				<td class="px-4 py-3">${payment.Ref_ID || "-"}</td>
-				<td class="px-4 py-3 text-center">
+				<td class="px-4 py-3 max-w-[160px]">
 				  ${ payment.Payment_Proof_Path
-						? `<button type="button"
-								onclick="viewExpensePaymentProof('${payment.Ref_ID}')"
-								class="text-sm text-primary hover:underline">
-								Available
-							</button>`
-						: "-"
+				    ? `<button type="button"
+				        onclick="viewExpensePaymentProof('${payment.Ref_ID}')"
+				        class="text-green-700 hover:underline text-xs">
+				        ${escapeHtml(payment.Payment_Proof_Name || "Available")}
+				      </button>`
+				    : "-"
 				  }
 				</td>
 				<td class="px-4 py-3 text-center">
 				  <button type="button"
 				    onclick="submitExpensePaymentProof('${payment.Ref_ID}')"
-				    class="text-sm text-primary hover:underline">
-				    Submit Proof
+				    class="text-primary hover:opacity-70"
+				    title="Upload Payment Proof">
+				    <i class="fas fa-upload"></i>
 				  </button>
 				</td>
 			</tr>
