@@ -9523,7 +9523,7 @@
 						</button>
 					</div>
 				</div>	
-				<!-- Main Analytics & Ledger Section -->
+				<!-- Main Analytics & Expense Records -->
 				<section class="grid grid-cols-12 gap-4 items-start">
 					<!-- Right Area: Expense Ledger -->
 					<div class="col-span-12 rounded-md overflow-hidden rounded-md bg-background shadow-[0_2px_10px_rgba(0,0,0,0.15)] flex flex-col">
@@ -9630,6 +9630,85 @@
 						</div>
 					</div>
 				</div>
+
+				<!-- OPERATIONS EXPENSE LEDGER -->
+				<div class="col-span-12 mt-4 rounded-md bg-background border border-outline-variant overflow-hidden flex flex-col shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+					<div class="p-5 border-b border-outline-variant">
+						<div class="mb-6 flex items-center gap-4">
+							<div class="main-icon-box">
+								<span class="material-symbols-outlined text-3xl"
+										style="font-variation-settings:'FILL' 1;">
+									payments
+								</span>
+							</div>
+							
+							<div>
+								<h2 class="text-lg font-bold font-headline text-foreground">
+									Operations Expense Ledger
+								</h2>
+								<p class="text-xs text-muted mt-1">
+									Paid expenses recorded from Operations
+								</p>
+							</div>
+						</div>
+				
+						<div class="grid grid-cols-12 gap-2">
+							<div class="col-span-4 relative">
+								<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+								<input id="operationsExpenseSearch"
+										class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-4 py-2 text-xs"
+										placeholder="Search Description or Ref#..."
+										type="text"/>
+							</div>
+				
+							<div class="col-span-3">
+								<select id="operationsExpenseCategory"
+									class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs">
+									<option value="">All Categories</option>
+								</select>
+							</div>
+				
+							<div class="col-span-5">
+								<select id="operationsExpenseBranch"
+									class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs">
+								</select>
+							</div>
+						</div>
+					</div>
+				
+					<div class="custom-scrollbar overflow-x-auto">
+						<table class="w-full text-left border-collapse min-w-[1000px]">
+							<thead>
+								<tr class="border-b border-outline-variant text-muted text-sm font-medium headline-font uppercase tracking-widest">
+									<th class="px-5 py-4 whitespace-nowrap">Date & Ref#</th>
+									<th class="px-5 py-4">Description</th>
+									<th class="px-5 py-4">Category</th>
+									<th class="px-5 py-4">Outlet</th>
+									<th class="px-5 py-4 text-center">Method</th>
+									<th class="px-5 py-4">Amount</th>
+									<th class="px-5 py-4 text-center">Status</th>
+								</tr>
+							</thead>
+					
+							<tbody id="operationsExpenseTableBody" class="text-xs lg:text-md">
+								<tr>
+									<td colspan="7" class="text-center text-muted py-6">
+										Loading...
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				
+					<div class="p-5 border-t border-outline-variant flex items-center justify-between">
+						<span id="operationsExpenseTableInfo"
+							class="text-[8px] text-muted font-bold uppercase tracking-widest">
+							Showing 0 entries
+						</span>
+						<div id="operationsExpensePagination" class="flex gap-2"></div>
+					</div>
+				</div>
+			
 				<!-- Right Area: Other Income Ledger -->
 				<div class="col-span-12 mt-4 rounded-md bg-background border border-outline-variant overflow-visible flex flex-col shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
 					<div class="p-5 border-b border-outline-variant">
@@ -9689,7 +9768,6 @@
 							<div class="col-span-3">
 								<select id="otherIncomeBranchFilter"
 									class="w-full bg-background border border-outline-variant rounded-md px-4 py-2 text-xs focus:ring-1 focus:ring-primary focus:border-primary">
-									
 								</select>
 							</div>
 						</div>
