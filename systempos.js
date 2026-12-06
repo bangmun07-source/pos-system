@@ -15721,8 +15721,10 @@ function closeExpenseReceipt() {
 	modal.classList.add("hidden");
 }
 
+/* == EXPENSE PAYMENT PROOF == */
 async function submitExpensePaymentProof(paymentId) {
-	if (!paymentId) return;
+	const sessionId = localStorage.getItem("pos_session_id");
+	if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
 
 	const input = document.createElement("input");
 	input.type = "file";
@@ -15731,62 +15733,104 @@ async function submitExpensePaymentProof(paymentId) {
 	input.onchange = async () => {
 		const file = input.files?.[0];
 		if (!file) return;
-
 		if (file.size > 5 * 1024 * 1024) { showToast("Ukuran file maksimal 5 MB.", "error"); return; }
 
+		const formData = new FormData();
+		formData.append("action", "upload");
+		formData.append("payment_type", "EXPENSE");
+		formData.append("session_id", sessionId);
+		formData.append("payment_id", paymentId);
+		formData.append("original_name", file.name);
+		formData.append("file", file);
+
 		try {
-			const formData = new FormData();
-			formData.append("action", "upload");
-			formData.append("session_id", localStorage.getItem("pos_session_id"));
-			formData.append("payment_type", "EXPENSE");
-			formData.append("payment_id", paymentId);
-			formData.append("original_name", file.name);
-			formData.append("file", file);
+			const { data, error } = await supabaseClient.functions.invoke(
+				"tax-payment-proof",
+				{ body: formData }
+			);
 
-			const response = await fetch(EXPENSE_PROOF_FUNCTION_URL, {
-				method: "POST",
-				body: formData
-			});
+			if (error) throw error;
+			if (!data || data.success !== true) { throw new Error(data?.message || "Upload bukti pembayaran gagal."); }
 
-			const result = await response.json();
-			if (!response.ok || !result.success) { throw new Error(result.error || "Gagal mengunggah bukti pembayaran."); }
+			showToast(data.message || "Bukti pembayaran berhasil diupload.", "success");
 
-			showToast("Bukti pembayaran berhasil diunggah.", "success");
+			const expense = expenseData.find(item => item.refId === document.getElementById("receipt-ref")?.textContent);
+			if (expense) await loadExpensePaymentHistory(expense);
 
-			const expense = expenseData.find(item => item.refId === document.getElementById("receipt-ref")?.textContent );
-			if (expense) { await loadExpensePaymentHistory(expense); }
 		} catch (error) {
-			console.error("Submit expense payment proof error:", error);
-			showToast(error.message || "Gagal mengunggah bukti pembayaran.", "error");
+			console.error("Upload Expense Payment Proof Error:", error);
+			showToast(error?.message || "Gagal mengupload bukti pembayaran.", "error");
 		}
 	};
 	input.click();
 }
 
 async function viewExpensePaymentProof(paymentId) {
-	if (!paymentId) return;
+	const sessionId = localStorage.getItem("pos_session_id");
+	if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
+
+	const formData = new FormData();
+	formData.append("action", "preview");
+	formData.append("payment_type", "EXPENSE");
+	formData.append("session_id", sessionId);
+	formData.append("payment_id", paymentId);
 
 	try {
-		const formData = new FormData();
-		formData.append("action", "preview");
-		formData.append("session_id", localStorage.getItem("pos_session_id"));
-		formData.append("payment_type", "EXPENSE");
-		formData.append("payment_id", paymentId);
+		const { data, error } = await supabaseClient.functions.invoke( "tax-payment-proof", { body: formData } );
 
-		const response = await fetch(EXPENSE_PROOF_FUNCTION_URL, {
-			method: "POST",
-			body: formData
-		});
+		if (error) throw error;
+		if (!data || data.success !== true) { throw new Error(data?.message || "Gagal membuka bukti pembayaran.");  }
 
-		const result = await response.json();
-		if (!response.ok || !result.success) { throw new Error(result.error || "Gagal membuka bukti pembayaran."); }
+		const signedUrl = data.signed_url || data.signedUrl || data.url;
+		if (!signedUrl) { throw new Error("URL preview tidak ditemukan dari server."); }
 
-		window.open(result.signed_url, "_blank", "noopener");
+		const paymentRow = document.querySelector(`#expensePaymentHistoryBody button[onclick*="${paymentId}"]`)?.closest("tr");
+		const fileName = data.file_name || data.fileName || "Payment Proof";
+		const container = document.getElementById("expensePaymentProofViewContainer");
+		const content = document.getElementById("expensePaymentProofViewContent");
+		const name = document.getElementById("expensePaymentProofViewName");
 
+		if (!container || !content) { window.open(signedUrl, "_blank", "noopener"); return; }
+		if (name) name.textContent = fileName;
+
+		const extension = fileName.split(".").pop().toLowerCase();
+
+		if (["jpg", "jpeg", "png", "webp"].includes(extension)) {
+			content.innerHTML = `
+				<img src="${escapeHtml(signedUrl)}"
+					alt="Payment Proof"
+					class="max-w-full max-h-[500px] object-contain">
+			`;
+		} else if (extension === "pdf") {
+			content.innerHTML = `
+				<iframe src="${escapeHtml(signedUrl)}"
+					class="w-full h-[500px] border-0"
+					title="Payment Proof">
+				</iframe>
+			`;
+		} else {
+			content.innerHTML = `
+				<a href="${escapeHtml(signedUrl)}"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="text-primary underline">
+					Buka file bukti pembayaran
+				</a>
+			`;
+		}
+		container.classList.remove("hidden");
 	} catch (error) {
-		console.error("View expense payment proof error:", error);
-		showToast(error.message || "Gagal membuka bukti pembayaran.", "error");
+		console.error("Preview Expense Payment Proof Error:", error);
+		showToast(error?.message || "Gagal menampilkan bukti pembayaran.", "error");
 	}
+}
+
+function closeExpensePaymentProofView() {
+	const container = document.getElementById("expensePaymentProofViewContainer");
+	const content = document.getElementById("expensePaymentProofViewContent");
+
+	if (container) container.classList.add("hidden");
+	if (content) content.innerHTML = "";
 }
 
 let selectedExpenseIndex = null;
