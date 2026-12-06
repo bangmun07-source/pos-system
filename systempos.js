@@ -15129,6 +15129,7 @@ function initExpenseSettingPage() {
 	}
 	document.getElementById("operationsExpenseSearch") ?.addEventListener("input", filterOperationsExpenseLedger);
 	document.getElementById("operationsExpenseCategory") ?.addEventListener("change", filterOperationsExpenseLedger);
+	document.getElementById("operationsExpenseMethod") ?.addEventListener("change", filterOperationsExpenseLedger);
 	document.getElementById("operationsExpenseBranch") ?.addEventListener("change", filterOperationsExpenseLedger);
 	
   setTimeout(() => {
@@ -16542,9 +16543,9 @@ function populateOperationsExpenseFilters(branches) {
 
 	branchSelect.innerHTML = ` <option value="ALL">All Outlets</option>
 		${branches.map(branch => `
-		    <option value="${escapeHTML(branch.id)}">
-		        ${escapeHTML(branch.name)}
-		    </option>
+			<option value="${escapeHTML(branch.id)}">
+				${escapeHTML(branch.name)}
+			</option>
 		`).join("")}
 	`;
 }
@@ -16552,6 +16553,7 @@ function populateOperationsExpenseFilters(branches) {
 function filterOperationsExpenseLedger() {
 	const keyword = (document.getElementById("operationsExpenseSearch")?.value || "").toLowerCase().trim();
 	const category = document.getElementById("operationsExpenseCategory")?.value || "";
+	const method = document.getElementById("operationsExpenseMethod")?.value || "";
 	const branch = document.getElementById("operationsExpenseBranch")?.value || "ALL";
 
 	filteredOperationsExpenseData = operationsExpenseData.filter(item => {
@@ -16560,9 +16562,10 @@ function filterOperationsExpenseLedger() {
 			(item.Description || "").toLowerCase().includes(keyword) ||
 			(item.Ref_ID || "").toLowerCase().includes(keyword);
 		const matchCategory = !category || item.Category === category;
+		const matchMethod = !method || item.Payment_Method === method;
 		const matchBranch = branch === "ALL" || item.branchId === branch;
 	
-		return matchKeyword && matchCategory && matchBranch;
+		return matchKeyword && matchCategory && matchBranch && matchMethod;
 	});
 
 	operationsExpensePage = 1;
@@ -16605,7 +16608,13 @@ function renderOperationsExpenseLedger() {
 							)?.name || item.branchId || "-"
 						)}
 					</td>
-					<td class="px-5 py-4 text-center"> ${escapeHTML(item.Payment_Method || "-")} </td>
+					<td class="px-5 py-4 text-center">
+					    ${escapeHTML(
+								item.Payment_Method === "PERSONAL_ADVANCE"
+									? "Employee Pay"
+									: item.Payment_Method || "-"
+					    )}
+					</td>
 					<td class="px-5 py-4 font-semibold whitespace-nowrap"> ${formatCurrency(Number(item.Amount) || 0)} </td>
 					<td class="px-5 py-4 text-center">
 						<span class="px-2 py-1 rounded-md text-xs font-semibold text-green-700">
