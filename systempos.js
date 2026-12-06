@@ -16542,9 +16542,9 @@ function populateOperationsExpenseFilters(branches) {
 
 	branchSelect.innerHTML = ` <option value="ALL">All Outlets</option>
 		${branches.map(branch => `
-			<option value="${escapeHTML(branch.branchId)}">
-				${escapeHTML(branch.branchName)}
-			</option>
+		    <option value="${escapeHTML(branch.id)}">
+		        ${escapeHTML(branch.name)}
+		    </option>
 		`).join("")}
 	`;
 }
@@ -16600,7 +16600,10 @@ function renderOperationsExpenseLedger() {
 					<td class="px-5 py-4"> ${escapeHTML(item.Description || "-")} </td>
 					<td class="px-5 py-4"> ${escapeHTML(item.Category || "-")} </td>
 					<td class="px-5 py-4">
-						${escapeHTML( operationsExpenseBranches.find( branch => branch.branchId === item.branchId )?.branchName || item.branchId || "-" )}
+						${escapeHTML( operationsExpenseBranches.find(
+								branch => String(branch.id || "").trim().toLowerCase() === String(item.branchId || "").trim().toLowerCase()
+							)?.name || item.branchId || "-"
+						)}
 					</td>
 					<td class="px-5 py-4 text-center"> ${escapeHTML(item.Payment_Method || "-")} </td>
 					<td class="px-5 py-4 font-semibold whitespace-nowrap"> ${formatCurrency(Number(item.Amount) || 0)} </td>
