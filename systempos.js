@@ -16506,12 +16506,15 @@ let operationsExpenseData = [];
 let filteredOperationsExpenseData = [];
 let operationsExpensePage = 1;
 const OPERATIONS_EXPENSE_PAGE_SIZE = 10;
+let operationsExpenseBranches = [];
 
 function loadOperationsExpenseLedger(data) {
 	operationsExpenseData = data?.operationsExpenses?.expenses || [];
+	operationsExpenseBranches = data?.operationsExpenses?.branches || [];
+
 	filteredOperationsExpenseData = [...operationsExpenseData];
 
-	populateOperationsExpenseFilters( data?.operationsExpenses?.branches || [] );
+	populateOperationsExpenseFilters(operationsExpenseBranches);
 
 	operationsExpensePage = 1;
 	filterOperationsExpenseLedger();
@@ -16596,11 +16599,13 @@ function renderOperationsExpenseLedger() {
 					</td>
 					<td class="px-5 py-4"> ${escapeHTML(item.Description || "-")} </td>
 					<td class="px-5 py-4"> ${escapeHTML(item.Category || "-")} </td>
-					<td class="px-5 py-4"> ${escapeHTML(item.Outlet || "-")} </td>
+					<td class="px-5 py-4">
+						${escapeHTML( operationsExpenseBranches.find( branch => branch.branchId === item.branchId )?.branchName || item.branchId || "-" )}
+					</td>
 					<td class="px-5 py-4 text-center"> ${escapeHTML(item.Payment_Method || "-")} </td>
 					<td class="px-5 py-4 font-semibold whitespace-nowrap"> ${formatCurrency(Number(item.Amount) || 0)} </td>
 					<td class="px-5 py-4 text-center">
-						<span class="px-2 py-1 rounded-md text-[10px] font-bold bg-green-100 text-green-700">
+						<span class="px-2 py-1 rounded-md text-xs font-semibold text-green-700">
 							PAID
 						</span>
 					</td>
@@ -16613,24 +16618,35 @@ function renderOperationsExpenseLedger() {
 		: "Showing 0 entries";
 
 	pagination.innerHTML = "";
-
-	if (totalPages > 1) {
-		for (let page = 1; page <= totalPages; page++) {
-			const button = document.createElement("button");
-
-			button.type = "button";
-			button.textContent = page;
-			button.className = `px-3 py-1 rounded-md text-xs border ${
-				page === operationsExpensePage
-					? "bg-primary text-white border-primary"
-					: "border-outline-variant"
-			}`;
-
-			button.addEventListener("click", () => {
-				operationsExpensePage = page;
-				renderOperationsExpenseLedger();
+		if (totalPages > 1) {
+			const prevButton = document.createElement("button");
+			prevButton.type = "button";
+			prevButton.textContent = "<";
+			prevButton.disabled = operationsExpensePage === 1;
+			prevButton.className = ` px-3 py-1 rounded-md text-xs border border-outline-variant
+				${prevButton.disabled ? "opacity-40 cursor-not-allowed" : "hover:bg-surface-container"} `;
+			prevButton.addEventListener("click", () => {
+				if (operationsExpensePage > 1) {
+					operationsExpensePage--;
+					renderOperationsExpenseLedger();
+				}
 			});
-			pagination.appendChild(button);
+		
+			const nextButton = document.createElement("button");
+			nextButton.type = "button";
+			nextButton.textContent = ">";
+			nextButton.disabled = operationsExpensePage === totalPages;
+			nextButton.className = ` px-3 py-1 rounded-md text-xs border border-outline-variant
+				${nextButton.disabled ? "opacity-40 cursor-not-allowed" : "hover:bg-surface-container"} `;
+			nextButton.addEventListener("click", () => {
+				if (operationsExpensePage < totalPages) {
+					operationsExpensePage++;
+					renderOperationsExpenseLedger();
+				}
+			});
+		
+			pagination.appendChild(prevButton);
+			pagination.appendChild(nextButton);
 		}
 	}
 }
