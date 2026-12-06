@@ -15127,6 +15127,10 @@ function initExpenseSettingPage() {
 	    await loadExpenseDashboard();
 	  };
 	}
+	document.getElementById("operationsExpenseSearch") ?.addEventListener("input", filterOperationsExpenseLedger);
+	document.getElementById("operationsExpenseCategory") ?.addEventListener("change", filterOperationsExpenseLedger);
+	document.getElementById("operationsExpenseBranch") ?.addEventListener("change", filterOperationsExpenseLedger);
+	
   setTimeout(() => {
     document.getElementById("btnNewExpense")
       ?.addEventListener("click", openAddExpensePopup);
@@ -15186,27 +15190,32 @@ function applyExpenseDashboard(data) {
 async function loadExpenseDashboard() {
   const filter = getExpenseFilters();
   const filterKey = JSON.stringify(filter);
+
   // CACHE HIT
   if ( state.expenseDashboardData && state.expenseDashboardFilter === filterKey
-  ) { loadExpenseBranches("expenseBranchFilter");
+  ) {
+    const data = state.expenseDashboardData;
+    loadExpenseBranches("expenseBranchFilter");
     loadOtherIncomeBranches("otherIncomeBranchFilter");
-    applyExpenseDashboard(state.expenseDashboardData);
+    loadOperationsExpenseLedger(data);
+    applyExpenseDashboard(data);
     return;
   }
 
   try {
-    const data = await getExpenseDashboardRPC( filter );
+    const data = await getExpenseDashboardRPC(filter);
     // CACHE
-    state.expenseDashboardData =data;
-    state.expenseDashboardFilter =filterKey;
+    state.expenseDashboardData = data;
+    state.expenseDashboardFilter = filterKey;
+
     loadExpenseBranches("expenseBranchFilter");
     loadOtherIncomeBranches("otherIncomeBranchFilter");
+    loadOperationsExpenseLedger(data);
     applyExpenseDashboard(data);
-  }
-  catch (err) {
+
+  } catch (err) {
     showToast(
-      err?.message ||
-      "Gagal memuat data.",
+      err?.message || "Gagal memuat data.",
       "error"
     );
   }
@@ -16490,6 +16499,142 @@ function closeExpensePaymentModal() {
   modal.classList.add("hidden");
   modal.classList.remove("flex");
 }
+
+
+// EXPENSES LEDGER
+let operationsExpenseData = [];
+let filteredOperationsExpenseData = [];
+let operationsExpensePage = 1;
+const OPERATIONS_EXPENSE_PAGE_SIZE = 10;
+
+function loadOperationsExpenseLedger(data) {
+	operationsExpenseData = data?.operationsExpenses?.expenses || [];
+	filteredOperationsExpenseData = [...operationsExpenseData];
+
+	populateOperationsExpenseFilters( data?.operationsExpenses?.branches || [] );
+
+	operationsExpensePage = 1;
+	filterOperationsExpenseLedger();
+}
+
+function populateOperationsExpenseFilters(branches) {
+	const categorySelect = document.getElementById("operationsExpenseCategory");
+	const branchSelect = document.getElementById("operationsExpenseBranch");
+
+	if (!categorySelect || !branchSelect) return;
+
+	const categories = [...new Set(
+		operationsExpenseData
+			.map(item => item.Category)
+			.filter(Boolean)
+	)].sort();
+
+	categorySelect.innerHTML = ` <option value="">All Categories</option>
+		${categories.map(category => `
+			<option value="${escapeHTML(category)}">
+				${escapeHTML(category)}
+			</option>
+		`).join("")}
+	`;
+
+	branchSelect.innerHTML = ` <option value="ALL">All Outlets</option>
+		${branches.map(branch => `
+			<option value="${escapeHTML(branch.branchId)}">
+				${escapeHTML(branch.branchName)}
+			</option>
+		`).join("")}
+	`;
+}
+
+function filterOperationsExpenseLedger() {
+	const keyword = (document.getElementById("operationsExpenseSearch")?.value || "").toLowerCase().trim();
+	const category = document.getElementById("operationsExpenseCategory")?.value || "";
+	const branch = document.getElementById("operationsExpenseBranch")?.value || "ALL";
+
+	filteredOperationsExpenseData = operationsExpenseData.filter(item => {
+		const matchKeyword =
+			!keyword ||
+			(item.Description || "").toLowerCase().includes(keyword) ||
+			(item.Ref_ID || "").toLowerCase().includes(keyword);
+		const matchCategory = !category || item.Category === category;
+		const matchBranch = branch === "ALL" || item.branchId === branch;
+	
+		return matchKeyword && matchCategory && matchBranch;
+	});
+
+	operationsExpensePage = 1;
+	renderOperationsExpenseLedger();
+}
+
+function renderOperationsExpenseLedger() {
+	const tbody = document.getElementById("operationsExpenseTableBody");
+	const info = document.getElementById("operationsExpenseTableInfo");
+	const pagination = document.getElementById("operationsExpensePagination");
+
+	if (!tbody || !info || !pagination) return;
+
+	const total = filteredOperationsExpenseData.length;
+	const totalPages = Math.ceil(total / OPERATIONS_EXPENSE_PAGE_SIZE);
+
+	const start = (operationsExpensePage - 1) * OPERATIONS_EXPENSE_PAGE_SIZE;
+	const rows = filteredOperationsExpenseData.slice(start, start + OPERATIONS_EXPENSE_PAGE_SIZE);
+
+	if (!rows.length) {
+		tbody.innerHTML = `
+			<tr>
+				<td colspan="7" class="text-center text-muted py-6">
+					No paid expenses found.
+				</td>
+			</tr>
+		`;
+	} else {
+		tbody.innerHTML = rows.map(item => `
+			<tr class="border-b border-outline-variant hover:bg-surface-container-low">
+					<td class="px-5 py-4 whitespace-nowrap">
+						<div class="font-semibold text-foreground"> ${escapeHTML(item.Tanggal || "-")} </div>
+						<div class="text-[10px] text-muted mt-1"> ${escapeHTML(item.Ref_ID || "-")} </div>
+					</td>
+					<td class="px-5 py-4"> ${escapeHTML(item.Description || "-")} </td>
+					<td class="px-5 py-4"> ${escapeHTML(item.Category || "-")} </td>
+					<td class="px-5 py-4"> ${escapeHTML(item.Outlet || "-")} </td>
+					<td class="px-5 py-4 text-center"> ${escapeHTML(item.Payment_Method || "-")} </td>
+					<td class="px-5 py-4 font-semibold whitespace-nowrap"> ${formatCurrency(Number(item.Amount) || 0)} </td>
+					<td class="px-5 py-4 text-center">
+						<span class="px-2 py-1 rounded-md text-[10px] font-bold bg-green-100 text-green-700">
+							PAID
+						</span>
+					</td>
+			</tr>
+		`).join("");
+	}
+
+	info.textContent = total
+		? `Showing ${start + 1}-${Math.min(start + OPERATIONS_EXPENSE_PAGE_SIZE, total)} of ${total} entries`
+		: "Showing 0 entries";
+
+	pagination.innerHTML = "";
+
+	if (totalPages > 1) {
+		for (let page = 1; page <= totalPages; page++) {
+			const button = document.createElement("button");
+
+			button.type = "button";
+			button.textContent = page;
+			button.className = `px-3 py-1 rounded-md text-xs border ${
+				page === operationsExpensePage
+					? "bg-primary text-white border-primary"
+					: "border-outline-variant"
+			}`;
+
+			button.addEventListener("click", () => {
+				operationsExpensePage = page;
+				renderOperationsExpenseLedger();
+			});
+			pagination.appendChild(button);
+		}
+	}
+}
+
 
 // OTHER INCOME
 async function loadOtherIncomeDashboard() {
