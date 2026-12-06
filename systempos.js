@@ -15721,8 +15721,6 @@ function closeExpenseReceipt() {
 	modal.classList.add("hidden");
 }
 
-const EXPENSE_PROOF_FUNCTION_URL = `${supabaseClient.supabaseUrl}/functions/v1/tax-payment-proof`;
-
 async function submitExpensePaymentProof(paymentId) {
 	if (!paymentId) return;
 
