@@ -15131,6 +15131,8 @@ function initExpenseSettingPage() {
 	document.getElementById("operationsExpenseCategory") ?.addEventListener("change", filterOperationsExpenseLedger);
 	document.getElementById("operationsExpenseMethod") ?.addEventListener("change", filterOperationsExpenseLedger);
 	document.getElementById("operationsExpenseBranch") ?.addEventListener("change", filterOperationsExpenseLedger);
+	document.getElementById("expenseStartDate") ?.addEventListener("change", filterOperationsExpenseLedger);
+	document.getElementById("expenseEndDate") ?.addEventListener("change", filterOperationsExpenseLedger);
 	
   setTimeout(() => {
     document.getElementById("btnNewExpense")
@@ -16551,25 +16553,40 @@ function populateOperationsExpenseFilters(branches) {
 }
 
 function filterOperationsExpenseLedger() {
-	const keyword = (document.getElementById("operationsExpenseSearch")?.value || "").toLowerCase().trim();
-	const category = document.getElementById("operationsExpenseCategory")?.value || "";
-	const method = document.getElementById("operationsExpenseMethod")?.value || "";
-	const branch = document.getElementById("operationsExpenseBranch")?.value || "ALL";
+    const keyword = (document.getElementById("operationsExpenseSearch")?.value || "").toLowerCase().trim();
+    const category = document.getElementById("operationsExpenseCategory")?.value || "";
+    const method = document.getElementById("operationsExpenseMethod")?.value || "";
+    const branch = document.getElementById("operationsExpenseBranch")?.value || "ALL";
+    // AMBIL FILTER TANGGAL DASHBOARD
+    const filter = getExpenseFilters();
 
-	filteredOperationsExpenseData = operationsExpenseData.filter(item => {
-		const matchKeyword =
-			!keyword ||
-			(item.Description || "").toLowerCase().includes(keyword) ||
-			(item.Ref_ID || "").toLowerCase().includes(keyword);
-		const matchCategory = !category || item.Category === category;
-		const matchMethod = !method || item.Payment_Method === method;
-		const matchBranch = branch === "ALL" || item.branchId === branch;
-	
-		return matchKeyword && matchCategory && matchBranch && matchMethod;
-	});
+    filteredOperationsExpenseData = operationsExpenseData.filter(item => {
+        const matchKeyword =
+					!keyword ||
+					(item.Description || "").toLowerCase().includes(keyword) ||
+					(item.Ref_ID || "").toLowerCase().includes(keyword);
+        const matchCategory = !category || item.Category === category;
+        const matchMethod = !method || item.Payment_Method === method;
+        const matchBranch = branch === "ALL" || item.branchId === branch;
+        // FILTER TANGGAL
+        const itemDate = item.Tanggal
+					? new Date(item.Tanggal)
+					: null;
+        const matchStart = !filter.startDate || (itemDate && !isNaN(itemDate) && itemDate >= new Date(`${filter.startDate}T00:00:00`));
+        const matchEnd = !filter.endDate || (itemDate && !isNaN(itemDate) && itemDate <= new Date(`${filter.endDate}T23:59:59.999`));
 
-	operationsExpensePage = 1;
-	renderOperationsExpenseLedger();
+        return (
+            matchKeyword &&
+            matchCategory &&
+            matchMethod &&
+            matchBranch &&
+            matchStart &&
+            matchEnd
+        );
+    });
+
+    operationsExpensePage = 1;
+    renderOperationsExpenseLedger();
 }
 
 function renderOperationsExpenseLedger() {
