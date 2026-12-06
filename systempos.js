@@ -15679,13 +15679,22 @@ async function loadExpensePaymentHistory(expense) {
 				<td class="px-4 py-3 text-right font-medium"> ${formatCurrency(payment.Amount)} </td>
 				<td class="px-4 py-3">${payment.Payment_Method || "-"}</td>
 				<td class="px-4 py-3">${payment.Ref_ID || "-"}</td>
-				<td class="px-4 py-3"> ${payment.Attachment_Path ? "Available" : "-"} </td>
 				<td class="px-4 py-3 text-center">
-					<button type="button"
-						onclick="viewExpensePaymentDetail('${payment.Ref_ID}')"
-						class="text-sm text-primary hover:underline">
-							View
-					</button>
+				  ${ payment.Payment_Proof_Path
+						? `<button type="button"
+								onclick="viewExpensePaymentProof('${payment.Ref_ID}')"
+								class="text-sm text-primary hover:underline">
+								Available
+							</button>`
+						: "-"
+				  }
+				</td>
+				<td class="px-4 py-3 text-center">
+				  <button type="button"
+				    onclick="submitExpensePaymentProof('${payment.Ref_ID}')"
+				    class="text-sm text-primary hover:underline">
+				    Submit Proof
+				  </button>
 				</td>
 			</tr>
 		`).join("");
@@ -15710,6 +15719,76 @@ function closeExpenseReceipt() {
 
 	modal.classList.remove("flex");
 	modal.classList.add("hidden");
+}
+
+const EXPENSE_PROOF_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/tax-payment-proof`;
+
+async function submitExpensePaymentProof(paymentId) {
+	if (!paymentId) return;
+
+	const input = document.createElement("input");
+	input.type = "file";
+	input.accept = "application/pdf,image/jpeg,image/png,image/webp";
+
+	input.onchange = async () => {
+		const file = input.files?.[0];
+		if (!file) return;
+
+		if (file.size > 5 * 1024 * 1024) { showToast("Ukuran file maksimal 5 MB.", "error"); return; }
+
+		try {
+			const formData = new FormData();
+			formData.append("action", "upload");
+			formData.append("session_id", localStorage.getItem("pos_session_id"));
+			formData.append("payment_type", "EXPENSE");
+			formData.append("payment_id", paymentId);
+			formData.append("original_name", file.name);
+			formData.append("file", file);
+
+			const response = await fetch(EXPENSE_PROOF_FUNCTION_URL, {
+				method: "POST",
+				body: formData
+			});
+
+			const result = await response.json();
+			if (!response.ok || !result.success) { throw new Error(result.error || "Gagal mengunggah bukti pembayaran."); }
+
+			showToast("Bukti pembayaran berhasil diunggah.", "success");
+
+			const expense = expenseData.find(item => item.refId === document.getElementById("receipt-ref")?.textContent );
+			if (expense) { await loadExpensePaymentHistory(expense); }
+		} catch (error) {
+			console.error("Submit expense payment proof error:", error);
+			showToast(error.message || "Gagal mengunggah bukti pembayaran.", "error");
+		}
+	};
+	input.click();
+}
+
+async function viewExpensePaymentProof(paymentId) {
+	if (!paymentId) return;
+
+	try {
+		const formData = new FormData();
+		formData.append("action", "preview");
+		formData.append("session_id", localStorage.getItem("pos_session_id"));
+		formData.append("payment_type", "EXPENSE");
+		formData.append("payment_id", paymentId);
+
+		const response = await fetch(EXPENSE_PROOF_FUNCTION_URL, {
+			method: "POST",
+			body: formData
+		});
+
+		const result = await response.json();
+		if (!response.ok || !result.success) { throw new Error(result.error || "Gagal membuka bukti pembayaran."); }
+
+		window.open(result.signed_url, "_blank", "noopener");
+
+	} catch (error) {
+		console.error("View expense payment proof error:", error);
+		showToast(error.message || "Gagal membuka bukti pembayaran.", "error");
+	}
 }
 
 let selectedExpenseIndex = null;
