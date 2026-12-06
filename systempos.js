@@ -15648,18 +15648,11 @@ async function loadExpensePaymentHistory(expense) {
 
 		const payments = data?.payments || [];
 		const paid = Number(data?.paid || 0);
-		const outstanding = Number(
-			data?.outstanding ?? (Number(expense.amount || 0) - paid)
-		);
+		const outstanding = Number( data?.outstanding ?? (Number(expense.amount || 0) - paid));
 
-		document.getElementById("receipt-amount").textContent =
-			formatCurrency(expense.amount || 0);
-
-		document.getElementById("receipt-paid").textContent =
-			formatCurrency(paid);
-
-		document.getElementById("receipt-outstanding").textContent =
-			formatCurrency(outstanding);
+		document.getElementById("receipt-amount").textContent = formatCurrency(expense.amount || 0);
+		document.getElementById("receipt-paid").textContent = formatCurrency(paid);
+		document.getElementById("receipt-outstanding").textContent = formatCurrency(outstanding);
 
 		if (!payments.length) {
 			historyBody.innerHTML = `
@@ -15682,7 +15675,8 @@ async function loadExpensePaymentHistory(expense) {
 				  ${ payment.Payment_Proof_Path
 				    ? `<button type="button"
 				        onclick="viewExpensePaymentProof('${payment.Ref_ID}')"
-				        class="text-green-700 hover:underline text-xs">
+				        class="block w-full truncate text-green-700 hover:underline text-xs"
+				        title="${escapeHtml(payment.Payment_Proof_Name || "Available")}">
 				        ${escapeHtml(payment.Payment_Proof_Name || "Available")}
 				      </button>`
 				    : "-"
@@ -15692,8 +15686,10 @@ async function loadExpensePaymentHistory(expense) {
 				  <button type="button"
 				    onclick="submitExpensePaymentProof('${payment.Ref_ID}')"
 				    class="text-primary hover:opacity-70"
-				    title="Upload Payment Proof">
-				    <i class="fas fa-upload"></i>
+				    title="${payment.Payment_Proof_Path ? "Replace Payment Proof" : "Upload Payment Proof"}">
+				    <span class="material-symbols-outlined text-xl">
+				      ${payment.Payment_Proof_Path ? "edit" : "upload_file"}
+				    </span>
 				  </button>
 				</td>
 			</tr>
