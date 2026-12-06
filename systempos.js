@@ -16647,7 +16647,6 @@ function renderOperationsExpenseLedger() {
 		
 			pagination.appendChild(prevButton);
 			pagination.appendChild(nextButton);
-		}
 	}
 }
 
