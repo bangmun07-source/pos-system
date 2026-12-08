@@ -671,10 +671,10 @@
 	      <!-- TABLE -->
 	      <a class="operationalMenu" onclick="navigate('tablePage')">
 	        <span class="material-symbols-outlined sidebar-icon">
-	          table_restaurant
+	          map-pin
 	        </span>
 	        <span class="sidebar-label">
-	          Table
+	          Station
 	        </span>
 	      </a>
 	      <!-- MEMBER -->
@@ -2408,7 +2408,7 @@
 								class="font-display font-bold text-2xl tracking-tight text-[#e0e0e0] mb-2 drop-shadow-lg">
 							</h1>
 					
-							<p class="font-label text-xs uppercase tracking-[0.2em] font-headline text-[#787777] font-semibold drop-shadow-md">
+							<p class="font-label text-xs uppercase font-headline text-[#787777] font-semibold drop-shadow-md">
 								Digital Receipt
 							</p>
 						</div>
@@ -2417,7 +2417,7 @@
 					<!-- Order Meta Bento Grid -->
 					<section id="receiptMetaSection" class="grid grid-cols-2 gap-4 mb-10">
 				    <!-- Order ID -->
-				    <div class="p-5 relative overflow-hidden rounded-md border border-outline-variant col-span-2">
+				    <div class="p-2 relative overflow-hidden rounded-md border border-outline-variant col-span-2">
 							<p id="receiptOrderCard" class="text-[10px] uppercase tracking-widest text-[#787777] font-bold mb-1">
 									Order ID
 							</p>
@@ -2425,50 +2425,48 @@
 				    </div>
 				
 				    <!-- Date -->
-				    <div id="receiptDateCard" class="p-5 relative overflow-hidden rounded-md border border-outline-variant">
+				    <div id="receiptDateCard" class="p-2 relative overflow-hidden rounded-md border border-outline-variant">
 							<p class="text-[10px] uppercase tracking-widest text-[#787777] font-bold mb-1">
 									Date
 							</p>
-							<p id="receiptDate" class="font-display font-bold text-xs"></p>
+							<p id="receiptDate" class="font-display font-semibold text-xs"></p>
 				    </div>
 				
 				    <!-- Table -->
-				    <div id="receiptTableCard" class="p-5 relative overflow-hidden rounded-md border border-outline-variant flex justify-between items-center">
+				    <div id="receiptTableCard" class="p-2 relative overflow-hidden rounded-md border border-outline-variant flex justify-between items-center">
 							<div>
 								<p class="text-[10px] uppercase tracking-widest text-[#787777] font-bold mb-1">
-										Table
+										Station
 								</p>
-								<p id="receiptTable" class="font-display font-bold text-lg"></p>
+								<p id="receiptTable" class="font-display font-semibold text-xs"></p>
 							</div>
 				
 							<span id="receiptTableIcon"
 								class="material-symbols-outlined text-[#787777] opacity-50">
-									restaurant
+									map-pin
 							</span>
 				    </div>
 						<!-- Cashier -->
-						<div id="receiptCashierCard" class="p-5 relative overflow-hidden rounded-md border border-outline-variant col-span-2">
+						<div id="receiptCashierCard" class="p-2 relative overflow-hidden rounded-md border border-outline-variant col-span-2">
 						    <p class="text-[10px] uppercase tracking-widest text-[#787777] font-bold mb-1">
 						        Cashier
 						    </p>
-						    <p id="receiptCashier" class="font-display font-bold text-sm text-[#e0e0e0]">
+						    <p id="receiptCashier" class="font-display font-bold text-xs text-[#e0e0e0]">
 									-
 								</p>
 						</div>	
 				</section>
-					
 				<!-- Items Table -->
 				<section id="receiptItemsSection" class="mb-12">
-					<div class="flex justify-between items-end mb-6">
+					<div class="flex justify-between items-end mb-4">
 						<h2 id="receiptItemsTitle" class="font-display font-bold font-headline uppercase tracking-[0.20em] text-xl">Order Summary</h2>
 						<div class="h-px bg-outline-variant/10 flex-grow mx-4 mb-2"></div>
 					</div>
 					<div id="receiptItemsContainer" class="space-y-6">
 				</div>
 			</section>
-					
 			<!-- Financial Breakdown -->
-			<section id="receiptFinancialSection" class="p-8 relative overflow-hidden rounded-md border border-outline-variant">
+			<section id="receiptFinancialSection" class="p-4 relative overflow-hidden rounded-md border border-outline-variant">
 				<div id="receiptFinancialBreakdown" class="space-y-4 mb-8">
 					<div class="flex justify-between text-sm">
 						<span class="text-[#787777]">Subtotal</span>
@@ -2537,8 +2535,8 @@
         </a>
 
         <a class="operationalMenu" onclick="navigate('tablePage')">
-          <span class="material-symbols-outlined sidebar-icon">table_restaurant</span>
-          <span class="sidebar-label">Table</span>
+          <span class="material-symbols-outlined sidebar-icon">map-pin</span>
+          <span class="sidebar-label">Station</span>
         </a>
 
         <a class="operationalMenu" onclick="navigate('memberPage')">
@@ -2677,7 +2675,7 @@
                 aria-pressed="true"
                 onclick="setOrderType('dine_in')"
                	class="h-8 rounded-md bg-background text-muted border border-outline-variant flex items-center justify-center transition-all hover:text-foreground">
-                <span class="material-symbols-outlined text-lg">restaurant</span>
+                <span class="material-symbols-outlined text-lg">users</span>
               </button>
 
               <button id="order-type-take-away"
@@ -3076,11 +3074,11 @@
 	      <!-- TABLE -->
 	      <a class="active operationalMenu" onclick="navigate('tablePage')">
 	         <span class="material-symbols-outlined sidebar-icon">
-	          table_restaurant
+	          map-pin
 	        </span>
 	
 	        <span class="sidebar-label">
-	          Table
+	          Station
 	        </span>
 	      </a>
 	      <!-- MEMBER -->
@@ -3432,11 +3430,11 @@
       <!-- TABLE -->
       <a onclick="navigate('tablePage')">
          <span class="material-symbols-outlined sidebar-icon">
-          table_restaurant
+          map-pin
         </span>
 
         <span class="sidebar-label">
-          Table
+          Station
         </span>
       </a>
 
