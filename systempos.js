@@ -17375,48 +17375,59 @@ function drawCategory(data) {
 }
 
 function filterExpenseTable() {
-  const f = getExpenseFilters();
-  const filtered = allExpenseData.filter(item => {
-		const itemBranch = String( item.branchId || "" )
-			.trim()
-			.toUpperCase();
-		const filterBranch = String( f.branch || "" )
-			.trim()
-			.toUpperCase();
+	const f = getExpenseFilters();
+	// FILTER EXPENSE RECORDS (TABEL UTAMA)
+	const filtered = allExpenseData.filter(item => {
+		const itemBranch = String(item.branchId || "").trim().toUpperCase();
+		const filterBranch = String(f.branch || "").trim().toUpperCase();
 		const matchBranch = filterBranch === "ALL" || !filterBranch || itemBranch === filterBranch;
-		const keyword = String( f.keyword || "" )
-			.trim()
-			.toLowerCase();
-		const text =
-			`${item.description || ""}
-			 ${item.category || ""}
-			 ${item.refId || ""}`
-			.toLowerCase();
+		const keyword = String(f.keyword || "").trim().toLowerCase();
+		const text = `${item.description || ""}
+			${item.category || ""}
+			${item.refId || ""}`.toLowerCase();
 		const matchSearch = !keyword || text.includes(keyword);
-		const matchCategory = !f.category || String(item.category || "").trim() === String(f.category).trim();
-		const matchStatus = f.status === "All Status" ||
-			String( item.status || "" )
-			.trim()
-			.toUpperCase() === String( f.status || "" )
-			.trim()
-			.toUpperCase();
-		const itemDate = item.tanggal
-			? new Date(item.tanggal)
-			: null;
-		const matchStart = !f.startDate || (itemDate && !isNaN(itemDate) && itemDate >= new Date( `${f.startDate}T00:00:00` ));
-		const matchEnd = !f.endDate || (itemDate && !isNaN(itemDate) && itemDate <= new Date( `${f.endDate}T23:59:59.999` ));
-
-		return ( matchBranch && matchSearch && matchCategory && matchStatus && matchStart && matchEnd );
+		const matchCategory = !f.category || f.category === "All Categories" || String(item.category || "").trim() === String(f.category).trim();
+		const matchStatus = f.status === "All Status" || String(item.status || "").trim().toUpperCase() === String(f.status || "").trim().toUpperCase();
+		const itemDate = item.tanggal ? new Date(item.tanggal) : null;
+		const matchStart = !f.startDate || (itemDate && !isNaN(itemDate) && itemDate >= new Date(`${f.startDate}T00:00:00`));
+		const matchEnd = !f.endDate || (itemDate && !isNaN(itemDate) && itemDate <= new Date(`${f.endDate}T23:59:59.999`));
+		
+		return matchBranch && matchSearch && matchCategory && matchStatus && matchStart && matchEnd;
 	});
 
-  currentPage = 1;
-  window.currentFilteredData = filtered;
-  paginate(filtered);
-  updateExpenseKPIs(filtered);
+	// TABEL EXPENSE RECORDS
+	currentPage = 1;
+	window.currentFilteredData = filtered;
+	paginate(filtered);
+
+	// FILTER OPERATIONS (SUMBER KPI DAN BREAKDOWN)
+	const operations = operationsExpenseData.filter(item => {
+		const itemBranch = String(item.branchId || "").trim().toUpperCase();
+		const filterBranch = String(f.branch || "").trim().toUpperCase();
+		const matchBranch = filterBranch === "ALL" || !filterBranch || itemBranch === filterBranch;
+		const keyword = String(f.keyword || "").trim().toLowerCase();
+		const text = `${item.Description || ""}
+			${item.Category || ""}
+			${item.Ref_ID || ""}`.toLowerCase();
+		const matchSearch = !keyword || text.includes(keyword);
+		const matchCategory = !f.category || f.category === "All Categories" || String(item.Category || "").trim() === String(f.category).trim();
+		const itemDate = item.Tanggal ? new Date(item.Tanggal) : null;
+		const matchStart = !f.startDate || (itemDate && !isNaN(itemDate) && itemDate >= new Date(`${f.startDate}T00:00:00`));
+		const matchEnd = !f.endDate || (itemDate && !isNaN(itemDate) && itemDate <= new Date(`${f.endDate}T23:59:59.999`));
+
+		return matchBranch && matchSearch && matchCategory && matchStart && matchEnd;
+	});
+
+	// OPERATIONS HANYA BERISI EXPENSE PAID
+	const paidOperations = operations.map(item => ({ ...item, Status: "PAID" }));
+
+	// KPI DAN BREAKDOWN MEMBACA OPERATIONS
+	updateExpenseKPIs(paidOperations);
 	updateExpenseAIInsight(filtered);
-  setTimeout(() => {
-    renderCategoryBreakdown(filtered);
-  }, 50);
+
+	setTimeout(() => {
+		renderCategoryBreakdown(paidOperations);
+	}, 50);
 }
 	
 function updateExpenseKPIs(data = [], budget = null) {
