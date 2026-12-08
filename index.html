@@ -2465,33 +2465,33 @@
 			</section>
 			<!-- Financial Breakdown -->
 			<section id="receiptFinancialSection" class="p-4 relative overflow-hidden rounded-md border border-outline-variant">
-				<div id="receiptFinancialBreakdown" class="space-y-4 mb-8">
+				<div id="receiptFinancialBreakdown" class="space-y-4 mb-3">
 					<div class="flex justify-between text-sm">
 						<span class="text-[#787777]">Subtotal</span>
 						<span id="receiptSubtotal" class="font-medium"></span>
 					</div>
-				<div class="flex justify-between text-sm text-[#e0e0e0]]">
-					<span class="font-medium italic">Discount</span>
-					<span id="receiptDiscount" class="font-medium"></span>
+					<div class="flex justify-between text-sm text-[#e0e0e0]]">
+						<span class="font-medium italic">Discount</span>
+						<span id="receiptDiscount" class="font-medium"></span>
+					</div>
+					<div class="flex justify-between text-sm">
+						<span class="text-[#787777]">VAT </span>
+						<span id="receiptTax" class="font-medium"></span>
+					</div>
+					<div class="flex justify-between text-sm">
+						<span class="text-[#787777]">Service </span>
+						<span id="receiptService" class="font-medium"></span>
+					</div>
 				</div>
-				<div class="flex justify-between text-sm">
-					<span class="text-[#787777]">VAT </span>
-					<span id="receiptTax" class="font-medium"></span>
+				<div id="receiptGrandTotalWrapper" class="pt-3 border-t border-outline-variant flex justify-between items-center">
+					<p class="font-label text-sm uppercase tracking-[0.20em] font-headline font-semibold text-[#e0e0e0]">Amount</p>
+					<p id="receiptTotal" class="font-display font-bold font-headline text-xl text-[#e0e0e0] tracking-tight"></p>
 				</div>
-				<div class="flex justify-between text-sm">
-					<span class="text-[#787777]">Service </span>
-					<span id="receiptService" class="font-medium"></span>
-				</div>
-			</div>
-			<div id="receiptGrandTotalWrapper" class="pt-6 border-t border-outline-variant flex justify-between items-center">
-				<p class="font-label text-sm uppercase tracking-[0.20em] font-headline font-semibold text-[#e0e0e0]">Amount</p>
-				<p id="receiptTotal" class="font-display font-bold font-headline text-xl text-[#e0e0e0] tracking-tight"></p>
-			</div>
-		</section>
-	
-		<footer id="receiptFooterSection" class="text-center pt-4">
-			<div class="space-y-6">
-				<p id="receiptFooterText" class="font-display font-medium text-lg text-[#e0e0e0] italic px-8"> </p>
+			</section>
+		
+			<footer id="receiptFooterSection" class="text-center pt-4">
+				<div class="space-y-6">
+					<p id="receiptFooterText" class="font-display font-medium text-lg text-[#e0e0e0] italic px-8"> </p>
 						<div id="receiptOutletInfo" class="flex flex-col items-center gap-3 pt-4">
 							<div class="flex items-center gap-2 text-[#e0e0e0]-variant">
 								<span id="receiptPhone" class="font-label text-xs tracking-widest font-semibold">
@@ -2501,7 +2501,7 @@
 					  	<p id="receiptInstagram" class="font-label text-xs tracking-wide text-[#787777]"> </p>
 				
 						  <div id="receiptAddressWrapper" class="flex items-center gap-2 text-[#787777]">
-						    <address id="receiptAddress" class="font-label text-xs tracking-wide not-italic uppercase">
+						    <address id="receiptAddress" class="font-label text-xs tracking-wide not-italic">
 						    </address>
 						  </div>
 						</div>
