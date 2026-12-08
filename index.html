@@ -2417,23 +2417,21 @@
 					<!-- Order Meta Bento Grid -->
 					<section id="receiptMetaSection" class="grid grid-cols-2 gap-4 mb-10">
 				    <!-- Order ID -->
-				    <div class="p-2 relative overflow-hidden rounded-md border border-outline-variant col-span-2">
+				    <div class="p-2 relative overflow-hidden rounded-md border border-outline-variant col-span-2 flex flex-col justify-between">
 							<p id="receiptOrderCard" class="text-[10px] uppercase tracking-widest text-[#787777] font-bold mb-1">
 									Order ID
 							</p>
 							<p id="receiptId" class="font-display font-light text-xs text-[#e0e0e0]"></p>
 				    </div>
-				
 				    <!-- Date -->
-				    <div id="receiptDateCard" class="p-2 relative overflow-hidden rounded-md border border-outline-variant">
+				    <div id="receiptDateCard" class="p-2 relative overflow-hidden rounded-md border border-outline-variant flex flex-col justify-between">
 							<p class="text-[10px] uppercase tracking-widest text-[#787777] font-bold mb-1">
 									Date
 							</p>
 							<p id="receiptDate" class="font-display font-semibold text-xs"></p>
 				    </div>
-				
 				    <!-- Table -->
-				    <div id="receiptTableCard" class="p-2 relative overflow-hidden rounded-md border border-outline-variant flex justify-between items-center">
+				    <div id="receiptTableCard" class="p-2 h-full relative overflow-hidden rounded-md border border-outline-variant flex justify-between items-center">
 							<div>
 								<p class="text-[10px] uppercase tracking-widest text-[#787777] font-bold mb-1">
 										Station
@@ -2447,7 +2445,7 @@
 							</span>
 				    </div>
 						<!-- Cashier -->
-						<div id="receiptCashierCard" class="p-2 relative overflow-hidden rounded-md border border-outline-variant col-span-2">
+						<div id="receiptCashierCard" class="p-2 relative overflow-hidden rounded-md border border-outline-variant flex flex-col justify-between">
 						    <p class="text-[10px] uppercase tracking-widest text-[#787777] font-bold mb-1">
 						        Cashier
 						    </p>
@@ -2459,7 +2457,7 @@
 				<!-- Items Table -->
 				<section id="receiptItemsSection" class="mb-12">
 					<div class="flex justify-between items-end mb-4">
-						<h2 id="receiptItemsTitle" class="font-display font-bold font-headline uppercase tracking-[0.20em] text-xl">Order Summary</h2>
+						<h2 id="receiptItemsTitle" class="font-display font-semibold font-headline text-lg">Order Summary</h2>
 						<div class="h-px bg-outline-variant/10 flex-grow mx-4 mb-2"></div>
 					</div>
 					<div id="receiptItemsContainer" class="space-y-6">
@@ -3285,7 +3283,7 @@
 	      <span class="material-symbols-outlined text-xl">
 	        add
 	      </span>
-	      Add New Table
+	      Add New
 	    </button>
 	  </div>
 	</header>
@@ -3321,180 +3319,153 @@
 
 
 <!-- ADD TABLE MODAL -->
-
 <template id="addTableModalTemplate">
-<div class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-background backdrop-blur-md">
-  <!-- Overlay -->
-  <div class="absolute inset-0" onclick="closeAddTableModal()"></div>
-  <!-- Modal -->
-  <div onclick="event.stopPropagation()"
-    class="relative w-full max-w-md bg-background rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden animate-in fade-in zoom-in duration-300">
-    <!-- HEADER -->
-    <div class="p-6 border border-outline-variant flex items-center justify-between">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-md bg-background-high flex items-center justify-center">
-          <span class="material-symbols-outlined text-on-surface text-2xl">
-            table_restaurant
-          </span>
-        </div>
-
-        <div>
-          <h2 class="text-xl font-headline font-bold text-on-surface">
-            Add New Table
-          </h2>
-
-          <p class="text-xs text-on-surface-variant mt-1">
-            Tambahkan meja baru ke sistem.
-          </p>
-        </div>
-      </div>
-
-      <button onclick="closeAddTableModal()"
-        class="w-10 h-10 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-outline-variant transition">
-        <span class="material-symbols-outlined">
-          close
-        </span>
-      </button>
-    </div>
-
-    <!-- BODY -->
-    <div class="p-6">
-      <label class="block text-xs lg:text-sm text-on-surface-variant mb-2">
-        Table Name
-      </label>
-
-      <input id="newTableName"
-        type="text"
-        placeholder="Contoh : 15"
-        class="w-full h-11 px-4 rounded-md bg-background border border-outline-variant text-on-surface placeholder:text-on-surface-variant outline-none focus:border-primary transition">
-
-		    <p class="mt-3 text-xs text-on-surface-variant leading-6">
-		      Masukkan nomor meja, kemudian klik <strong>Add Table</strong>. Meja baru akan otomatis muncul pada halaman <strong>Table</strong>.
-		    </p>
-    </div>
-
-    <!-- FOOTER -->
-    <div class="p-4 border-t border-outline-variant flex gap-3">
-      <button
-        onclick="closeAddTableModal()"
-        class="flex-1 h-11 rounded-md bg-background-high text-on-surface hover:bg-background transition active:scale-95">
-        Cancel
-      </button>
-
-      <button
-        onclick="saveNewTable()"
-        class="flex-1 h-11 rounded-md bottom-theme text-on-surface transition">
-        Add Table
-      </button>
-    </div>
-  </div>
-</div>
+	<div class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-background backdrop-blur-md">
+	  <!-- Overlay -->
+		<div class="absolute inset-0" onclick="closeAddTableModal()"></div>
+	  <!-- Modal -->
+	  <div onclick="event.stopPropagation()"
+	    class="relative w-full max-w-md bg-background rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden animate-in fade-in zoom-in duration-300">
+	    <!-- HEADER -->
+	    <div class="p-6 border border-outline-variant flex items-center justify-between">
+	      <div class="flex items-center gap-4">
+	        <div class="w-12 h-12 rounded-md bg-background-high flex items-center justify-center">
+	          <span class="material-symbols-outlined text-on-surface text-2xl">
+	            table_restaurant
+	          </span>
+	        </div>
+	
+	        <div>
+	          <h2 class="text-xl font-headline font-bold text-on-surface">
+	            Add New Station
+	          </h2>
+	        </div>
+	      </div>
+	
+	      <button onclick="closeAddTableModal()"
+	        class="w-10 h-10 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-outline-variant transition">
+	        <span class="material-symbols-outlined">
+	          close
+	        </span>
+	      </button>
+	    </div>
+	    <!-- BODY -->
+	    <div class="p-6">
+	      <label class="block text-xs lg:text-sm text-on-surface-variant mb-2">
+	        Station Number
+	      </label>
+	
+	      <input id="newTableName"
+	        type="text"
+	        placeholder="Contoh : 15"
+	        class="w-full h-11 px-4 rounded-md bg-background border border-outline-variant text-on-surface placeholder:text-on-surface-variant outline-none focus:border-primary transition">
+	
+			    <p class="mt-3 text-xs text-on-surface-variant leading-6">
+			      Masukkan nomor meja, kemudian klik <strong>Add Station</strong>. Meja baru akan otomatis muncul pada halaman <strong>Station</strong>.
+			    </p>
+	    </div>
+	    <!-- FOOTER -->
+	    <div class="p-4 border-t border-outline-variant flex gap-3">
+	      <button
+	        onclick="closeAddTableModal()"
+	        class="flex-1 h-11 rounded-md bg-background-high text-on-surface hover:bg-background transition active:scale-95">
+	        Cancel
+	      </button>
+	
+	      <button
+	        onclick="saveNewTable()"
+	        class="flex-1 h-11 rounded-md bottom-theme text-on-surface transition">
+	        Add Station
+	      </button>
+	    </div>
+	  </div>
+	</div>
 </template>
 
 
 <!-- MEMBER -->
-
 <template id="memberPage" >
-  
-<!-- ================= SIDEBAR ================= -->
-<aside
-  id="sidebar"
-  class="fixed left-0 top-20 bottom-0 z-50 w-16 hover:w-72 bg-background border-r border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden transition-[width] duration-200 ease-out group">
-
-  <!-- SIDEBAR CONTENT -->
-  <div class="sidebar-menu flex flex-col h-full">
-    <!-- MENU -->
-    <nav class="flex-1 flex flex-col overflow-y-auto overflow-x-hidden py-8 px-3 gap-3">
-      <!-- DASHBOARD -->
-      <a class="operationalMenu" onclick="navigate('dashboardPage')">
-        <span class="material-symbols-outlined sidebar-icon">
-          home
-        </span>
-    
-        <span
-          class="sidebar-label">
-          Dashboard
-        </span>
-      </a>
-      <!-- POS -->
-      <a onclick="navigate('posPage')">
-        <span class="material-symbols-outlined sidebar-icon">
-          shopping_cart
-        </span>
-
-        <span class="sidebar-label">
-          POS
-        </span>
-      </a>
-
-      <!-- TABLE -->
-      <a onclick="navigate('tablePage')">
-         <span class="material-symbols-outlined sidebar-icon">
-          location_on
-        </span>
-
-        <span class="sidebar-label">
-          Station
-        </span>
-      </a>
-
-      <!-- MEMBER -->
-      <a class="active" onclick="navigate('memberPage')">
-        <span class="material-symbols-outlined sidebar-icon">
-          group
-        </span>
-
-        <span class="sidebar-label">
-          Member
-        </span>
-      </a>
-
-      <!-- SETTINGS -->
-      <a onclick="navigate('settingsPage')"
-         style="display:none"
-		  	 class="settingsMenu">
-        <span class="material-symbols-outlined sidebar-icon">
-          settings
-        </span>
-
-        <span class="sidebar-label">
-          Settings
-        </span>
-      </a>
-
-      <!-- LOGOUT -->
-      <a onclick="logout()">
-        <span class="material-symbols-outlined sidebar-icon">
-          logout
-        </span>
-
-        <span class="sidebar-label">
-	        LOGOUT
-        </span>
-      </a>
-    </nav>
-
-
-    <!-- FOOTER -->
-    <div class="mt-auto p-2 pb-2">
-      <div class="flex h-10 items-center gap-3 overflow-hidden rounded-md border border-outline-variant">
-        <span class=" shrink-0 w-8 h-8 flex items-center justify-center">
-          <span class=" w-2 h-2 rounded-md bg-primary animate-pulse"></span>
-        </span>
-
-        <div class=" whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-          <p class="text-[10px] text-muted ">
-            SYSTEM STATUS
-          </p>
-
-          <span class="sidebar-label">
-            SERVER ACTIVE
-          </span>
-        </div>
-      </div>
-    </div>
-  </div>
-</aside>
+	<aside id="sidebar"
+	  class="fixed left-0 top-20 bottom-0 z-50 w-16 hover:w-72 bg-background border-r border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden transition-[width] duration-200 ease-out group">
+	  <div class="sidebar-menu flex flex-col h-full">
+	    <nav class="flex-1 flex flex-col overflow-y-auto overflow-x-hidden py-8 px-3 gap-3">
+	      <!-- DASHBOARD -->
+	      <a class="operationalMenu" onclick="navigate('dashboardPage')">
+	        <span class="material-symbols-outlined sidebar-icon">
+	          home
+	        </span>
+	        <span class="sidebar-label">
+	          Dashboard
+	        </span>
+	      </a>
+	      <!-- POS -->
+	      <a onclick="navigate('posPage')">
+	        <span class="material-symbols-outlined sidebar-icon">
+	          shopping_cart
+	        </span>
+	        <span class="sidebar-label">
+	          POS
+	        </span>
+	      </a>
+	      <!-- TABLE -->
+	      <a onclick="navigate('tablePage')">
+	         <span class="material-symbols-outlined sidebar-icon">
+	          location_on
+	        </span>
+	        <span class="sidebar-label">
+	          Station
+	        </span>
+	      </a>
+	      <!-- MEMBER -->
+	      <a class="active" onclick="navigate('memberPage')">
+	        <span class="material-symbols-outlined sidebar-icon">
+	          group
+	        </span>
+	        <span class="sidebar-label">
+	          Member
+	        </span>
+	      </a>
+	      <!-- SETTINGS -->
+	      <a onclick="navigate('settingsPage')"
+	         style="display:none"
+			  	 class="settingsMenu">
+	        <span class="material-symbols-outlined sidebar-icon">
+	          settings
+	        </span>
+	        <span class="sidebar-label">
+	          Settings
+	        </span>
+	      </a>
+	      <!-- LOGOUT -->
+	      <a onclick="logout()">
+	        <span class="material-symbols-outlined sidebar-icon">
+	          logout
+	        </span>
+	        <span class="sidebar-label">
+		        LOGOUT
+	        </span>
+	      </a>
+	    </nav>
+	    <!-- FOOTER -->
+	    <div class="mt-auto p-2 pb-2">
+	      <div class="flex h-10 items-center gap-3 overflow-hidden rounded-md border border-outline-variant">
+	        <span class=" shrink-0 w-8 h-8 flex items-center justify-center">
+	          <span class=" w-2 h-2 rounded-md bg-primary animate-pulse"></span>
+	        </span>
+	
+	        <div class=" whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+	          <p class="text-[10px] text-muted ">
+	            SYSTEM STATUS
+	          </p>
+	
+	          <span class="sidebar-label">
+	            SERVER ACTIVE
+	          </span>
+	        </div>
+	      </div>
+	    </div>
+	  </div>
+	</aside>
 	
   <!-- Content Wrapper (Scrollable Main Content Area) -->
 	<div id="mainContent" class="flex-1 flex flex-col h-screen">	
