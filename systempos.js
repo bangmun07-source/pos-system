@@ -3096,10 +3096,10 @@ function sendReceiptWhatsappWithData(trx, phone, customMessage = null) {
   const items = trx.items || [];
   container.innerHTML = items.length
   ? items.map(i => `
-    <div class="flex justify-between text-sm mb-2">
+    <div class="flex justify-between text-sm mb-1">
       <div>
         <div>${i.name}</div>
-        <div class="text-xs opacity-60">Qty: ${i.qty}</div>
+        <div class="text-xs text-on-surface-variant">Qty: ${i.qty}</div>
       </div>
       <div>
         Rp ${(i.qty * i.price).toLocaleString("id-ID")}
