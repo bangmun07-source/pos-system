@@ -2675,11 +2675,8 @@ async function deleteOtherIncomeRPC(id) {
 }
 
 async function saveOtherIncomeRPC(data = {}) {
-  const sessionId =
-    localStorage.getItem("pos_session_id");
-  const {
-    data: result,
-    error
+  const sessionId = localStorage.getItem("pos_session_id");
+  const { data: result, error
   } = await supabaseClient.rpc(
     "save_other_income",
     {
@@ -2688,18 +2685,17 @@ async function saveOtherIncomeRPC(data = {}) {
       p_ref_id: data.refId,
       p_description: data.description,
       p_category: data.category,
-      p_method: data.method,
       p_amount: data.amount,
-      p_status: data.status,
       p_branch_id: data.branchId,
       p_notes: data.notes,
       p_asset_id: data.assetId || null,
+      p_attachment_path: data.attachmentPath || null,
       p_session_id: sessionId
     }
   );
-  if (error) {
-    throw error;
-  }
+
+  if (error) { throw error; }
+
   return result;
 }
 
