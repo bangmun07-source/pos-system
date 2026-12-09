@@ -16705,12 +16705,9 @@ async function loadOtherIncomeDashboard() {
 
 function renderOtherIncome() {
   allOtherIncomeData = Array.isArray(allOtherIncome)
-		? allOtherIncome.map(item => ({
-				...item,
-				date: item.date
-					? String(item.date).trim()
-					: ""
-			}))
+		? allOtherIncome.map(item => ({ ...item, date: item.date
+			? String(item.date).trim()
+			: "" }))
 		: [];
   filteredOtherIncomeData = [...allOtherIncomeData];
   renderOtherIncomeTable();
@@ -16736,8 +16733,7 @@ function filterOtherIncomeTable() {
       `${item.description || ""}
        ${item.category || ""}
        ${item.refId || ""}
-       ${item.notes || ""}
-       ${item.method || ""}`
+       ${item.notes || ""}`
       .toLowerCase();
     const matchSearch = !keyword || text.includes(keyword);
     const matchCategory = f.category === "ALL" || f.category === "All Categories" || item.category === f.category;
@@ -16762,89 +16758,90 @@ function filterOtherIncomeTable() {
   renderOtherIncomeTable();
 }
 
+
 function renderOtherIncomeTable() {
   const tbody = document.getElementById("otherIncomeTableBody");
   if (!tbody) return;
+	
   tbody.innerHTML = "";
   if (!filteredOtherIncomeData.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" class="text-center py-10 text-muted">
+        <td colspan="8" class="text-center py-10 text-muted">
           No other income data
         </td>
       </tr>
     `;
+
     updateOtherIncomeTableInfo();
     renderOtherIncomePagination();
     return;
   }
+
   const start = (otherIncomeCurrentPage - 1) * otherIncomeRowsPerPage;
   const end = start + otherIncomeRowsPerPage;
   const rows = filteredOtherIncomeData.slice(start, end);
+
   rows.forEach(item => {
     tbody.innerHTML += `
       <tr class="border-b border-outline-variant hover:bg-outline-variant transition-colors">
         <td class="px-5 py-4 whitespace-nowrap">
           <p class="font-bold text-on-surface"> ${formatDate(item.date)} </p>
-          <p class="text-[10px] text-on-surface-variant mt-0.5"> ${item.refId} </p>
+          <p class="text-[10px] text-on-surface-variant mt-0.5"> ${item.refId || "-"} </p>
         </td>
         <td class="px-5 py-4 font-medium text-on-surface"> ${item.description || "-"} </td>
         <td class="px-5 py-4">
-          <span class="px-2 py-0.5 text-on-surface rounded-md text-xs uppercase tracking-widest font-headline font-bold tracking-[0.20em]">
-            ${item.category}
+          <span class="px-2 py-0.5 text-on-surface rounded-md text-xs uppercase tracking-widest font-bold">
+            ${item.category || "-"}
           </span>
         </td>
-        <td class="px-5 py-4 text-on-surface-variant text-center"> ${item.method} </td>
-        <td class="px-5 py-4 font-bold text-on-surface text-sm whitespace-nowra"> ${formatRupiah(item.amount)} </td>
-        <td class="px-5 py-4 text-on-surface text-center"> ${renderOtherIncomeStatus(item.status)} </td>
-				<td class="px-5 py-4 text-right">
-				  <div class="relative flex justify-end">
-				    <!-- ACTION MENU BUTTON -->
-				    <button type="button"
-				      onclick="toggleOtherIncomeActionMenu('${item.refId}')"
-				      class="w-9 h-9 flex items-center justify-center rounded-md text-on-surface-variant hover:bg-outline-variant hover:text-on-surface transition">
-				      <span class="material-symbols-outlined text-xl">
-				        more_vert
-				      </span>
-				    </button>
-				
-				    <!-- DROPDOWN MENU -->
-				    <div id="otherIncomeActionMenu-${item.refId}"
-  						class="hidden absolute right-0 top-full mt-1 z-[100] w-48 bg-background border border-outline-variant rounded-md shadow-lg overflow-hidden text-left">
-				      <!-- VIEW DETAIL -->
-				      <button type="button"
-				        onclick="closeOtherIncomeActionMenu(); viewOtherIncome('${item.refId}')"
-				        class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
-				        <span class="material-symbols-outlined text-lg">
-				          receipt_long
-				        </span>
-				        View Detail
-				      </button>
-				
-				      <!-- ATTACHMENT -->
-				      <button type="button"
-				        onclick="closeOtherIncomeActionMenu(); openOtherIncomeAttachment('${item.refId}')"
-				        class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
-				        <span class="material-symbols-outlined text-lg">
-				          attach_file
-				        </span>
-				        Attachment
-				      </button>
-		
-				      <div class="border-t border-outline-variant"></div>
+        <td class="px-5 py-4 text-right font-bold text-on-surface whitespace-nowrap"> ${formatRupiah(item.amount)} </td>
+        <td class="px-5 py-4 text-right text-emerald-700 font-bold whitespace-nowrap"> ${formatRupiah(item.paidAmount)} </td>
+        <td class="px-5 py-4 text-right text-on-surface-variant whitespace-nowrap"> ${formatRupiah(item.outstandingAmount)} </td>
+        <td class="px-5 py-4 text-center"> ${renderOtherIncomeStatus(item.status)} </td>
+        <td class="px-5 py-4 text-right">
+          <div class="relative flex justify-end">
+            <button type="button"
+              onclick="toggleOtherIncomeActionMenu('${item.refId}')"
+              class="w-9 h-9 flex items-center justify-center rounded-md text-on-surface-variant hover:bg-outline-variant hover:text-on-surface transition">
+              <span class="material-symbols-outlined text-xl">
+                more_vert
+              </span>
+            </button>
+
+            <div id="otherIncomeActionMenu-${item.refId}"
+              class="hidden absolute right-0 top-full mt-1 z-[100] w-48 bg-background border border-outline-variant rounded-md shadow-lg overflow-hidden text-left">
+              <button type="button"
+                onclick="closeOtherIncomeActionMenu(); viewOtherIncome('${item.refId}')"
+                class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
+                <span class="material-symbols-outlined text-lg">
+                  receipt_long
+                </span>
+                View Detail
+              </button>
+
+              <button type="button"
+                onclick="closeOtherIncomeActionMenu(); openOtherIncomeAttachment('${item.refId}')"
+                class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
+                <span class="material-symbols-outlined text-lg">
+                  attach_file
+                </span>
+                Attachment
+              </button>
+
+              <div class="border-t border-outline-variant"></div>
 							
-				      <!-- CHANGE STATUS -->
-				      <button type="button"
-				        onclick="closeOtherIncomeActionMenu(); editOtherIncomeStatus('${item.refId}')"
-				        class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
-				        <span class="material-symbols-outlined text-lg">
-				          edit
-				        </span>
-				        Change Status
-				      </button>
-				    </div>
-				  </div>
-				</td>
+              <button type="button"
+                onclick="closeOtherIncomeActionMenu(); editOtherIncomeStatus('${item.refId}')"
+                class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
+                <span class="material-symbols-outlined text-lg">
+                  edit
+                </span>
+                Change Status
+              </button>
+            </div>
+          </div>
+        </td>
       </tr>
     `;
   });
@@ -16852,18 +16849,23 @@ function renderOtherIncomeTable() {
   renderOtherIncomePagination();
 }
 
+
 function renderOtherIncomeStatus(status) {
   const map = {
+    Draft: { color: "gray-600" },
     Paid: { color: "emerald-700" },
     Pending: { color: "blue-700" },
-    Void: { color: "error" },
-    Cancelled: { color: "error" }
+    Void: { color: "error" }
   };
+
   const config = map[status] || map.Pending;
+
   return `
     <div class="flex items-center gap-1.5 text-${config.color}">
       <span class="w-1.5 h-1.5 rounded-md bg-${config.color}"></span>
-      <span class="font-bold text-[9px] uppercase tracking-wide"> ${status} </span>
+      <span class="font-bold text-[9px] uppercase tracking-wide">
+        ${status}
+      </span>
     </div>
   `;
 }
@@ -16871,32 +16873,22 @@ function renderOtherIncomeStatus(status) {
 function renderOtherIncomePagination() {
   const wrapper = document.getElementById("otherIncomePagination");
   if (!wrapper) return;
-	
-  wrapper.innerHTML = "";
-  const totalPages = Math.ceil(filteredOtherIncomeData.length / otherIncomeRowsPerPage);
-  wrapper.innerHTML += `
-    <button onclick="changeOtherIncomePage(-1)"
-      class="w-8 h-8 rounded-md flex items-center justify-center transition-colors">
 
+  const totalPages = Math.ceil( filteredOtherIncomeData.length / otherIncomeRowsPerPage );
+  wrapper.innerHTML = `
+    <button
+      onclick="changeOtherIncomePage(-1)"
+      ${otherIncomeCurrentPage <= 1 ? "disabled" : ""}
+      class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
       <span class="material-symbols-outlined text-sm">
         chevron_left
       </span>
     </button>
-  `;
-  for (let i = 1; i <= totalPages; i++) {
-    wrapper.innerHTML += `
-      <button onclick="goToOtherIncomePage(${i})"
-        class=" w-8 h-8 rounded-md flex items-center justify-center text-xs font-bold
-          ${i === otherIncomeCurrentPage
-            ? "text-on-surface"
-            : "text-on-surface-variant hover:text-on-surface"}">
-        ${i}
-      </button>
-    `;
-  }
-  wrapper.innerHTML += `
-    <button onclick="changeOtherIncomePage(1)"
-      class="w-8 h-8 rounded-md flex items-center justify-center transition-colors">
+
+    <button
+      onclick="changeOtherIncomePage(1)"
+      ${otherIncomeCurrentPage >= totalPages ? "disabled" : ""}
+      class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
       <span class="material-symbols-outlined text-sm">
         chevron_right
       </span>
