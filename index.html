@@ -3732,7 +3732,6 @@
         </p>
       </div>
     </div>
-
     <!-- Tier 3 -->
     <div class="flex items-center gap-3 p-3 rounded-md bg-background border border-outline-variant">
       <div class="w-1.5 h-10 bg-amber-500 rounded-md"></div>
@@ -3762,15 +3761,10 @@
           IDR 0
         </p>
       </div>
-
     </div>
-
-
     <!-- Tier 5 -->
     <div class="flex items-center gap-3 p-3 rounded-md bottom-theme border border-outline-variant">
-
       <div class="w-1.5 h-10 bg-primary rounded-md shadow-[0_0_10px_rgba(245,158,11,0.35)]"></div>
-
       <div>
         <p id="tier_label_5"
           class="text-[10px] font-bold text-on-surface-variant uppercase">
@@ -3782,14 +3776,10 @@
           IDR 0
         </p>
       </div>
-
     </div>
-
   </footer>
-
   </main>
   </div>
-
 </template>
 
 
@@ -9735,27 +9725,28 @@
 					</div>
 					<!-- Comprehensive Table -->
 					<div class="custom-scrollbar overflow-x-auto">
-						<table class="w-full text-left border-collapse min-w-[900px]">
-							<thead>
-								<tr class="border-b border-outline-variant text-muted text-sm lg:text-base font-medium headline-font uppercase tracking-widest">
-									<th class="px-5 py-4 whitespace-nowrap">Date &amp; Ref#</th>
-									<th class="px-5 py-4">Description</th>
-									<th class="px-5 py-4">Category</th>
-									<th class="px-5 py-4 text-center">Method</th>
-									<th class="px-5 py-4">Amount</th>
-									<th class="px-5 py-4 text-center">Status</th>
-									<th class="px-5 py-4 text-right">Actions</th>
-								</tr>
-							</thead>
-							
-							<tbody id="otherIncomeTableBody" class="text-xs lg:text-md">
-								<tr>
-									<td colspan="7" class="text-center text-muted ">
-										Loading...
-									</td>
-								</tr>
-							</tbody>
-						</table>
+					  <table class="w-full text-left border-collapse min-w-[1000px]">
+					    <thead>
+					      <tr class="border-b border-outline-variant text-muted text-sm lg:text-base font-medium headline-font uppercase tracking-widest">
+					        <th class="px-5 py-4 whitespace-nowrap">Date &amp; Ref#</th>
+					        <th class="px-5 py-4">Description</th>
+					        <th class="px-5 py-4">Category</th>
+					        <th class="px-5 py-4 text-right">Total Amount</th>
+					        <th class="px-5 py-4 text-right">Paid Amount</th>
+					        <th class="px-5 py-4 text-right">Outstanding</th>
+					        <th class="px-5 py-4 text-center">Status</th>
+					        <th class="px-5 py-4 text-right">Actions</th>
+					      </tr>
+					    </thead>
+					
+					    <tbody id="otherIncomeTableBody" class="text-xs lg:text-md">
+					      <tr>
+					        <td colspan="8" class="text-center text-muted">
+					          Loading...
+					        </td>
+					      </tr>
+					    </tbody>
+					  </table>
 					</div>
 					<!-- Footer / Pagination -->
 					<div class="p-5 border-t border-outline-variant flex items-center justify-between">
