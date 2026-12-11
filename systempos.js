@@ -17277,16 +17277,16 @@ window.submitOtherIncomePayment = async function () {
 
 		// CALL RPC
 		const { data, error } = await supabaseClient.rpc(
-			"pay_other_income",
-			{
-				p_refid: currentOtherIncomePaymentRef,
-				p_payment_date: paymentDate,
-				p_payment_method: paymentMethod,
-				p_amount: amount,
-				p_reference_no: referenceNo || null,
-				p_note: notes || null,
-				p_session_id: sessionId
-			}
+		    "pay_other_income",
+		    {
+		        p_refid: currentOtherIncomePaymentRef,
+		        p_payment_date: paymentDate,
+		        p_payment_method: paymentMethod,
+		        p_amount: amount,
+		        p_session_id: sessionId,
+		        p_reference_no: referenceNo || null,
+		        p_note: notes || null
+		    }
 		);
 		if (error) throw error;
 		if (!data || data.success !== true) { throw new Error(data?.message || "Pembayaran gagal diproses."); }
