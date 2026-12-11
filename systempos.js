@@ -16828,6 +16828,18 @@ function renderOtherIncomeTable() {
                 </span>
                 Attachment
               </button>
+							
+							${String(item.status).toUpperCase() === "PENDING" &&
+							  Number(item.outstandingAmount) > 0 ? `
+							  <button type="button"
+							    onclick="closeOtherIncomeActionMenu(); openOtherIncomePaymentModal('${item.refId}')"
+							    class="w-full px-4 py-3 flex items-center gap-3 text-sm text-emerald-700 hover:bg-outline-variant transition">
+							    <span class="material-symbols-outlined text-lg">
+							      payments
+							    </span>
+							    Pay
+							  </button>
+							` : ""}
 
               <div class="border-t border-outline-variant"></div>
 							
@@ -17184,8 +17196,30 @@ function closeOtherIncomeAttachmentModal() {
 	modal.classList.remove("flex");
 
 	clearOtherIncomeAttachmentFile();
-
 	selectedOtherIncomeAttachment = null;
+}
+
+
+let currentOtherIncomePaymentRef = null;
+// OPEN PAYMENT MODAL
+function openOtherIncomePaymentModal(refId) {
+    const modal = document.getElementById("otherincomepaymentmodal");
+    if (!modal) return;
+
+    currentOtherIncomePaymentRef = refId;
+
+    // Display reference ID
+    document.getElementById("otherIncomePaymentRef").textContent = refId;
+    modal.classList.remove("hidden");
+}
+
+// CLOSE PAYMENT MODAL
+function closeOtherIncomePaymentModal() {
+    const modal = document.getElementById("otherincomepaymentmodal");
+    if (!modal) return;
+
+    modal.classList.add("hidden");
+    currentOtherIncomePaymentRef = null;
 }
 
 function editOtherIncomeStatus(refId) {
