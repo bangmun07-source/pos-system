@@ -11213,6 +11213,183 @@
 					</div>
 				</div>
 			</div> 
+		 	<!-- POPUP OTHER INCOME PAYMENT -->
+			<div id="otherincomepaymentmodal"
+				class="fixed inset-0 bg-background/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+					<div class="bg-background w-full max-w-xl rounded-md shadow-xl border border-outline-variant overflow-hidden">
+						<!-- HEADER -->
+						<div class="px-6 py-5 border-b border-outline-variant flex items-center justify-between">
+							<div>
+								<h2 class="text-lg font-bold text-on-surface">
+									Other Income Payment
+								</h2>
+								<p class="text-sm text-on-surface-variant mt-1">
+									Record incoming payment
+								</p>
+							</div>
+			
+							<button type="button"
+								onclick="closeOtherIncomePaymentModal()"
+								class="w-9 h-9 flex items-center justify-center rounded-md hover:bg-outline-variant text-on-surface-variant">
+								<span class="material-symbols-outlined">close</span>
+							</button>
+						</div>
+						<!-- BODY -->
+						<div class="p-6 space-y-5">
+							<!-- INCOME INFORMATION -->
+							<div class="grid grid-cols-2 gap-4">
+								<div>
+									<label class="block text-xs font-bold text-on-surface-variant mb-1">
+										Reference ID
+									</label>
+									<p id="otherIncomePaymentRef"
+										class="text-sm font-bold text-on-surface">
+										-
+									</p>
+								</div>
+			
+								<div>
+									<label class="block text-xs font-bold text-on-surface-variant mb-1">
+										Description
+									</label>
+									<p id="otherIncomePaymentDescription"
+										class="text-sm font-medium text-on-surface">
+										-
+									</p>
+								</div>
+							</div>
+							<!-- PAYMENT SUMMARY -->
+							<div class="grid grid-cols-3 gap-3 p-4 rounded-md bg-surface-container">
+								<div>
+									<p class="text-[11px] text-on-surface-variant">Total Amount</p>
+									<p id="otherIncomePaymentTotal"
+										class="text-sm font-bold text-on-surface mt-1">
+										Rp0
+									</p>
+								</div>
+			
+								<div>
+									<p class="text-[11px] text-on-surface-variant">Paid</p>
+									<p id="otherIncomePaymentPaid"
+										class="text-sm font-bold text-emerald-700 mt-1">
+										Rp0
+									</p>
+								</div>
+			
+								<div>
+									<p class="text-[11px] text-on-surface-variant">Outstanding</p>
+									<p id="otherIncomePaymentOutstanding"
+										class="text-sm font-bold text-on-surface mt-1">
+										Rp0
+									</p>
+								</div>
+							</div>
+			
+							<div class="border-t border-outline-variant"></div>
+							
+							<!-- PAYMENT DATE -->
+							<div>
+								<label for="otherIncomePaymentDate"
+									class="block text-sm font-semibold text-on-surface mb-2">
+									Payment Date <span class="text-error">*</span>
+								</label>
+			
+								<input type="date"
+									id="otherIncomePaymentDate"
+									class="w-full px-3 py-2.5 rounded-md border border-outline-variant bg-background text-on-surface outline-none focus:border-primary">
+							</div>
+							<!-- PAYMENT AMOUNT -->
+							<div>
+								<label for="otherIncomePaymentAmount"
+									class="block text-sm font-semibold text-on-surface mb-2">
+									Payment Amount <span class="text-error">*</span>
+								</label>
+			
+								<input type="number"
+									id="otherIncomePaymentAmount"
+									min="1"
+									step="1"
+									placeholder="Enter payment amount"
+									class="w-full px-3 py-2.5 rounded-md border border-outline-variant bg-background text-on-surface outline-none focus:border-primary">
+			
+								<p class="text-xs text-on-surface-variant mt-1">
+									Payment can be made partially.
+								</p>
+							</div>
+							<!-- PAYMENT METHOD -->
+							<div>
+								<label for="otherIncomePaymentMethod"
+									class="block text-sm font-semibold text-on-surface mb-2">
+									Payment Method <span class="text-error">*</span>
+								</label>
+			
+								<select id="otherIncomePaymentMethod"
+									class="w-full px-3 py-2.5 rounded-md border border-outline-variant bg-background text-on-surface outline-none focus:border-primary">
+									<option value="">Select Payment Method</option>
+									<option value="CASH">Cash</option>
+									<option value="BANK">Bank Transfer</option>
+									<option value="QRIS">QRIS</option>
+								</select>
+							</div>
+							<!-- REFERENCE NUMBER -->
+							<div>
+								<label for="otherIncomePaymentReference"
+									class="block text-sm font-semibold text-on-surface mb-2">
+									Reference Number
+								</label>
+			
+								<input type="text"
+									id="otherIncomePaymentReference"
+									placeholder="Enter transaction reference number"
+									class="w-full px-3 py-2.5 rounded-md border border-outline-variant bg-background text-on-surface outline-none focus:border-primary">
+							</div>
+							<!-- PAYMENT PROOF -->
+							<div>
+								<label for="otherIncomePaymentProof"
+									class="block text-sm font-semibold text-on-surface mb-2">
+									Payment Proof
+								</label>
+			
+								<input type="file"
+									id="otherIncomePaymentProof"
+									accept=".jpg,.jpeg,.png,.webp,.pdf"
+									class="w-full text-sm text-on-surface-variant file:mr-3 file:px-4 file:py-2 file:rounded-md file:border-0 file:bg-surface-container file:text-on-surface file:font-semibold">
+			
+								<p class="text-xs text-on-surface-variant mt-1">
+									JPG, PNG, WEBP, or PDF.
+								</p>
+							</div>
+			
+							<!-- NOTES -->
+							<div>
+								<label for="otherIncomePaymentNotes"
+									class="block text-sm font-semibold text-on-surface mb-2">
+									Notes
+								</label>
+			
+								<textarea id="otherIncomePaymentNotes"
+									rows="3"
+									placeholder="Additional payment notes..."
+									class="w-full px-3 py-2.5 rounded-md border border-outline-variant bg-background text-on-surface outline-none focus:border-primary resize-none"></textarea>
+							</div>
+						</div>
+						<!-- FOOTER -->
+						<div class="px-6 py-4 border-t border-outline-variant flex justify-end gap-3">
+							<button type="button"
+								onclick="closeOtherIncomePaymentModal()"
+								class="px-5 py-2.5 rounded-md border border-outline-variant text-on-surface font-semibold hover:bg-outline-variant transition">
+								Cancel
+							</button>
+			
+							<button type="button"
+								id="submitOtherIncomePayment"
+								onclick="submitOtherIncomePayment()"
+								class="px-5 py-2.5 rounded-md bg-primary text-on-primary font-semibold hover:opacity-90 transition">
+								Save Payment
+							</button>
+						</div>
+					</div>
+				</div>
 		</div>
 	</div>
 </template>
