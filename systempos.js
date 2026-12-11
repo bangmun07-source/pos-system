@@ -17251,6 +17251,59 @@ function closeOtherIncomePaymentModal() {
 	currentOtherIncomePaymentRef = null;
 }
 
+// SUBMIT OTHER INCOME PAYMENT
+window.submitOtherIncomePayment = async function () {
+	try {
+		if (!currentOtherIncomePaymentRef) { showToast("Data Other Income tidak ditemukan.", "error"); return; }
+
+		const paymentDate = document.getElementById("otherIncomePaymentDate").value;
+		const paymentMethod = document.getElementById("otherIncomePaymentMethod").value;
+		const amountInput = document.getElementById("otherIncomePaymentAmount").value;
+		const referenceNo = document.getElementById("otherIncomePaymentReference").value.trim();
+		const notes = document.getElementById("otherIncomePaymentNotes").value.trim();
+		// PARSE AMOUNT
+		const amount = Number(String(amountInput).replace(/\D/g, ""));
+		if (!paymentDate) { showToast("Tanggal pembayaran wajib diisi.", "error"); return; }
+		if (!amount || amount <= 0) { showToast("Nominal pembayaran harus lebih besar dari 0.", "error"); return; }
+
+		const item = allOtherIncomeData.find(x => String(x.refId) === String(currentOtherIncomePaymentRef));
+		if (!item) { showToast("Data Other Income tidak ditemukan.", "error"); return; }
+
+		const outstanding = Number(item.outstandingAmount ?? (Number(item.amount || 0) - Number(item.paidAmount || 0)));
+		if (amount > outstanding) { showToast( `Nominal melebihi outstanding ${formatRupiah(outstanding)}.`, "error" ); return; }
+
+		const sessionId = localStorage.getItem("pos_session_id");
+		if (!sessionId) { showToast("Session tidak ditemukan. Silakan login kembali.", "error"); return; }
+
+		// CALL RPC
+		const { data, error } = await supabaseClient.rpc(
+			"pay_other_income",
+			{
+				p_refid: currentOtherIncomePaymentRef,
+				p_payment_date: paymentDate,
+				p_payment_method: paymentMethod,
+				p_amount: amount,
+				p_reference_no: referenceNo || null,
+				p_note: notes || null,
+				p_session_id: sessionId
+			}
+		);
+		if (error) throw error;
+		if (!data || data.success !== true) { throw new Error(data?.message || "Pembayaran gagal diproses."); }
+		// CLOSE MODAL
+		closeOtherIncomePaymentModal();
+
+		// REFRESH DATA
+		await loadOtherIncomeDashboard();
+		showToast( data.message || "Pembayaran Other Income berhasil disimpan.", "success" );
+
+	} catch (error) {
+		console.error("Submit Other Income Payment Error:", error);
+		showToast( error.message || "Gagal menyimpan pembayaran Other Income.", "error" );
+	}
+};
+
+
 function editOtherIncomeStatus(refId) {
 	const item = allOtherIncomeData.find(x => x.refId === refId);
 	if (!item) { showToast("Data tidak ditemukan", "error"); return; }
