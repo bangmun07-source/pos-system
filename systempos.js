@@ -15483,6 +15483,13 @@ function getCurrentMonthKey() {
 let expenseData = [];
 function renderExpenseTable(data) {
   expenseData = data;
+	console.table(data.map(item => ({
+    refId: item.refId,
+    amount: item.amount,
+    paid: item.paid,
+    outstanding: item.outstanding,
+    status: item.status
+})));
   const table = document.getElementById("expenseTableBody");
   if (!table) return;
 
@@ -15507,9 +15514,9 @@ function renderExpenseTable(data) {
     const status = String(item.status || "").toUpperCase();
     const statusColor =
       status === "PAID"
-        ? "text-on-surface"
+        ? "text-green-700"
         : status === "PENDING"
-        ? "text-secondary"
+        ? "text-blue-700"
         : status === "VOID"
         ? "text-error"
         : "text-muted";
