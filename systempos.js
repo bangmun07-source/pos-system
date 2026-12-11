@@ -15206,7 +15206,36 @@ async function loadExpenseDashboard() {
   }
 
   try {
-    const data = await getExpenseDashboardRPC(filter);
+    const sessionId = localStorage.getItem("pos_session_id");
+		const branchId = filter.branch || "ALL";
+		
+		const { data: result, error } = await supabaseClient.rpc(
+		  "get_expense_dashboard",
+		  {
+		    p_session_id: sessionId,
+		    p_branch_id: branchId,
+		    p_status: filter.status === "All Status"
+		      ? "ALL"
+		      : filter.status || "ALL",
+		    p_category: filter.category === "All Categories"
+		      ? "ALL"
+		      : filter.category || "ALL",
+		    p_keyword: filter.keyword || "",
+		    p_start: filter.startDate || null,
+		    p_end: filter.endDate || null
+		  }
+		);
+		
+		if (error) throw error;
+		
+		const data = result || {
+		  summary: {},
+		  expenses: [],
+		  otherIncome: [],
+		  categoryBreakdown: [],
+		  branches: [],
+		  budget: 0
+		};
     // CACHE
     state.expenseDashboardData = data;
     state.expenseDashboardFilter = filterKey;
