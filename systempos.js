@@ -17893,11 +17893,9 @@ async function loadOtherIncomeAssets() {
     );
 
     if (error) { select.innerHTML = '<option value="">Gagal memuat asset</option>'; return; }
-		
     select.innerHTML = '<option value="">Pilih Asset</option>';
 
     if (!data || data.length === 0) { select.innerHTML = '<option value="">Tidak ada asset aktif</option>'; return; }
-
     data.forEach(asset => {
       const option = document.createElement("option");
       option.value = asset.Asset_ID;
@@ -17912,49 +17910,63 @@ async function loadOtherIncomeAssets() {
   }
 }
 
+
 async function submitOtherIncome() {
   const now = new Date();
   const id = "OI-" + now.getTime() + "-" + Math.floor(Math.random() * 10000);
   const refId = id;
   const category = document.getElementById("otherIncomeCategory").value;
-  // ASSET ID
+
+  // ASSET ID — KHUSUS ASSET SALE
   let assetId = null;
+
   if (category === "Asset Sale") {
     assetId = document.getElementById("otherIncomeAsset")?.value || null;
-    if (!assetId) { showToast( "Silakan pilih asset yang akan dijual", "error" ); return; }
+    if (!assetId) {
+      showToast("Silakan pilih asset yang akan dijual", "error");
+      return;
+    }
   }
 
   const data = {
     id: id,
-    date: document.getElementById( "otherIncomeDate" ).value,
+    date: document.getElementById("otherIncomeDate").value,
     refId: refId,
-    description: document.getElementById( "otherIncomeDescription" ).value,
+    description: document.getElementById("otherIncomeDescription").value,
     category: category,
-    method: document.getElementById( "otherIncomeMethod" ).value,
-    amount: Number( document.getElementById( "otherIncomeAmount" ).value || 0 ),
-    status: document.getElementById("otherIncomeStatus").value,
-    branchId: document.getElementById( "otherIncomeBranch" ).value,
-    notes: document.getElementById( "otherIncomeNotes" ).value,
-    assetId: assetId
+    amount: Number( document.getElementById("otherIncomeAmount").value || 0 ),
+    branchId: document.getElementById("otherIncomeBranch").value,
+    notes: document.getElementById("otherIncomeNotes").value,
+    assetId: assetId,
+    attachmentPath: null
   };
 
   try {
     const res = await saveOtherIncomeRPC(data);
-    if ( res && res.success === false )  { throw new Error( res.message || "Gagal menyimpan Other Income" ); }
+    if (res && res.success === false) {
+      throw new Error(
+        res.message || "Gagal menyimpan Other Income"
+      );
+    }
 
-    document .getElementById( "addNewOtherIncomeWrapper" ) ?.remove();
+    document.getElementById("addNewOtherIncomeWrapper")?.remove();
+
     state.expenseDashboardData = null;
     state.expenseDashboardFilter = null;
     state.cashFlowData = null;
     state.cashFlowFilter = null;
-		state.accountingReportsData = null;
-		state.accountingReportsFilter = null;
+    state.accountingReportsData = null;
+    state.accountingReportsFilter = null;
+
     await loadExpenseDashboard();
 
-    showToast( "Other Income berhasil disimpan", "success" );
+    showToast("Other Income berhasil disimpan", "success");
 
   } catch (err) {
-    showToast( err?.message || "Gagal menyimpan Other Income", "error" );
+    showToast(
+      err?.message || "Gagal menyimpan Other Income",
+      "error"
+    );
   }
 }
 
