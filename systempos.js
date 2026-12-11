@@ -17199,27 +17199,56 @@ function closeOtherIncomeAttachmentModal() {
 	selectedOtherIncomeAttachment = null;
 }
 
-
 let currentOtherIncomePaymentRef = null;
 // OPEN PAYMENT MODAL
 function openOtherIncomePaymentModal(refId) {
-    const modal = document.getElementById("otherincomepaymentmodal");
-    if (!modal) return;
+	const modal = document.getElementById("otherincomepaymentmodal");
+	if (!modal) return;
+	// FIND DATA
+	const item = allOtherIncomeData.find(x => String(x.refId) === String(refId));
+	if (!item) { showToast("Data Other Income tidak ditemukan.", "error"); return; }
+	currentOtherIncomePaymentRef = refId;
+	// INCOME INFORMATION
+	document.getElementById("otherIncomePaymentRef").textContent = item.refId || "-";
+	document.getElementById("otherIncomePaymentDescription").textContent = item.description || "-";
+	document.getElementById("otherIncomePaymentCategory").textContent = item.category || "-";
+	document.getElementById("otherIncomePaymentStatus").textContent = String(item.status || "PENDING").toUpperCase();
+	// PAYMENT SUMMARY
+	const total = Number(item.amount || 0);
+	const paid = Number(item.paidAmount || 0);
+	const outstanding = Number(item.outstandingAmount ?? (total - paid));
 
-    currentOtherIncomePaymentRef = refId;
+	document.getElementById("otherIncomePaymentTotal").textContent = formatRupiah(total);
+	document.getElementById("otherIncomePaymentPaid").textContent = formatRupiah(paid);
+	document.getElementById("otherIncomePaymentOutstanding").textContent = formatRupiah(outstanding);
+	document.getElementById("otherIncomePaymentMaxAmount").textContent = formatRupiah(outstanding);
+	// PAYMENT DETAILS
+	const today = new Date();
+	const localDate = [
+		today.getFullYear(),
+		String(today.getMonth() + 1).padStart(2, "0"),
+		String(today.getDate()).padStart(2, "0")
+	].join("-");
 
-    // Display reference ID
-    document.getElementById("otherIncomePaymentRef").textContent = refId;
-    modal.classList.remove("hidden");
+	document.getElementById("otherIncomePaymentDate").value = localDate;
+	document.getElementById("otherIncomePaymentMethod").value = "CASH";
+	document.getElementById("otherIncomePaymentAmount").value = "";
+	document.getElementById("otherIncomePaymentReference").value = "";
+	document.getElementById("otherIncomePaymentNotes").value = "";
+	// SHOW MODAL
+	modal.classList.remove("hidden");
+	modal.classList.add("flex");
 }
 
 // CLOSE PAYMENT MODAL
 function closeOtherIncomePaymentModal() {
-    const modal = document.getElementById("otherincomepaymentmodal");
-    if (!modal) return;
+	const modal = document.getElementById("otherincomepaymentmodal");
+	if (!modal) return;
 
-    modal.classList.add("hidden");
-    currentOtherIncomePaymentRef = null;
+	modal.classList.add("hidden");
+	modal.classList.remove("flex");
+
+	currentOtherIncomePaymentRef = null;
 }
 
 function editOtherIncomeStatus(refId) {
