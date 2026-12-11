@@ -16833,7 +16833,7 @@ function renderOtherIncomeTable() {
 							  Number(item.outstandingAmount) > 0 ? `
 							  <button type="button"
 							    onclick="closeOtherIncomeActionMenu(); openOtherIncomePaymentModal('${item.refId}')"
-							    class="w-full px-4 py-3 flex items-center gap-3 text-sm text-emerald-700 hover:bg-outline-variant transition">
+							    class="w-full px-4 py-3 flex items-center gap-3 text-sm text-on-surface hover:bg-outline-variant transition">
 							    <span class="material-symbols-outlined text-lg">
 							      payments
 							    </span>
