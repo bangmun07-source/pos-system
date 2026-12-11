@@ -17052,19 +17052,15 @@ async function viewOtherIncome(refId) {
 	modal.classList.add("flex");
 
 	// GET OTHER INCOME ID
-	const { data: income, error: incomeError } = await supabaseClient
-		.from("Other_Income")
-		.select("ID")
-		.eq("RefId", refId)
-		.maybeSingle();
-
-	if (incomeError || !income) {
-		console.error("Get Other Income ID Error:", incomeError);
+	const incomeId = item.id || item.ID;
+	
+	if (!incomeId) {
+		console.error("Other Income ID tidak ditemukan:", item);
 
 		document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
 			<tr>
 				<td colspan="5" class="px-4 py-8 text-center text-red-500">
-					Failed to load income data
+						Income ID not found
 				</td>
 			</tr>
 		`;
@@ -17073,13 +17069,12 @@ async function viewOtherIncome(refId) {
 
 	// GET PAYMENT HISTORY
 	const sessionId = localStorage.getItem("pos_session_id");
-	
 	const { data: payments, error: paymentError } = await supabaseClient
 		.rpc("get_other_income_payment_history", {
-			p_other_income_id: income.ID,
+			p_other_income_id: incomeId,
 			p_session_id: sessionId
 		});
-	
+
 	if (paymentError) {
 		console.error("Get Other Income Payments Error:", paymentError);
 		document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
