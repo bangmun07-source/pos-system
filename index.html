@@ -10797,188 +10797,308 @@
 
 			<!-- OTHER INCOME DETAIL MODAL -->
 			<div id="other-income-detail-modal"
-				class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
-				<div class="w-full max-w-2xl max-h-[90vh] bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col">
-					<!-- HEADER -->
-					<div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
-						<div class="flex items-center gap-3">
-							<div class="main-icon-box">
-								<span class="material-symbols-outlined text-3xl">receipt_long</span>
-							</div>
-		
-							<div>
-								<h2 class="text-lg font-bold font-headline text-foreground">
-									Other Income Detail
-								</h2>
-							</div>
-						</div>
-		
-						<button type="button"
-							onclick="closeOtherIncomeDetailModal()"
-							class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground transition">
-							<span class="material-symbols-outlined">close</span>
-						</button>
-					</div>
-					<!-- CONTENT -->
-					<div class="p-5 space-y-5 overflow-y-auto custom-scrollbar">
-						<section>
-							<div class="pb-3 border-b border-outline-variant mb-4">
-								<h3 class="text-sm font-semibold text-foreground">
-									Income Information
-								</h3>
-								<p class="text-xs text-muted mt-1">
-									Income identity and transaction details
-								</p>
-							</div>
-		
-							<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-								<!-- REFERENCE ID -->
-								<div class="sm:col-span-3">
-									<label class="block text-xs text-muted mb-2">Reference ID</label>
-									<div id="otherIncomeDetailRef"
-										class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground break-all">
-										-
-									</div>
-								</div>
-								<!-- DATE -->
-								<div>
-									<label class="block text-xs text-muted mb-2">Date</label>
-									<div id="otherIncomeDetailDate"
-										class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
-										-
-									</div>
-								</div>
-								<!-- CATEGORY -->
-								<div>
-									<label class="block text-xs text-muted mb-2">Category</label>
-									<div id="otherIncomeDetailCategory"
-										class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
-										-
-									</div>
-								</div>
-								<!-- PAYMENT METHOD -->
-								<div>
-									<label class="block text-xs text-muted mb-2">Payment Method</label>
-									<div id="otherIncomeDetailMethod"
-										class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
-										-
-									</div>
-								</div>
-								<!-- STATUS -->
-								<div class="sm:col-span-3">
-									<label class="block text-xs text-muted mb-2">Status</label>
-									<div id="otherIncomeDetailStatus"
-										class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
-										-
-									</div>
-								</div>
-							</div>
-						</section>
-						<!-- DESCRIPTION -->
-						<section>
-							<div class="pb-3 border-b border-outline-variant mb-4">
-								<h3 class="text-sm font-semibold text-foreground">
-									Description
-								</h3>
-								<p class="text-xs text-muted mt-1">
-									Additional information about this income
-								</p>
-							</div>
-		
-							<div id="otherIncomeDetailDescription"
-								class="min-h-20 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground whitespace-pre-wrap break-words">
-								-
-							</div>
-						</section>
-						<!-- NOTES -->
-						<section>
-							<div class="pb-3 border-b border-outline-variant mb-4">
-								<h3 class="text-sm font-semibold text-foreground">
-									Notes
-								</h3>
-								<p class="text-xs text-muted mt-1">
-									Additional transaction notes
-								</p>
-							</div>
-		
-							<div id="otherIncomeDetailNotes"
-								class="min-h-20 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground whitespace-pre-wrap break-words">
-								-
-							</div>
-						</section>
-						<!-- INCOME AMOUNT -->
-						<section>
-							<div class="pb-3 border-b border-outline-variant mb-4">
-								<h3 class="text-sm font-semibold text-foreground">
-									Income Amount
-								</h3>
-								<p class="text-xs text-muted mt-1">
-									Total recorded income
-								</p>
-							</div>
-		
-							<div class="border border-outline-variant rounded-md p-5 flex items-center justify-between">
-								<div>
-									<p class="text-xs text-muted">
-										Total Income
-									</p>
-		
-									<h2 id="otherIncomeDetailAmount"
-										class="text-2xl sm:text-3xl font-bold text-foreground mt-2">
-										Rp0
-									</h2>
-								</div>
-		
-								<div class="main-icon-box">
-									<span class="material-symbols-outlined text-3xl">payments</span>
-								</div>
-							</div>
-						</section>
-						<!-- ASSET SALE INFORMATION -->
-						<section id="otherIncomeAssetSaleSection" class="hidden">
-							<div class="pb-3 border-b border-outline-variant mb-4">
-								<h3 class="text-sm font-semibold text-foreground">
-									Asset Sale Information
-								</h3>
-								<p class="text-xs text-muted mt-1">
-									Asset valuation and sale result
-								</p>
-							</div>
-					
-							<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-								<!-- ASSET BOOK VALUE -->
-								<div>
-									<label class="block text-xs text-muted mb-2">
-										Asset Book Value
-									</label>
-									<div id="otherIncomeDetailBookValue"
-										class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold text-foreground">
-											Rp0
-									</div>
-								</div>
-								<!-- GAIN / LOSS -->
-								<div>
-									<label class="block text-xs text-muted mb-2">
-										Gain / Loss
-									</label>
-									<div id="otherIncomeDetailGainLoss"
-										class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold">
-											Rp0
-									</div>
-								</div>
-							</div>
-						</section>
-					</div>
-					<!-- FOOTER -->
-					<div class="p-5 border-t border-outline-variant flex items-center justify-end shrink-0">
-						<button type="button"
-							onclick="closeOtherIncomeDetailModal()"
-							class="h-10 px-4 text-sm font-medium text-muted hover:text-foreground transition">
-							Close
-						</button>
-					</div>
-				</div>
+			  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
+			  <div class="w-full max-w-5xl max-h-[90vh] bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col">
+			    <!-- HEADER -->
+			    <div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+			      <div class="flex items-center gap-3">
+			        <div class="main-icon-box">
+			          <span class="material-symbols-outlined text-3xl">receipt_long</span>
+			        </div>
+			
+			        <div>
+			          <h2 class="text-lg font-bold font-headline text-foreground">
+			            Other Income Detail
+			          </h2>
+			          <p class="text-xs text-muted mt-1">
+			            Income information and payment history
+			          </p>
+			        </div>
+			      </div>
+			
+			      <button type="button"
+			        onclick="closeOtherIncomeDetailModal()"
+			        class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground transition">
+			        <span class="material-symbols-outlined">close</span>
+			      </button>
+			    </div>
+			    <!-- CONTENT -->
+			    <div class="p-5 space-y-5 overflow-y-auto custom-scrollbar">
+			      <!-- INCOME INFORMATION -->
+			      <section>
+			        <div class="pb-3 border-b border-outline-variant mb-4">
+			          <h3 class="text-sm font-semibold text-foreground">
+			            Income Information
+			          </h3>
+			          <p class="text-xs text-muted mt-1">
+			            Income identity and transaction details
+			          </p>
+			        </div>
+							
+			        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+			          <!-- REFERENCE ID -->
+			          <div class="md:col-span-3">
+			            <label class="block text-xs text-muted mb-2">Reference ID</label>
+			            <div id="otherIncomeDetailRef"
+			              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground break-all">
+			              -
+			            </div>
+			          </div>
+			          <!-- DATE -->
+			          <div>
+			            <label class="block text-xs text-muted mb-2">Date</label>
+			            <div id="otherIncomeDetailDate"
+			              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+			              -
+			            </div>
+			          </div>
+			          <!-- CATEGORY -->
+			          <div>
+			            <label class="block text-xs text-muted mb-2">Category</label>
+			            <div id="otherIncomeDetailCategory"
+			              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+			              -
+			            </div>
+			          </div>
+			          <!-- PAYMENT METHOD -->
+			          <div>
+			            <label class="block text-xs text-muted mb-2">Payment Method</label>
+			            <div id="otherIncomeDetailMethod"
+			              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+			              -
+			            </div>
+			          </div>
+			          <!-- STATUS -->
+			          <div class="md:col-span-3">
+			            <label class="block text-xs text-muted mb-2">Status</label>
+			            <div id="otherIncomeDetailStatus"
+			              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+			              -
+			            </div>
+			          </div>
+			        </div>
+			      </section>
+			      <!-- DESCRIPTION -->
+			      <section>
+			        <div class="pb-3 border-b border-outline-variant mb-4">
+			          <h3 class="text-sm font-semibold text-foreground">
+			            Description
+			          </h3>
+			          <p class="text-xs text-muted mt-1">
+			            Additional information about this income
+			          </p>
+			        </div>
+			
+			        <div id="otherIncomeDetailDescription"
+			          class="min-h-20 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground whitespace-pre-wrap break-words">
+			          -
+			        </div>
+			      </section>
+			      <!-- NOTES -->
+			      <section>
+			        <div class="pb-3 border-b border-outline-variant mb-4">
+			          <h3 class="text-sm font-semibold text-foreground">
+			            Notes
+			          </h3>
+			          <p class="text-xs text-muted mt-1">
+			            Additional transaction notes
+			          </p>
+			        </div>
+			
+			        <div id="otherIncomeDetailNotes"
+			          class="min-h-20 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground whitespace-pre-wrap break-words">
+			          -
+			        </div>
+			      </section>
+			      <!-- INCOME SUMMARY -->
+			      <section>
+			        <div class="pb-3 border-b border-outline-variant mb-4">
+			          <h3 class="text-sm font-semibold text-foreground">
+			            Income Summary
+			          </h3>
+			          <p class="text-xs text-muted mt-1">
+			            Summary of recorded income and outstanding balance
+			          </p>
+			        </div>
+			        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+			          <!-- ORIGINAL AMOUNT -->
+			          <div class="border border-outline-variant rounded-md p-4">
+			            <p class="text-xs text-muted">Total Income</p>
+			            <p id="otherIncomeDetailAmount"
+			              class="text-xl font-semibold text-foreground mt-2">
+			              Rp0
+			            </p>
+			          </div>
+			
+			          <!-- TOTAL PAID -->
+			          <div class="border border-outline-variant rounded-md p-4">
+			            <p class="text-xs text-muted">Total Received</p>
+			            <p id="otherIncomeDetailPaid"
+			              class="text-xl font-semibold text-foreground mt-2">
+			              Rp0
+			            </p>
+			          </div>
+			          <!-- OUTSTANDING -->
+			          <div class="border border-outline-variant rounded-md p-4">
+			            <p class="text-xs text-muted">Outstanding</p>
+			            <p id="otherIncomeDetailOutstanding"
+			              class="text-xl font-semibold text-foreground mt-2">
+			              Rp0
+			            </p>
+			          </div>
+			        </div>
+			      </section>
+			      <!-- ASSET SALE INFORMATION -->
+			      <section id="otherIncomeAssetSaleSection" class="hidden">
+			        <div class="pb-3 border-b border-outline-variant mb-4">
+			          <h3 class="text-sm font-semibold text-foreground">
+			            Asset Sale Information
+			          </h3>
+			          <p class="text-xs text-muted mt-1">
+			            Asset valuation and sale result
+			          </p>
+			        </div>
+			
+			        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+			          <!-- ASSET BOOK VALUE -->
+			          <div>
+			            <label class="block text-xs text-muted mb-2">
+			              Asset Book Value
+			            </label>
+			            <div id="otherIncomeDetailBookValue"
+			              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold text-foreground">
+			              Rp0
+			            </div>
+			          </div>
+			
+			          <!-- GAIN / LOSS -->
+			          <div>
+			            <label class="block text-xs text-muted mb-2">
+			              Gain / Loss
+			            </label>
+			            <div id="otherIncomeDetailGainLoss"
+			              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold">
+			              Rp0
+			            </div>
+			          </div>
+			
+			        </div>
+			      </section>
+			      <!-- PAYMENT HISTORY -->
+			      <section>
+			        <div class="pb-3 border-b border-outline-variant mb-4">
+			          <h3 class="text-sm font-semibold text-foreground">
+			            Payment History
+			          </h3>
+			          <p class="text-xs text-muted mt-1">
+			            Records of received payments
+			          </p>
+			        </div>
+			
+			        <div class="overflow-x-auto custom-scrollbar border border-outline-variant rounded-md">
+			          <table class="w-full text-sm whitespace-nowrap">
+			            <thead>
+			              <tr class="border-b border-outline-variant uppercase tracking-wider text-muted text-xs">
+			                <th class="px-4 py-3 text-left">Date</th>
+			                <th class="px-4 py-3 text-right">Amount</th>
+			                <th class="px-4 py-3 text-left">Method</th>
+			                <th class="px-4 py-3 text-left">Reference</th>
+			                <th class="px-4 py-3 text-center">Action</th>
+			              </tr>
+			            </thead>
+			
+			            <tbody id="otherIncomePaymentHistoryBody"
+			              class="divide-y divide-outline-variant">
+			              <tr>
+			                <td colspan="5"
+			                  class="px-4 py-8 text-center text-muted">
+			                  No payment history
+			                </td>
+			              </tr>
+			            </tbody>
+			          </table>
+			        </div>
+			        <!-- PAGINATION -->
+			        <div id="otherIncomePaymentHistoryPagination"
+			          class="flex items-center justify-between gap-3 p-3 border border-outline-variant border-t-0 rounded-b-md">
+			        </div>
+			        <!-- PAYMENT DETAIL -->
+			        <div id="otherIncomePaymentDetailContainer"
+			          class="hidden mt-4 p-4 border border-outline-variant rounded-md space-y-4">
+			          <div class="pb-3 border-b border-outline-variant">
+			            <h4 class="text-sm font-semibold text-foreground">
+			              Payment Information
+			            </h4>
+			            <p class="text-xs text-muted mt-1">
+			              Additional payment reference and transaction details
+			            </p>
+			          </div>
+			
+			          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+			            <!-- PAYMENT ID -->
+			            <div>
+			              <label class="block text-xs text-muted mb-2">Payment ID</label>
+			              <div id="otherIncomeDetailPaymentId"
+			                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground break-all">
+			                -
+			              </div>
+			            </div>
+			            <!-- REFERENCE NUMBER -->
+			            <div>
+			              <label class="block text-xs text-muted mb-2">Reference Number</label>
+			              <div id="otherIncomeDetailPaymentReference"
+			                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+			                -
+			              </div>
+			            </div>
+			            <!-- PAYMENT DATE -->
+			            <div>
+			              <label class="block text-xs text-muted mb-2">Payment Date</label>
+			              <div id="otherIncomeDetailPaymentDate"
+			                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+			                -
+			              </div>
+			            </div>
+			            <!-- PAYMENT METHOD -->
+			            <div>
+			              <label class="block text-xs text-muted mb-2">Payment Method</label>
+			              <div id="otherIncomeDetailPaymentMethod"
+			                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+			                -
+			              </div>
+			            </div>
+			            <!-- PAYMENT AMOUNT -->
+			            <div>
+			              <label class="block text-xs text-muted mb-2">Payment Amount</label>
+			              <div id="otherIncomeDetailPaymentAmount"
+			                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold text-foreground">
+			                Rp0
+			              </div>
+			            </div>
+			
+			            <!-- NOTE -->
+			            <div class="md:col-span-2">
+			              <label class="block text-xs text-muted mb-2">Note</label>
+			              <div id="otherIncomeDetailPaymentNote"
+			                class="min-h-20 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground whitespace-pre-wrap break-words">
+			                -
+			              </div>
+			            </div>
+			          </div>
+			        </div>
+			      </section>
+			    </div>
+			    <!-- FOOTER -->
+			    <div class="p-5 border-t border-outline-variant flex items-center justify-end shrink-0">
+			      <button type="button"
+			        onclick="closeOtherIncomeDetailModal()"
+			        class="h-10 px-4 text-sm font-medium text-muted hover:text-foreground transition">
+			        Close
+			      </button>
+			    </div>
+			  </div>
 			</div>
+
 			<!-- OTHER INCOME ATTACHMENT MODAL -->
 			<div id="other-income-attachment-modal"
 			  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto">
