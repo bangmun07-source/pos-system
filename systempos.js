@@ -15512,13 +15512,6 @@ function getCurrentMonthKey() {
 let expenseData = [];
 function renderExpenseTable(data) {
   expenseData = data;
-	console.table(data.map(item => ({
-    refId: item.refId,
-    amount: item.amount,
-    paid: item.paid,
-    outstanding: item.outstanding,
-    status: item.status
-})));
   const table = document.getElementById("expenseTableBody");
   if (!table) return;
 
