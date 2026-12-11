@@ -16986,27 +16986,38 @@ document.addEventListener("click", function(event) {
 
 window.addEventListener("scroll", closeOtherIncomeActionMenu, true);
 
-function viewOtherIncome(refId) {
+
+let otherIncomePaymentHistoryData = [];
+let otherIncomePaymentHistoryPage = 1;
+const otherIncomePaymentHistoryRowsPerPage = 10;
+
+async function viewOtherIncome(refId) {
 	const item = filteredOtherIncomeData.find(x => x.refId === refId);
 	if (!item) { showToast("Data tidak ditemukan", "error"); return; }
 
 	const modal = document.getElementById("other-income-detail-modal");
 	if (!modal) return;
 
+	// INCOME INFORMATION
 	document.getElementById("otherIncomeDetailRef").textContent = item.refId || "-";
 	document.getElementById("otherIncomeDetailDescription").textContent = item.description || "-";
 	document.getElementById("otherIncomeDetailCategory").textContent = item.category || "-";
-	document.getElementById("otherIncomeDetailAmount").textContent = formatRupiah(item.amount);
-	document.getElementById("otherIncomeDetailMethod").textContent = item.method || "-";
 	document.getElementById("otherIncomeDetailDate").textContent = formatDate(item.date);
 	document.getElementById("otherIncomeDetailNotes").textContent = item.notes || "-";
 	document.getElementById("otherIncomeDetailStatus").innerHTML = renderOtherIncomeStatus(item.status);
+
+	// INCOME SUMMARY
+	const totalIncome = Number(item.amount || 0);
+	document.getElementById("otherIncomeDetailAmount").textContent = formatRupiah(totalIncome);
+
+	document.getElementById("otherIncomeDetailPaid").textContent = "Rp0";
+	document.getElementById("otherIncomeDetailOutstanding").textContent = formatRupiah(totalIncome);
 
 	// ASSET SALE INFORMATION
 	const assetSaleSection = document.getElementById("otherIncomeAssetSaleSection");
 	const bookValueElement = document.getElementById("otherIncomeDetailBookValue");
 	const gainLossElement = document.getElementById("otherIncomeDetailGainLoss");
-	
+
 	if (item.category === "Asset Sale") {
 		const bookValue = Number(item.assetBookValue || 0);
 		const gainLoss = Number(item.gainLoss || 0);
@@ -17014,20 +17025,321 @@ function viewOtherIncome(refId) {
 		assetSaleSection.classList.remove("hidden");
 		bookValueElement.textContent = formatRupiah(bookValue);
 		gainLossElement.textContent = `${gainLoss >= 0 ? "Gain" : "Loss"}: ${formatRupiah(Math.abs(gainLoss))}`;
-		gainLossElement.className = `min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold ${ gainLoss >= 0 ? "text-green-600" : "text-red-600" }`;
+
+		gainLossElement.className =
+			`min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold ${
+				gainLoss >= 0 ? "text-green-600" : "text-red-600"
+			}`;
 	} else {
 		assetSaleSection.classList.add("hidden");
 	}
+
+	// RESET PAYMENT HISTORY
+	otherIncomePaymentHistoryData = [];
+	otherIncomePaymentHistoryPage = 1;
+
+	document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
+		<tr>
+			<td colspan="5" class="px-4 py-8 text-center text-muted">
+				Loading payment history...
+			</td>
+		</tr>
+	`;
+	document.getElementById("otherIncomePaymentHistoryPagination").innerHTML = "";
+	document.getElementById("otherIncomePaymentDetailContainer").classList.add("hidden");
+
 	modal.classList.remove("hidden");
 	modal.classList.add("flex");
+
+	// GET OTHER INCOME ID
+	const { data: income, error: incomeError } = await supabaseClient
+		.from("Other_Income")
+		.select("ID")
+		.eq("RefId", refId)
+		.maybeSingle();
+
+	if (incomeError || !income) {
+		console.error("Get Other Income ID Error:", incomeError);
+
+		document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
+			<tr>
+				<td colspan="5" class="px-4 py-8 text-center text-red-500">
+					Failed to load income data
+				</td>
+			</tr>
+		`;
+		return;
+	}
+
+	// GET PAYMENT HISTORY
+	const sessionId = localStorage.getItem("pos_session_id");
+	
+	const { data: payments, error: paymentError } = await supabaseClient
+		.rpc("get_other_income_payment_history", {
+			p_other_income_id: income.ID,
+			p_session_id: sessionId
+		});
+	
+	if (paymentError) {
+		console.error("Get Other Income Payments Error:", paymentError);
+		document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
+			<tr>
+				<td colspan="5" class="px-4 py-8 text-center text-red-500">
+					Failed to load payment history
+				</td>
+			</tr>
+		`;
+		return;
+	}
+
+	otherIncomePaymentHistoryData = payments || [];
+	// CALCULATE TOTAL RECEIVED & OUTSTANDING
+	const totalReceived = otherIncomePaymentHistoryData.reduce( (sum, payment) => sum + Number(payment.Amount || 0), 0 );
+	const outstanding = Math.max(0, totalIncome - totalReceived);
+	
+	document.getElementById("otherIncomeDetailPaid").textContent = formatRupiah(totalReceived);
+	document.getElementById("otherIncomeDetailOutstanding").textContent = formatRupiah(outstanding);
+
+	// RENDER PAYMENT HISTORY
+	renderOtherIncomePaymentHistory();
 }
 
+// HTML ESCAPE
+function escapeOtherIncomeHtml(value) {
+	return String(value ?? "-").replace(/[&<>"']/g, char => ({
+		"&": "&amp;",
+		"<": "&lt;",
+		">": "&gt;",
+		'"': "&quot;",
+		"'": "&#39;"
+	})[char]);
+}
+
+function renderOtherIncomePaymentHistory() {
+	const tbody = document.getElementById("otherIncomePaymentHistoryBody");
+	const pagination = document.getElementById("otherIncomePaymentHistoryPagination");
+
+	if (!tbody || !pagination) return;
+
+	const total = otherIncomePaymentHistoryData.length;
+	const totalPages = Math.ceil(total / otherIncomePaymentHistoryRowsPerPage);
+
+	if (!total) {
+		tbody.innerHTML = `
+			<tr>
+				<td colspan="5" class="px-4 py-8 text-center text-muted">
+					No payment history
+				</td>
+			</tr>
+		`;
+		pagination.innerHTML = "";
+		return;
+	}
+
+	const start = (otherIncomePaymentHistoryPage - 1) * otherIncomePaymentHistoryRowsPerPage;
+	const end = start + otherIncomePaymentHistoryRowsPerPage;
+	const pageData = otherIncomePaymentHistoryData.slice(start, end);
+
+	tbody.innerHTML = pageData.map(payment => `
+		<tr>
+			<td class="px-4 py-3">${formatDate(payment.Payment_Date)}</td>
+			<td class="px-4 py-3 text-right font-medium">${formatRupiah(payment.Amount)}</td>
+			<td class="px-4 py-3">${escapeOtherIncomeHtml(payment.Payment_Method || "-")}</td>
+			<td class="px-4 py-3 max-w-[160px]">
+				${payment.Payment_Proof_Path
+					? `<button type="button"
+						onclick="viewOtherIncomePaymentProof('${escapeOtherIncomeHtml(payment.Payment_ID)}')"
+						class="block w-full truncate text-green-700 hover:underline text-xs"
+						title="${escapeOtherIncomeHtml(payment.Payment_Proof_Name || "Available")}">
+						${escapeOtherIncomeHtml(payment.Payment_Proof_Name || "Available")}
+					</button>`
+					: "-"
+				}
+			</td>
+			<td class="px-4 py-3 text-center">
+				<button type="button"
+					onclick="submitOtherIncomePaymentProof('${escapeOtherIncomeHtml(payment.Payment_ID)}')"
+					class="text-primary hover:opacity-70"
+					title="${payment.Payment_Proof_Path ? "Replace Payment Proof" : "Upload Payment Proof"}">
+					<span class="material-symbols-outlined text-xl">
+						${payment.Payment_Proof_Path ? "edit" : "upload_file"}
+					</span>
+				</button>
+			</td>
+		</tr>
+	`).join("");
+
+	pagination.innerHTML = `
+		<div class="text-xs text-muted">
+			Showing ${start + 1}-${Math.min(end, total)} of ${total}
+		</div>
+		<div class="flex items-center gap-2">
+			<button type="button"
+				onclick="changeOtherIncomePaymentHistoryPage(-1)"
+				${otherIncomePaymentHistoryPage <= 1 ? "disabled" : ""}
+				class="w-8 h-8 flex items-center justify-center rounded-md border border-outline-variant disabled:opacity-40">
+				<span class="material-symbols-outlined text-lg">chevron_left</span>
+			</button>
+			<span class="text-xs text-muted">Page ${otherIncomePaymentHistoryPage} of ${totalPages}</span>
+			<button type="button"
+				onclick="changeOtherIncomePaymentHistoryPage(1)"
+				${otherIncomePaymentHistoryPage >= totalPages ? "disabled" : ""}
+				class="w-8 h-8 flex items-center justify-center rounded-md border border-outline-variant disabled:opacity-40">
+				<span class="material-symbols-outlined text-lg">chevron_right</span>
+			</button>
+		</div>
+	`;
+}
+
+// PAYMENT HISTORY PAGINATION
+function changeOtherIncomePaymentHistoryPage(direction) {
+	const totalPages = Math.ceil( otherIncomePaymentHistoryData.length / otherIncomePaymentHistoryRowsPerPage );
+	const nextPage = otherIncomePaymentHistoryPage + direction;
+	if (nextPage < 1 || nextPage > totalPages) return;
+
+	otherIncomePaymentHistoryPage = nextPage;
+	renderOtherIncomePaymentHistory();
+}
+
+// VIEW PAYMENT DETAIL
+function viewOtherIncomePaymentDetail(index) {
+	const payment = otherIncomePaymentHistoryData[index];
+	if (!payment) return;
+
+	document.getElementById("otherIncomeDetailPaymentId").textContent = payment.Payment_ID || "-";
+	document.getElementById("otherIncomeDetailPaymentReference").textContent = payment.Reference_No || "-";
+	document.getElementById("otherIncomeDetailPaymentDate").textContent = formatDate(payment.Payment_Date);
+	document.getElementById("otherIncomeDetailPaymentMethod").textContent = payment.Payment_Method || "-";
+	document.getElementById("otherIncomeDetailPaymentAmount").textContent = formatRupiah(Number(payment.Amount || 0));
+	document.getElementById("otherIncomeDetailPaymentNote").textContent = payment.Note || "-";
+	document.getElementById("otherIncomePaymentDetailContainer").classList.remove("hidden");
+}
+
+async function submitOtherIncomePaymentProof(paymentId) {
+	const sessionId = localStorage.getItem("pos_session_id");
+	if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
+
+	const input = document.createElement("input");
+	input.type = "file";
+	input.accept = "application/pdf,image/jpeg,image/png,image/webp";
+
+	input.onchange = async () => {
+		const file = input.files?.[0];
+		if (!file) return;
+		if (file.size > 5 * 1024 * 1024) { showToast("Ukuran file maksimal 5 MB.", "error"); return; }
+
+		const formData = new FormData();
+		formData.append("action", "upload");
+		formData.append("payment_type", "OTHER_INCOME");
+		formData.append("session_id", sessionId);
+		formData.append("payment_id", paymentId);
+		formData.append("original_name", file.name);
+		formData.append("file", file);
+
+		try {
+			const { data, error } = await supabaseClient.functions.invoke(
+				"tax-payment-proof",
+				{ body: formData }
+			);
+
+			if (error) throw error;
+			if (!data || data.success !== true) { throw new Error(data?.message || "Upload bukti pembayaran gagal."); }
+
+			showToast(data.message || "Bukti pembayaran berhasil diupload.", "success");
+
+			const refId = document.getElementById("otherIncomeDetailRef")?.textContent;
+			if (refId) await viewOtherIncome(refId);
+
+		} catch (error) {
+			console.error("Upload Other Income Payment Proof Error:", error);
+			showToast(error?.message || "Gagal mengupload bukti pembayaran.", "error");
+		}
+	};
+
+	input.click();
+}
+
+async function viewOtherIncomePaymentProof(paymentId) {
+	const sessionId = localStorage.getItem("pos_session_id");
+	if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
+
+	const formData = new FormData();
+	formData.append("action", "preview");
+	formData.append("payment_type", "OTHER_INCOME");
+	formData.append("session_id", sessionId);
+	formData.append("payment_id", paymentId);
+
+	try {
+		const { data, error } = await supabaseClient.functions.invoke(
+			"tax-payment-proof",
+			{ body: formData }
+		);
+
+		if (error) throw error;
+		if (!data || data.success !== true) { throw new Error(data?.message || "Gagal membuka bukti pembayaran."); }
+
+		const signedUrl = data.signed_url || data.signedUrl || data.url;
+		if (!signedUrl) { throw new Error("URL preview tidak ditemukan dari server."); }
+
+		const fileName = data.file_name || data.fileName || "Payment Proof";
+		const container = document.getElementById("otherIncomePaymentProofViewContainer");
+		const content = document.getElementById("otherIncomePaymentProofViewContent");
+		const name = document.getElementById("otherIncomePaymentProofViewName");
+
+		if (!container || !content) { window.open(signedUrl, "_blank", "noopener"); return; }
+		if (name) name.textContent = fileName;
+
+		const extension = fileName.split(".").pop().toLowerCase();
+
+		if (["jpg", "jpeg", "png", "webp"].includes(extension)) {
+			content.innerHTML = `
+				<img src="${escapeOtherIncomeHtml(signedUrl)}"
+					alt="Payment Proof"
+					class="max-w-full max-h-[500px] object-contain">
+			`;
+		} else if (extension === "pdf") {
+			content.innerHTML = `
+				<iframe src="${escapeOtherIncomeHtml(signedUrl)}"
+					class="w-full h-[500px] border-0"
+					title="Payment Proof">
+				</iframe>
+			`;
+		} else {
+			content.innerHTML = `
+				<a href="${escapeOtherIncomeHtml(signedUrl)}"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="text-primary underline">
+					Buka file bukti pembayaran
+				</a>
+			`;
+		}
+
+		container.classList.remove("hidden");
+
+	} catch (error) {
+		console.error("Preview Other Income Payment Proof Error:", error);
+		showToast(error?.message || "Gagal menampilkan bukti pembayaran.", "error");
+	}
+}
+
+function closeOtherIncomePaymentProofView() {
+	const container = document.getElementById("otherIncomePaymentProofViewContainer");
+	const content = document.getElementById("otherIncomePaymentProofViewContent");
+
+	if (container) container.classList.add("hidden");
+	if (content) content.innerHTML = "";
+}
+
+// CLOSE MODAL
 function closeOtherIncomeDetailModal() {
 	const modal = document.getElementById("other-income-detail-modal");
 	if (!modal) return;
-	
+
 	modal.classList.add("hidden");
 	modal.classList.remove("flex");
+
+	document.getElementById("otherIncomePaymentDetailContainer")?.classList.add("hidden");
 }
 
 let selectedOtherIncomeAttachment = null;
