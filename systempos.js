@@ -15528,8 +15528,8 @@ function renderExpenseTable(data) {
           <span class="px-2 py-0.5 text-xs text-on-surface uppercase font-headline font-bold tracking-[0.20em]"> ${item.category || "-"} </span>
         </td>
         <td class="px-5 py-4 font-bold text-on-surface whitespace-nowrap"> Rp ${amount.toLocaleString("id-ID")} </td>
-        <td class="px-5 py-4 text-secondary whitespace-nowrap"> Rp ${outstanding.toLocaleString("id-ID")} </td>
-        <td class="px-5 py-4 text-on-surface-variant whitespace-nowrap"> Rp ${paid.toLocaleString("id-ID")} </td>
+				<td class="px-5 py-4 text-green-700 whitespace-nowrap"> Rp ${paid.toLocaleString("id-ID")} </td>
+        <td class="px-5 py-4 text-on-surface whitespace-nowrap"> Rp ${outstanding.toLocaleString("id-ID")} </td>
         <td class="px-5 py-4 text-center">
           <span class="font-bold text-xs uppercase tracking-wide ${statusColor}"> ${status || "-"} </span>
         </td>
@@ -15573,7 +15573,6 @@ async function showExpenseReceipt(index) {
 	setText("receipt-created-at", formatOptionalDate(expense.createdAt));
 	setText("receipt-updated-at", formatOptionalDate(expense.updatedAt));
 	setText("receipt-description", expense.description);
-	// ATTACHMENT
 	setText("receipt-attachment", expense.attachmentPath);
 
 	// STATUS
@@ -15584,10 +15583,10 @@ async function showExpenseReceipt(index) {
 
 		switch (String(expense.status || "").toUpperCase()) {
 			case "PAID":
-				status.classList.add("text-on-surface");
+				status.classList.add("text-green-700");
 				break;
 			case "PENDING":
-				status.classList.add("text-yellow-700");
+				status.classList.add("text-blue-700");
 				break;
 			case "VOID":
 				status.classList.add("text-red-700");
@@ -15697,7 +15696,7 @@ async function loadExpensePaymentHistory(expense) {
 				<td class="px-4 py-3 text-center">
 				  <button type="button"
 				    onclick="submitExpensePaymentProof('${payment.Ref_ID}')"
-				    class="text-primary hover:opacity-70"
+				    class="text-on-surface-variant hover:text-on-surface"
 				    title="${payment.Payment_Proof_Path ? "Replace Payment Proof" : "Upload Payment Proof"}">
 				    <span class="material-symbols-outlined text-xl">
 				      ${payment.Payment_Proof_Path ? "edit" : "upload_file"}
@@ -17158,7 +17157,7 @@ function renderOtherIncomePaymentHistory() {
 			<td class="px-4 py-3 text-center">
 				<button type="button"
 					onclick="submitOtherIncomePaymentProof('${escapeOtherIncomeHtml(payment.Payment_ID)}')"
-					class="text-primary hover:opacity-70"
+					class="text-on-surface-variant hover:text-on-surface"
 					title="${payment.Payment_Proof_Path ? "Replace Payment Proof" : "Upload Payment Proof"}">
 					<span class="material-symbols-outlined text-xl">
 						${payment.Payment_Proof_Path ? "edit" : "upload_file"}
