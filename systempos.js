@@ -16991,6 +16991,7 @@ let otherIncomePaymentHistoryData = [];
 let otherIncomePaymentHistoryPage = 1;
 const otherIncomePaymentHistoryRowsPerPage = 10;
 
+
 async function viewOtherIncome(refId) {
 	const item = filteredOtherIncomeData.find(x => x.refId === refId);
 	if (!item) { showToast("Data tidak ditemukan", "error"); return; }
@@ -17008,8 +17009,8 @@ async function viewOtherIncome(refId) {
 
 	// INCOME SUMMARY
 	const totalIncome = Number(item.amount || 0);
-	document.getElementById("otherIncomeDetailAmount").textContent = formatRupiah(totalIncome);
 
+	document.getElementById("otherIncomeDetailAmount").textContent = formatRupiah(totalIncome);
 	document.getElementById("otherIncomeDetailPaid").textContent = "Rp0";
 	document.getElementById("otherIncomeDetailOutstanding").textContent = formatRupiah(totalIncome);
 
@@ -17037,7 +17038,6 @@ async function viewOtherIncome(refId) {
 	// RESET PAYMENT HISTORY
 	otherIncomePaymentHistoryData = [];
 	otherIncomePaymentHistoryPage = 1;
-
 	document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
 		<tr>
 			<td colspan="5" class="px-4 py-8 text-center text-muted">
@@ -17045,28 +17045,30 @@ async function viewOtherIncome(refId) {
 			</td>
 		</tr>
 	`;
+
 	document.getElementById("otherIncomePaymentHistoryPagination").innerHTML = "";
-	document.getElementById("otherIncomePaymentDetailContainer").classList.add("hidden");
+
+	// RESET PAYMENT PROOF PREVIEW
+	closeOtherIncomePaymentProofView();
 
 	modal.classList.remove("hidden");
 	modal.classList.add("flex");
 
 	// GET OTHER INCOME ID
 	const incomeId = item.id || item.ID;
-	
+
 	if (!incomeId) {
 		console.error("Other Income ID tidak ditemukan:", item);
-
 		document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
 			<tr>
 				<td colspan="5" class="px-4 py-8 text-center text-red-500">
-						Income ID not found
+					Income ID not found
 				</td>
 			</tr>
 		`;
 		return;
 	}
-
+	
 	// GET PAYMENT HISTORY
 	const sessionId = localStorage.getItem("pos_session_id");
 	const { data: payments, error: paymentError } = await supabaseClient
@@ -17089,12 +17091,14 @@ async function viewOtherIncome(refId) {
 
 	otherIncomePaymentHistoryData = payments || [];
 	// CALCULATE TOTAL RECEIVED & OUTSTANDING
-	const totalReceived = otherIncomePaymentHistoryData.reduce( (sum, payment) => sum + Number(payment.Amount || 0), 0 );
+	const totalReceived = otherIncomePaymentHistoryData.reduce(
+		(sum, payment) => sum + Number(payment.Amount || 0),
+		0
+	);
+
 	const outstanding = Math.max(0, totalIncome - totalReceived);
-	
 	document.getElementById("otherIncomeDetailPaid").textContent = formatRupiah(totalReceived);
 	document.getElementById("otherIncomeDetailOutstanding").textContent = formatRupiah(outstanding);
-
 	// RENDER PAYMENT HISTORY
 	renderOtherIncomePaymentHistory();
 }
@@ -17194,20 +17198,6 @@ function changeOtherIncomePaymentHistoryPage(direction) {
 
 	otherIncomePaymentHistoryPage = nextPage;
 	renderOtherIncomePaymentHistory();
-}
-
-// VIEW PAYMENT DETAIL
-function viewOtherIncomePaymentDetail(index) {
-	const payment = otherIncomePaymentHistoryData[index];
-	if (!payment) return;
-
-	document.getElementById("otherIncomeDetailPaymentId").textContent = payment.Payment_ID || "-";
-	document.getElementById("otherIncomeDetailPaymentReference").textContent = payment.Reference_No || "-";
-	document.getElementById("otherIncomeDetailPaymentDate").textContent = formatDate(payment.Payment_Date);
-	document.getElementById("otherIncomeDetailPaymentMethod").textContent = payment.Payment_Method || "-";
-	document.getElementById("otherIncomeDetailPaymentAmount").textContent = formatRupiah(Number(payment.Amount || 0));
-	document.getElementById("otherIncomeDetailPaymentNote").textContent = payment.Note || "-";
-	document.getElementById("otherIncomePaymentDetailContainer").classList.remove("hidden");
 }
 
 async function submitOtherIncomePaymentProof(paymentId) {
