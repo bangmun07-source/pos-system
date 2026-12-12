@@ -19080,13 +19080,13 @@ function renderPagination(data) {
   let html = "";
   // ⬅ LEFT
  html += `
-  <button class="chevron-left w-8 h-8 rounded-md flex items-center justify-center transition-colors">
+  <button class="chevron-left w-8 h-8 flex items-center text-on-surface-variant hover:text-on-surface justify-center transition-colors">
     <span class="material-symbols-outlined text-sm">chevron_left</span>
   </button>
 `;
   // ➡ RIGHT
  html += `
-  <button class="chevron-right w-8 h-8 rounded-md flex items-center justify-center transition-colors">
+  <button class="chevron-right w-8 h-8 flex items-center text-on-surface-variant hover:text-on-surface justify-center transition-colors">
     <span class="material-symbols-outlined text-sm">chevron_right</span>
   </button>
 `;
@@ -33514,7 +33514,6 @@ async function loadTaxPayableDetail(taxType, forceRefresh = false) {
 			    ${currentPage >= totalPages ? "disabled" : ""}
 			    aria-label="Next page"
 			    class="w-9 h-9 flex items-center justify-center text-on-surface-variant hover:text-on-surface disabled:opacity-40 disabled:cursor-not-allowed transition">
-			
 			    <span class="material-symbols-outlined text-xl">
 			      chevron_right
 			    </span>
