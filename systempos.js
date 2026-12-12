@@ -40339,20 +40339,23 @@ function getPphBadanBranchId() {
 /* ===== LOAD PPH BADAN CALCULATION ===== */
 async function calculatePphBadan() {
 	if (pphBadanCalculating) return;
+	
 	const button = document.getElementById("calculatePphBadanButton");
-
+	
 	try {
 		const sessionId = localStorage.getItem("pos_session_id");
+		const branchId = getPphBadanBranchId() || "ALL";
 		const taxYear = getPphBadanYear();
-
+	
 		if (!sessionId) { throw new Error("Session tidak ditemukan. Silakan login ulang."); }
 		if (!taxYear) { throw new Error("Tax Year tidak valid."); }
-
+	
 		const fromDate = `${taxYear}-01-01`;
 		const toDate = `${taxYear}-12-31`;
-
+	
+		/* ==== BUTTON STATE ==== */
 		pphBadanCalculating = true;
-
+	
 		if (button) {
 			button.disabled = true;
 			button.dataset.originalText = button.innerHTML;
@@ -40363,53 +40366,84 @@ async function calculatePphBadan() {
 				Calculating...
 			`;
 		}
+		/* ===== SINGLE BRANCH ===== */
+		if (branchId !== "ALL") {
+			const positiveInput = document.getElementById( "pphBadanPositiveAdjustmentInput" );
+			const negativeInput = document.getElementById( "pphBadanNegativeAdjustmentInput" );
+			const positiveAdjustment = Math.max( Number(positiveInput?.value || 0), 0 );
+			const negativeAdjustment = Math.max( Number(negativeInput?.value || 0), 0 );
+			const { data, error } 
+				= await supabaseClient.rpc(
+					"get_pph_badan_calculation",
+						{
+							p_branch_id: branchId,
+							p_from_date: fromDate,
+							p_to_date: toDate,
+							p_session_id: sessionId,
+							p_positive_adjustment: positiveAdjustment,
+							p_negative_adjustment: negativeAdjustment,
+							p_branch_adjustments: null
+						}
+					);
+	
+			if (error) { throw error; }
 
-		// SELALU HITUNG SELURUH BADAN USAHA
-		const { data, error } = await supabaseClient.rpc(
-			"get_pph_badan_calculation",
-			{
-				p_branch_id: "ALL",
-				p_from_date: fromDate,
-				p_to_date: toDate,
-				p_session_id: sessionId,
-				p_positive_adjustment: 0,
-				p_negative_adjustment: 0,
-				p_branch_adjustments: []
-			}
-		);
+			const result = typeof data === "string"
+				? JSON.parse(data)
+				: data;
 
-		if (error) throw error;
+			if (!result) { throw new Error( "Data perhitungan PPh Badan tidak ditemukan." );	}
 
+			renderPphBadanCalculationResult(result);
+			window.currentPphBadanCalculation = result;
+			window.pendingPphBadanBaseCalculation = null;
+
+			showToast( `PPh Badan ${taxYear} berhasil dihitung.`, "success" ); return; }
+
+		const { data, error } 
+			= await supabaseClient.rpc(
+				"get_pph_badan_calculation",
+				{
+					p_branch_id: "ALL",
+					p_from_date: fromDate,
+					p_to_date: toDate,
+					p_session_id: sessionId,
+					p_positive_adjustment: 0,
+					p_negative_adjustment: 0,
+					p_branch_adjustments: null
+				}
+			);
+	
+		if (error) { throw error; }
+	
 		const result = typeof data === "string"
 			? JSON.parse(data)
 			: data;
-
-		if (!result) { throw new Error("Data perhitungan PPh Badan tidak ditemukan."); }
-		if (!Array.isArray(result.branches) || result.branches.length === 0) { throw new Error("Data outlet untuk fiscal adjustment tidak ditemukan."); }
-
-		// SIMPAN BASE CALCULATION GABUNGAN
+		if (!result) { throw new Error( "Data perhitungan PPh Badan tidak ditemukan." ); }
+		if ( !Array.isArray(result.branches) || result.branches.length === 0 ) 
+			{ throw new Error( "Data outlet untuk fiscal adjustment tidak ditemukan." ); }
+		/* ===== STORE BASE CALCULATION ===== */
 		window.pendingPphBadanBaseCalculation = result;
 		window.currentPphBadanCalculation = null;
-
-		// FISCAL ADJUSTMENT PER OUTLET
+		/* ===== OPEN FISCAL ADJUSTMENT POPUP ===== */
 		openPphBadanFiscalAdjustmentModal( result.branches, taxYear );
 
-		showToast(
-			"Data seluruh outlet berhasil digabungkan. Silakan masukkan fiscal adjustment.",
-			"success"
-		);
-
+		showToast( "Silakan masukkan fiscal adjustment untuk setiap outlet.", "success" );
 	} catch (error) {
-		const statusEl = document.getElementById("pphBadanStatus");
+		const statusEl = document.getElementById( "pphBadanStatus" );
+	
 		if (statusEl) { statusEl.textContent = "Calculation Failed"; }
-		showToast( error?.message || "Gagal menghitung PPh Badan.", "error" );
-
+		showToast(
+			error?.message ||
+			"Gagal menghitung PPh Badan.",
+			"error"
+		);
 	} finally {
 		pphBadanCalculating = false;
-
 		if (button) {
 			button.disabled = false;
-			button.innerHTML = button.dataset.originalText || `
+			button.innerHTML = button.dataset.originalText ||
+			`
 				<span class="material-symbols-outlined text-sm">
 					calculate
 				</span>
