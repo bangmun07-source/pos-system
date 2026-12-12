@@ -16560,8 +16560,7 @@ function populateOperationsExpenseFilters(branches) {
 	const categories = [...new Set(
 		operationsExpenseData
 			.map(item => item.Category)
-			.filter(Boolean)
-	)].sort();
+			.filter(Boolean))].sort();
 
 	categorySelect.innerHTML = ` <option value="">All Categories</option>
 		${categories.map(category => `
@@ -16654,11 +16653,10 @@ function renderOperationsExpenseLedger() {
 						)}
 					</td>
 					<td class="px-5 py-4 text-center">
-					    ${escapeHTML(
-								item.Payment_Method === "PERSONAL_ADVANCE"
-									? "Employee Pay"
-									: item.Payment_Method || "-"
-					    )}
+						${escapeHTML( item.Payment_Method === "PERSONAL_ADVANCE"
+							? "Employee Pay"
+							: item.Payment_Method || "-"
+						)}
 					</td>
 					<td class="px-5 py-4 font-semibold whitespace-nowrap"> ${formatCurrency(Number(item.Amount) || 0)} </td>
 					<td class="px-5 py-4 text-center">
@@ -16909,8 +16907,7 @@ function renderOtherIncomePagination() {
 
   const totalPages = Math.ceil( filteredOtherIncomeData.length / otherIncomeRowsPerPage );
   wrapper.innerHTML = `
-    <button
-      onclick="changeOtherIncomePage(-1)"
+    <button onclick="changeOtherIncomePage(-1)"
       ${otherIncomeCurrentPage <= 1 ? "disabled" : ""}
       class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
       <span class="material-symbols-outlined text-sm">
@@ -16918,8 +16915,7 @@ function renderOtherIncomePagination() {
       </span>
     </button>
 
-    <button
-      onclick="changeOtherIncomePage(1)"
+    <button onclick="changeOtherIncomePage(1)"
       ${otherIncomeCurrentPage >= totalPages ? "disabled" : ""}
       class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
       <span class="material-symbols-outlined text-sm">
