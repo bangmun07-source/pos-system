@@ -16581,40 +16581,40 @@ function populateOperationsExpenseFilters(branches) {
 }
 
 function filterOperationsExpenseLedger() {
-    const keyword = (document.getElementById("operationsExpenseSearch")?.value || "").toLowerCase().trim();
-    const category = document.getElementById("operationsExpenseCategory")?.value || "";
-    const method = document.getElementById("operationsExpenseMethod")?.value || "";
-    const branch = document.getElementById("operationsExpenseBranch")?.value || "ALL";
-    // AMBIL FILTER TANGGAL DASHBOARD
-    const filter = getExpenseFilters();
+	const keyword = (document.getElementById("operationsExpenseSearch")?.value || "").toLowerCase().trim();
+	const category = document.getElementById("operationsExpenseCategory")?.value || "";
+	const method = document.getElementById("operationsExpenseMethod")?.value || "";
+	const branch = document.getElementById("operationsExpenseBranch")?.value || "ALL";
+	// AMBIL FILTER TANGGAL DASHBOARD
+	const filter = getExpenseFilters();
 
-    filteredOperationsExpenseData = operationsExpenseData.filter(item => {
-        const matchKeyword =
-					!keyword ||
-					(item.Description || "").toLowerCase().includes(keyword) ||
-					(item.Ref_ID || "").toLowerCase().includes(keyword);
-        const matchCategory = !category || item.Category === category;
-        const matchMethod = !method || item.Payment_Method === method;
-        const matchBranch = branch === "ALL" || item.branchId === branch;
-        // FILTER TANGGAL
-        const itemDate = item.Tanggal
-					? new Date(item.Tanggal)
-					: null;
-        const matchStart = !filter.startDate || (itemDate && !isNaN(itemDate) && itemDate >= new Date(`${filter.startDate}T00:00:00`));
-        const matchEnd = !filter.endDate || (itemDate && !isNaN(itemDate) && itemDate <= new Date(`${filter.endDate}T23:59:59.999`));
+	filteredOperationsExpenseData = operationsExpenseData.filter(item => {
+		const matchKeyword =
+			!keyword ||
+			(item.Description || "").toLowerCase().includes(keyword) ||
+			(item.Ref_ID || "").toLowerCase().includes(keyword);
+		const matchCategory = !category || item.Category === category;
+		const matchMethod = !method || item.Payment_Method === method;
+		const matchBranch = branch === "ALL" || item.branchId === branch;
+		// FILTER TANGGAL
+		const itemDate = item.Tanggal
+			? new Date(item.Tanggal)
+			: null;
+		const matchStart = !filter.startDate || (itemDate && !isNaN(itemDate) && itemDate >= new Date(`${filter.startDate}T00:00:00`));
+		const matchEnd = !filter.endDate || (itemDate && !isNaN(itemDate) && itemDate <= new Date(`${filter.endDate}T23:59:59.999`));
 
-        return (
-            matchKeyword &&
-            matchCategory &&
-            matchMethod &&
-            matchBranch &&
-            matchStart &&
-            matchEnd
-        );
-    });
+		return (
+			matchKeyword &&
+			matchCategory &&
+			matchMethod &&
+			matchBranch &&
+			matchStart &&
+			matchEnd
+		);
+	});
 
-    operationsExpensePage = 1;
-    renderOperationsExpenseLedger();
+	operationsExpensePage = 1;
+	renderOperationsExpenseLedger();
 }
 
 function renderOperationsExpenseLedger() {
@@ -16674,37 +16674,32 @@ function renderOperationsExpenseLedger() {
 		? `Showing ${start + 1}-${Math.min(start + OPERATIONS_EXPENSE_PAGE_SIZE, total)} of ${total} entries`
 		: "Showing 0 entries";
 
-	pagination.innerHTML = "";
-		if (totalPages > 1) {
-			const prevButton = document.createElement("button");
-			prevButton.type = "button";
-			prevButton.textContent = "<";
-			prevButton.disabled = operationsExpensePage === 1;
-			prevButton.className = ` px-3 py-1 rounded-md text-xs border border-outline-variant
-				${prevButton.disabled ? "opacity-40 cursor-not-allowed" : "hover:bg-surface-container"} `;
-			prevButton.addEventListener("click", () => {
-				if (operationsExpensePage > 1) {
-					operationsExpensePage--;
-					renderOperationsExpenseLedger();
-				}
-			});
-		
-			const nextButton = document.createElement("button");
-			nextButton.type = "button";
-			nextButton.textContent = ">";
-			nextButton.disabled = operationsExpensePage === totalPages;
-			nextButton.className = ` px-3 py-1 rounded-md text-xs border border-outline-variant
-				${nextButton.disabled ? "opacity-40 cursor-not-allowed" : "hover:bg-surface-container"} `;
-			nextButton.addEventListener("click", () => {
-				if (operationsExpensePage < totalPages) {
-					operationsExpensePage++;
-					renderOperationsExpenseLedger();
-				}
-			});
-		
-			pagination.appendChild(prevButton);
-			pagination.appendChild(nextButton);
-	}
+	pagination.innerHTML = `
+		<button onclick="changeOperationsExpensePage(-1)"
+			${operationsExpensePage <= 1 ? "disabled" : ""}
+			class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+			<span class="material-symbols-outlined text-sm">
+				chevron_left
+			</span>
+		</button>
+	
+		<button onclick="changeOperationsExpensePage(1)"
+			${operationsExpensePage >= totalPages ? "disabled" : ""}
+			class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+			<span class="material-symbols-outlined text-sm">
+				chevron_right
+			</span>
+		</button>
+	`;
+}
+
+function changeOperationsExpensePage(direction) {
+	const totalPages = Math.ceil( filteredOperationsExpenseData.length / OPERATIONS_EXPENSE_PAGE_SIZE );
+
+	operationsExpensePage += direction;
+	operationsExpensePage = Math.max(1, Math.min(operationsExpensePage, totalPages));
+
+	renderOperationsExpenseLedger();
 }
 
 
@@ -16889,7 +16884,6 @@ function renderOtherIncomeTable() {
   renderOtherIncomePagination();
 }
 
-
 function renderOtherIncomeStatus(status) {
   const map = {
     Draft: { color: "gray-600" },
@@ -16901,7 +16895,7 @@ function renderOtherIncomeStatus(status) {
   const config = map[status] || map.Pending;
 
   return `
-    <div class="flex items-center text-center gap-1.5 text-${config.color}">
+    <div class="flex items-center justify-center w-full text-${config.color}">
       <span class="font-bold text-xs uppercase tracking-wide">
         ${status}
       </span>
@@ -16918,7 +16912,7 @@ function renderOtherIncomePagination() {
     <button
       onclick="changeOtherIncomePage(-1)"
       ${otherIncomeCurrentPage <= 1 ? "disabled" : ""}
-      class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+      class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
       <span class="material-symbols-outlined text-sm">
         chevron_left
       </span>
@@ -16927,7 +16921,7 @@ function renderOtherIncomePagination() {
     <button
       onclick="changeOtherIncomePage(1)"
       ${otherIncomeCurrentPage >= totalPages ? "disabled" : ""}
-      class="w-8 h-8 rounded-md flex items-center justify-center border border-outline-variant/20 hover:bg-outline-variant transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+      class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
       <span class="material-symbols-outlined text-sm">
         chevron_right
       </span>
