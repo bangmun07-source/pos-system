@@ -16826,7 +16826,7 @@ function renderOtherIncomeTable() {
         <td class="px-5 py-4 text-right font-bold text-on-surface whitespace-nowrap"> ${formatRupiah(item.amount)} </td>
         <td class="px-5 py-4 text-right text-emerald-700 font-bold whitespace-nowrap"> ${formatRupiah(item.paidAmount)} </td>
         <td class="px-5 py-4 text-right text-on-surface-variant whitespace-nowrap"> ${formatRupiah(item.outstandingAmount)} </td>
-        <td class="px-5 py-4 text-center"> ${renderOtherIncomeStatus(item.status)} </td>
+        <td class="px-5 py-4 text-center text-xs"> ${renderOtherIncomeStatus(item.status)} </td>
         <td class="px-5 py-4 text-right">
           <div class="relative flex justify-end">
             <button type="button"
@@ -16901,9 +16901,8 @@ function renderOtherIncomeStatus(status) {
   const config = map[status] || map.Pending;
 
   return `
-    <div class="flex items-center gap-1.5 text-${config.color}">
-      <span class="w-1.5 h-1.5 rounded-md bg-${config.color}"></span>
-      <span class="font-bold text-[9px] uppercase tracking-wide">
+    <div class="flex items-center text-center gap-1.5 text-${config.color}">
+      <span class="font-bold text-xs uppercase tracking-wide">
         ${status}
       </span>
     </div>
