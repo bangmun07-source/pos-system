@@ -19084,19 +19084,6 @@ function renderPagination(data) {
     <span class="material-symbols-outlined text-sm">chevron_left</span>
   </button>
 `;
-  // PAGES
-  for (let i = 1; i <= totalPages; i++) {
-    const isActive = i === currentPage;
-    html += `
-      <button data-page="${i}"
-        class="page-btn w-8 h-8 rounded-md flex items-center justify-center text-xs font-bold transition-colors
-        ${isActive
-          ? "text-on-surface"
-          : "text-on-surface-variant hover:text-on-surface"}">
-        ${i}
-      </button>
-    `;
-  }
   // ➡ RIGHT
  html += `
   <button class="chevron-right w-8 h-8 rounded-md flex items-center justify-center transition-colors">
@@ -19120,11 +19107,6 @@ document.addEventListener("click", function(e) {
       currentPage++;
       paginate(data);
     }
-  }
-  const btn = e.target.closest(".page-btn");
-  if (btn) {
-    currentPage = Number(btn.dataset.page);
-    paginate(data);
   }
 });
 
