@@ -4321,6 +4321,7 @@ async function getEffectiveTaxRate() {
   if (globalPPN > 0) return globalPPN;
 	
   const cacheKey = `${state.tenantSlug}_${state.branchId}`;
+	state.effectiveTaxRate ??= {};
   if (state.effectiveTaxRate[cacheKey] !== undefined) { return state.effectiveTaxRate[cacheKey]; }
 
   const sessionId = localStorage.getItem("pos_session_id");
