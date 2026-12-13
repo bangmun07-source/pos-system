@@ -11,6 +11,8 @@ let state = {
   recipes: [],         
   deductionFeed: [], 
   currentMemberPoint: 0,
+	orderSources: null,
+	orderSourcesTenant: null,
   currentTable: null,
   currentMember: null,
   paymentMethod: null,
@@ -4317,8 +4319,10 @@ async function getEffectiveTaxRate() {
   const globalPPN = Number(state.settings?.tax || 0);
   // Jika PPN global aktif, gunakan PPN
   if (globalPPN > 0) return globalPPN;
+	
+  const cacheKey = `${state.tenantSlug}_${state.branchId}`;
+  if (state.effectiveTaxRate[cacheKey] !== undefined) { return state.effectiveTaxRate[cacheKey]; }
 
-  // Jika PPN tidak aktif, ambil PBJT outlet
   const sessionId = localStorage.getItem("pos_session_id");
   const { data, error } = await supabaseClient.rpc(
     "get_branch_tax_setting",
@@ -4327,8 +4331,11 @@ async function getEffectiveTaxRate() {
       p_branch_id: state.branchId
     }
   );
+
   if (error) throw error;
-  return Number(data || 0);
+  const taxRate = Number(data || 0);
+  state.effectiveTaxRate[cacheKey] = taxRate;
+  return taxRate;
 }
 
 async function checkout() { 
@@ -4525,35 +4532,35 @@ async function loadOrderSourcesDropdown() {
   if (!sessionId) return;
 
   try {
-    const { data, error } = await supabaseClient.rpc(
-      "get_order_sources",
-      { p_session_id: sessionId }
-    );
+    if (!state.orderSources || state.orderSourcesTenant !== state.tenantSlug) {
+      const { data, error } = await supabaseClient.rpc(
+        "get_order_sources",
+        { p_session_id: sessionId }
+      );
 
-    if (error) throw error;
+      if (error) throw error;
+
+      state.orderSources = (Array.isArray(data) ? data : []) .filter(source => source.is_active === true);
+      state.orderSourcesTenant = state.tenantSlug;
+    }
 
     const currentValue = select.value;
 
     select.innerHTML = '<option value="">Pilih sumber pesanan</option>';
+    state.orderSources.forEach(source => {
+      const option = document.createElement("option");
+      option.value = source.code;
+      option.textContent = source.name;
+      select.appendChild(option);
+    });
 
-    (Array.isArray(data) ? data : [])
-      .filter(source => source.is_active === true)
-      .forEach(source => {
-        const option = document.createElement("option");
-        option.value = source.code;
-        option.textContent = source.name;
-        select.appendChild(option);
-      });
+    if ([...select.options].some(option => option.value === currentValue)) { select.value = currentValue; }
 
-    if ([...select.options].some(option => option.value === currentValue)) {
-      select.value = currentValue;
-    }
   } catch (error) {
     console.error("loadOrderSourcesDropdown:", error);
     showToast("Gagal memuat sumber pesanan online.", "error");
   }
 }
-
 
 function setTable(value) {
   state.currentTable = value.trim();
