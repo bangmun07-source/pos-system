@@ -2641,9 +2641,7 @@
       <!-- ================= ORDER CART ================= -->
       <section id="billingSidebar"
         class="w-[520px] bg-background flex flex-col border-l border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] relative duration-300">
-        <!-- ORDER HEADER -->
         <div class="p-8 pb-4">
-          <!-- ORDER TYPE -->
           <div class="mb-4">
             <label class="text-muted text-xs lg:text-sm font-medium headline-font uppercase tracking-wider mb-2 block">
               Order Type
@@ -2677,12 +2675,11 @@
 
             <input type="hidden" id="order-type" value="dine_in">
           </div>
-
           <!-- ASSIGN TABLE: DINE IN ONLY -->
           <div id="table-field" class="mb-2">
             <label for="table-input"
               class="text-muted text-xs lg:text-sm font-medium headline-font uppercase tracking-wider mb-1.5 block">
-              Assign Table
+              Assign Station
             </label>
 
             <div class="relative">
@@ -2698,7 +2695,6 @@
                 inputmode="numeric">
             </div>
           </div>
-
           <!-- ONLINE SOURCE: ONLINE ONLY -->
           <div id="online-source-field" class="mb-2 hidden">
             <label for="online-source"
@@ -2711,8 +2707,7 @@
                 storefront
               </span>
 
-							<select
-							  id="online-source"
+							<select id="online-source"
 							  class="w-full appearance-none bg-background border border-outline-variant rounded-md py-2.5 pl-10 pr-8 text-xs lg:text-sm focus:ring-1 focus:white">
 							  <option value="">Pilih sumber pesanan</option>
 							</select>
@@ -2723,64 +2718,67 @@
             </div>
           </div>
         </div>
-
         <!-- CART ITEMS -->
         <div id="cart-items"
           class="flex-1 overflow-y-auto px-8 custom-scrollbar space-y-6 py-4">
         </div>
-
         <!-- FINANCIAL CONTROLS -->
-        <div class="bg-background border border-outline-variant p-5 space-y-5 shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-
-          <div class="grid grid-cols-6 gap-4 pb-2">
-            <div class="col-span-6">
-
-              <label class="text-muted text-xs lg:text-sm font-medium headline-font uppercase tracking-wider mb-1 block">
-                Member ID
-              </label>
-
-              <div class="relative">
-                <span class="material-symbols-outlined absolute text-on-surface-variant text-lg left-3 top-1/2 -translate-y-1/2">
-                  search
-                </span>
-
-                <input id="memberSearch"
-                  class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-6 py-2.5 text-on-surface text-xs lg:text-sm"
-                  autocomplete="off"
-                  placeholder="Search members..."
-                  type="text">
-
-                <input type="hidden" id="member-id">
-
-                <div id="memberResult"
-                  class="absolute left-0 mt-1 w-full max-h-48 overflow-auto rounded-md bg-background border border-outline-variant z-50 custom-scrollbar"
-                  style="display:none;">
-                </div>
-              </div>
-
-              <button onclick="openRedeem()"
-                class="mt-3 w-full py-2.5 bottom-theme rounded-md flex items-center justify-center gap-2 text-foreground font-headline font-semibold border border-outline-variant tracking-wide transition-all">
-
-                <span class="material-symbols-outlined text-sm">redeem</span>
-                <span class="text-sm">REDEEM</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
+				<div class="bg-background border border-outline-variant p-4 shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+				  <button
+				    type="button"
+				    onclick="toggleMemberSection()"
+				    class="w-full flex items-center justify-between text-muted hover:text-foreground transition-all">
+				
+				    <span class="text-xs font-semibold uppercase tracking-wider">
+				      Member
+				    </span>
+				
+				    <span id="memberToggleIcon" class="material-symbols-outlined">
+				      expand_more
+				    </span>
+				  </button>
+				  <!-- MEMBER CONTENT -->
+				  <div id="memberSection" class="hidden mt-4">
+				    <label class="text-muted text-xs lg:text-sm font-medium headline-font uppercase tracking-wider mb-1 block">
+				      Member ID
+				    </label>
+				
+				    <div class="relative">
+				      <span class="material-symbols-outlined absolute text-on-surface-variant text-lg left-3 top-1/2 -translate-y-1/2">
+				        search
+				      </span>
+				
+				      <input id="memberSearch"
+				        class="w-full bg-transparent border border-outline-variant rounded-md pl-10 pr-6 py-2.5 text-on-surface text-xs lg:text-sm"
+				        autocomplete="off"
+				        placeholder="Search members..."
+				        type="text">
+				
+				      <input type="hidden" id="member-id">
+				
+				      <div id="memberResult"
+				        class="absolute left-0 mt-1 w-full max-h-48 overflow-auto rounded-md bg-background border border-outline-variant z-50 custom-scrollbar"
+				        style="display:none;">
+				      </div>
+				    </div>
+				
+				    <button onclick="openRedeem()"
+				      class="mt-3 w-full py-2.5 bottom-theme rounded-md flex items-center justify-center gap-2 text-foreground font-headline font-semibold border border-outline-variant tracking-wide transition-all">
+				
+				      <span class="material-symbols-outlined text-sm">redeem</span>
+				      <span class="text-sm">REDEEM</span>
+				    </button>
+				  </div>
+				</div>
         <!-- SUMMARY -->
         <div id="pos-cart-summary" class="space-y-2.5 pt-2 border-t border-outline-variant"></div>
-
         <div class="h-[1px] bg-outline-variant"></div>
-
         <!-- PAYMENT METHOD -->
         <div class="pb-2">
           <label class="text-[10px] text-muted font-bold uppercase tracking-wider m-3 block">
             Payment
           </label>
-
           <div class="grid grid-cols-3 m-2 gap-2">
-
             <button id="pay-Cash"
               onclick="selectPayment('Cash')"
               class="h-8 rounded-md bg-background text-muted border border-outline-variant flex items-center justify-center transition-all hover:text-foreground">
@@ -2800,7 +2798,6 @@
             </button>
           </div>
         </div>
-
         <!-- BUY -->
         <button id="btnCheckout"
           onclick="checkout()"
@@ -2809,7 +2806,6 @@
           <span>BUY</span>
           <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
         </button>
-
       </section>
     </main>
   </div>
