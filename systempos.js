@@ -4765,43 +4765,50 @@ function filterProducts(category) {
 
 async function loadPOSCategories() {
   try {
-    const categoryContainer = document.getElementById( "pos-category-list" );
+    const categoryContainer = document.getElementById("pos-category-list");
     if (!categoryContainer) return;
-    categoryContainer.innerHTML = "";
-  
-    // ALL
-    const allButton = document.createElement("button");
-    allButton.type = "button";
-    allButton.className = "category-btn active-category flex items-center justify-center px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-2.5 md:py-3 rounded-md font-semibold headline-font text-xs lg:text-sm whitespace-nowrap transition-all";
-    allButton.textContent = "ALL";
-    allButton.onclick = () => {
-      setActiveCategory(allButton);
-      filterProducts("All");
-    };
-    categoryContainer.appendChild(allButton);
+    if ( state.categories && state.categoriesBranchId === state.branchId
+    ) { renderPOSCategories(state.categories); return; }
 
-    // DATABASE CATEGORIES
-    const categories =
-      await getCategoriesRPC(
-        state.branchId
-      );
-	  state.categories = categories || [];
-    categories.forEach(category => {
-      const button = document.createElement( "button" );
-      button.type = "button";
-      button.className = "category-btn flex items-center justify-center px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-2.5 md:py-3 rounded-md font-semibold headline-font text-xs lg:text-sm whitespace-nowrap transition-all";
-      button.textContent = ( category.category_name || category.category_key || "" ).toUpperCase();
-      button.onclick = () => {
-        setActiveCategory(button);
-        filterProducts( category.category_name );
-      };
-      categoryContainer.appendChild(button);
-    });
+    const categories = await getCategoriesRPC(state.branchId);
+
+    state.categories = categories || [];
+    state.categoriesBranchId = state.branchId;
+
+    renderPOSCategories(state.categories);
   } catch (error) {
-		showToast( "Gagal memuat Categories", "error" );
+    showToast("Gagal memuat Categories", "error");
   }
 }
 
+function renderPOSCategories(categories) {
+  const categoryContainer = document.getElementById("pos-category-list");
+  if (!categoryContainer) return;
+
+  categoryContainer.innerHTML = "";
+
+  const allButton = document.createElement("button");
+  allButton.type = "button";
+  allButton.className = "category-btn active-category flex items-center justify-center px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-2.5 md:py-3 rounded-md font-semibold headline-font text-xs lg:text-sm whitespace-nowrap transition-all";
+  allButton.textContent = "ALL";
+  allButton.onclick = () => {
+    setActiveCategory(allButton);
+    filterProducts("All");
+  };
+  categoryContainer.appendChild(allButton);
+
+  categories.forEach(category => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "category-btn flex items-center justify-center px-2 sm:px-3 md:px-4 lg:px-6 py-2 sm:py-2.5 md:py-3 rounded-md font-semibold headline-font text-xs lg:text-sm whitespace-nowrap transition-all";
+    button.textContent = (category.category_name || category.category_key || "").toUpperCase();
+    button.onclick = () => {
+      setActiveCategory(button);
+      filterProducts(category.category_name);
+    };
+    categoryContainer.appendChild(button);
+  });
+}
 
 function renderCart() {
   const container = document.getElementById("cart-items");
