@@ -5110,6 +5110,17 @@ function resetPOSMember() {
   if (result) { result.style.display = "none"; }
 }
 
+function toggleMemberSection() {
+  const section = document.getElementById("memberSection");
+  const icon = document.getElementById("memberToggleIcon");
+
+  if (!section || !icon) return;
+
+  const isHidden = section.classList.toggle("hidden");
+
+  icon.textContent = isHidden ? "expand_more" : "expand_less";
+}
+
 async function selectMember(member) {
   document.getElementById("memberSearch").value = member.nama;
   document.getElementById("member-id").value = member.id;
