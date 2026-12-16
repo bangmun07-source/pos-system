@@ -40909,27 +40909,27 @@ function openPphBadanRecordMenu(recordId) {
     let html = "";
 
     if (status === "DRAFT") {
-      html += `
-        <button type="button"
-          onclick="recordPph25InstallmentFromAction()"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
-          <span class="material-symbols-outlined text-lg">fact_check</span>
-          <div>
-            <div class="font-medium">Record PPh 25</div>
-            <div class="text-xs text-muted">Catat angsuran PPh 25</div>
-          </div>
-        </button>
-
-        <button type="button"
-          onclick="deletePph25InstallmentFromAction()"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-red-600/10 text-left text-red-1000">
-          <span class="material-symbols-outlined text-lg">delete</span>
-          <div>
-            <div class="font-medium">Delete Installment</div>
-            <div class="text-xs text-muted">Hapus angsuran PPh 25</div>
-          </div>
-        </button>
-      `;
+		  html += `
+		    <button type="button"
+		      onclick="recordPph25InstallmentFromAction('${record.id}')"
+		      class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
+		      <span class="material-symbols-outlined text-lg">fact_check</span>
+		      <div>
+		        <div class="font-medium">Record PPh 25</div>
+		        <div class="text-xs text-muted">Catat angsuran PPh 25</div>
+		      </div>
+		    </button>
+		
+		    <button type="button"
+		      onclick="deletePph25InstallmentFromAction('${record.id}')"
+		      class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-red-600/10 text-left text-red-1000">
+		      <span class="material-symbols-outlined text-lg">delete</span>
+		      <div>
+		        <div class="font-medium">Delete Installment</div>
+		        <div class="text-xs text-muted">Hapus angsuran PPh 25</div>
+		      </div>
+		    </button>
+		  `;
     } else if (status === "OUTSTANDING") {
       html += `
         <button type="button"
@@ -41370,7 +41370,10 @@ async function recordPph25InstallmentFromAction(installmentId) {
   if (!confirm("Record this PPh 25 installment?")) return;
 
   const sessionId = localStorage.getItem("pos_session_id");
-  if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
+  if (!sessionId) {
+    showToast("Session tidak ditemukan.", "error");
+    return;
+  }
 
   try {
     const { data, error } = await supabaseClient.rpc(
@@ -41383,9 +41386,11 @@ async function recordPph25InstallmentFromAction(installmentId) {
 
     if (error) throw error;
 
+    closePphBadanActionMenu();
     showToast("PPh 25 installment berhasil direcord.", "success");
 
     await loadPphBadanRecords();
+
   } catch (error) {
     console.error("Record PPh 25:", error);
     showToast(error?.message || "Gagal record PPh 25.", "error");
@@ -41417,6 +41422,7 @@ async function deletePph25InstallmentFromAction(installmentId) {
 
     if (error) throw error;
 
+    closePphBadanActionMenu();
     showToast("Angsuran PPh 25 berhasil dihapus.", "success");
 
     await loadPphBadanRecords();
