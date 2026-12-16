@@ -40811,7 +40811,6 @@ async function loadPphBadanRecords() {
 	}
 }
 
-
 function renderPphBadanRecords() {
   const tbody = document.getElementById("pphBadanTableBody");
   const paginationInfo = document.getElementById("pphBadanPaginationInfo");
@@ -40821,14 +40820,9 @@ function renderPphBadanRecords() {
   if (!tbody) return;
 
   const total = pphBadanRecords.length;
-  const totalPages = Math.max(
-    Math.ceil(total / pphBadanRecordsPerPage),
-    1
-  );
+  const totalPages = Math.max( Math.ceil(total / pphBadanRecordsPerPage), 1 );
 
-  if (pphBadanRecordsPage > totalPages) {
-    pphBadanRecordsPage = totalPages;
-  }
+  if (pphBadanRecordsPage > totalPages) { pphBadanRecordsPage = totalPages; }
 
   const start = (pphBadanRecordsPage - 1) * pphBadanRecordsPerPage;
   const end = Math.min(start + pphBadanRecordsPerPage, total);
@@ -40837,7 +40831,7 @@ function renderPphBadanRecords() {
   if (!rows.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="8" class="px-5 py-10 text-center text-muted">
+        <td colspan="9" class="px-5 py-10 text-center text-muted">
           No PPh Badan data
         </td>
       </tr>
@@ -40845,20 +40839,31 @@ function renderPphBadanRecords() {
   } else {
     tbody.innerHTML = rows.map(row => {
       const isPph25 = row.recordType === "PPH_25";
-
       const period = isPph25
         ? formatPphBadanDate(row.fromDate)
         : `${formatPphBadanDate(row.fromDate)} - ${formatPphBadanDate(row.toDate)}`;
-
+      const typeLabel = isPph25
+        ? "PPh 25 Installment"
+        : "PPh Badan";
       const status = String(row.status || "DRAFT").toUpperCase();
       const paidAmount = Number(row.paidAmount || 0);
       const remainingAmount = Number(row.remainingAmount || 0);
+      const taxableIncome = isPph25
+        ? "-"
+        : formatAccountingTaxCurrency(row.taxableIncome);
 
       return `
         <tr class="hover:bg-surface-container transition-colors">
-          <td class="px-5 py-4 font-medium">${row.taxYear ?? "-"}</td>
+          <td class="px-5 py-4 font-medium whitespace-nowrap"> ${row.taxYear ?? "-"} </td>
           <td class="px-5 py-4 text-muted whitespace-nowrap"> ${period} </td>
-          <td class="px-5 py-4 text-right whitespace-nowrap"> ${isPph25 ? "-" : formatAccountingTaxCurrency(row.taxableIncome)} </td>
+          <td class="px-5 py-4 whitespace-nowrap">
+            <span class="text-xs font-semibold ${isPph25
+              ? "text-blue-500"
+              : "text-foreground" }">
+              ${typeLabel}
+            </span>
+          </td>
+          <td class="px-5 py-4 text-right whitespace-nowrap"> ${taxableIncome} </td>
           <td class="px-5 py-4 text-right font-semibold whitespace-nowrap"> ${formatAccountingTaxCurrency(row.taxAmount)} </td>
           <td class="px-5 py-4 text-right whitespace-nowrap"> ${formatAccountingTaxCurrency(paidAmount)} </td>
           <td class="px-5 py-4 text-right font-semibold whitespace-nowrap"> ${formatAccountingTaxCurrency(remainingAmount)} </td>
@@ -40880,8 +40885,8 @@ function renderPphBadanRecords() {
 		? "Showing 0–0 of 0"
 		: `Showing ${start + 1}–${end} of ${total}`;
   }
-  if (prevButton) prevButton.disabled = pphBadanRecordsPage <= 1;
-  if (nextButton) nextButton.disabled = pphBadanRecordsPage >= totalPages;
+  if (prevButton) { prevButton.disabled = pphBadanRecordsPage <= 1; }
+  if (nextButton) { nextButton.disabled = pphBadanRecordsPage >= totalPages; }
 }
 
 let selectedPphBadanRecordId = null;
