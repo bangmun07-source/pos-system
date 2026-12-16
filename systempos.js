@@ -40788,8 +40788,8 @@ async function loadPphBadanRecords() {
     if (error) { throw error; }
 		
     pphBadanRecords = typeof data === "string"
-        ? JSON.parse(data)
-        : (data || []);
+			? JSON.parse(data)
+			: (data || []);
     pphBadanRecordsPage = 1;
 		
     renderPphBadanRecords();
@@ -40867,8 +40867,8 @@ if (!rows.length) {
   }
 
   if (paginationInfo) { paginationInfo.textContent = total === 0
-			? "Showing 0–0 of 0"
-			: `Showing ${start + 1}–${end} of ${total}`; }
+		? "Showing 0–0 of 0"
+		: `Showing ${start + 1}–${end} of ${total}`; }
   if (prevButton) { prevButton.disabled = pphBadanRecordsPage <= 1; }
   if (nextButton) { nextButton.disabled = pphBadanRecordsPage >= totalPages; }
 }
@@ -41200,6 +41200,24 @@ function closePphBadanPaymentModal() {
   selectedPphBadanRecordId = null;
 }
 
+// OPEN PPH 25 INSTALLMENT MODAL
+function openPph25InstallmentModal() {
+  const modal = document.getElementById('pph25InstallmentModal');
+  if (!modal) return;
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+// CLOSE PPH 25 INSTALLMENT MODAL
+function closePph25InstallmentModal() {
+  const modal = document.getElementById('pph25InstallmentModal');
+  if (!modal) return;
+
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
 function viewPphBadanDetailFromAction() {
   const record = pphBadanRecords.find( row => String(row.id) === String(selectedPphBadanRecordId) );
   if (!record) { showToast("Data PPh Badan tidak ditemukan.", "error"); return; }
@@ -41209,15 +41227,13 @@ function viewPphBadanDetailFromAction() {
   const modal = document.getElementById("pphBadanDetailModal");
   if (!modal) { return; }
 
-  const setText = (id, value) => {
-    const el = document.getElementById(id); if (el) el.textContent = value; };
+  const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
 	const money = value => formatAccountingTaxCurrency(Number(value || 0));
 	const date = value => value ? formatPphBadanDate(value) : "-";
 	const dateTime = value => {
 		if (!value) return "-";
 
 		const d = new Date(value);
-
 		if (Number.isNaN(d.getTime())) { return String(value); }
 
 		return d.toLocaleString("id-ID", {
@@ -41278,10 +41294,7 @@ function getPphBadanStatusBadge(status) {
 	  PAID: { label: "Paid", className: "bg-green-600/10 text-green-700" }
 	};
 
-  const item = config[normalized] || {
-      label: normalized || "Unknown",
-      className: "bg-background text-muted"
-    };
+  const item = config[normalized] || { label: normalized || "Unknown", className: "bg-background text-muted" };
 
   return `
     <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium ${item.className}" >
