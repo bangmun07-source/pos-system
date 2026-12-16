@@ -41244,14 +41244,14 @@ function closePphBadanPaymentModal() {
 }
 
 // OPEN PPH 25 INSTALLMENT MODAL
-async function openPph25InstallmentModal() {
+function openPph25InstallmentModal() {
   const modal = document.getElementById("pph25InstallmentModal");
   if (!modal) return;
 
+  initPph25InstallmentOptions();
+
   modal.classList.remove("hidden");
   modal.classList.add("flex");
-
-  await initPph25InstallmentModal();
 }
 
 function initPph25InstallmentOptions() {
