@@ -41365,6 +41365,68 @@ function closePph25InstallmentModal() {
   modal.classList.remove('flex');
 }
 
+async function recordPph25InstallmentFromAction(installmentId) {
+  if (!installmentId) return;
+  if (!confirm("Record this PPh 25 installment?")) return;
+
+  const sessionId = localStorage.getItem("pos_session_id");
+  if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "record_pph_badan_installment",
+      {
+        p_installment_id: installmentId,
+        p_session_id: sessionId
+      }
+    );
+
+    if (error) throw error;
+
+    showToast("PPh 25 installment berhasil direcord.", "success");
+
+    await loadPphBadanRecords();
+  } catch (error) {
+    console.error("Record PPh 25:", error);
+    showToast(error?.message || "Gagal record PPh 25.", "error");
+  }
+}
+
+async function deletePph25InstallmentFromAction(installmentId) {
+  if (!installmentId) return;
+
+  if (!confirm("Apakah Anda yakin ingin menghapus angsuran PPh 25 ini?")) {
+    return;
+  }
+
+  const sessionId = localStorage.getItem("pos_session_id");
+
+  if (!sessionId) {
+    showToast("Session tidak ditemukan.", "error");
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "delete_pph_badan_installment",
+      {
+        p_installment_id: installmentId,
+        p_session_id: sessionId
+      }
+    );
+
+    if (error) throw error;
+
+    showToast("Angsuran PPh 25 berhasil dihapus.", "success");
+
+    await loadPphBadanRecords();
+
+  } catch (error) {
+    console.error("Delete PPh 25:", error);
+    showToast(error?.message || "Gagal menghapus angsuran PPh 25.", "error");
+  }
+}
+
 function viewPphBadanDetailFromAction() {
   const record = pphBadanRecords.find( row => String(row.id) === String(selectedPphBadanRecordId) );
   if (!record) { showToast("Data PPh Badan tidak ditemukan.", "error"); return; }
