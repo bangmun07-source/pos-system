@@ -40766,181 +40766,233 @@ let pphBadanRecordsPage = 1;
 const pphBadanRecordsPerPage = 10;
 
 async function loadPphBadanRecords() {
-  try {
-    const sessionId = localStorage.getItem("pos_session_id");
-    const branchId = getPphBadanBranchId();
-    if (!sessionId) { return; }
-			  
-    const taxYearEl = document.getElementById("pphBadanYear");
-    const taxYear = Number(taxYearEl?.value || 0);
-    const { data, error
-    } = await supabaseClient.rpc(
-      "get_pph_badan_records",
-      {
-        p_branch_id: branchId,
-        p_session_id: sessionId,
-        p_tax_year: taxYear >= 2000 && taxYear <= 9999
-					? taxYear
-					: null
-      }
-    );
-
-    if (error) { throw error; }
-		
-    pphBadanRecords = typeof data === "string"
+	try {
+		const sessionId = localStorage.getItem("pos_session_id");
+		const branchId = getPphBadanBranchId();
+	
+		if (!sessionId) { throw new Error("Session tidak ditemukan."); }
+	
+		const taxYearEl = document.getElementById("pphBadanYear");
+		const taxYear = Number(taxYearEl?.value || 0);
+	
+		const { data, error } = await supabaseClient.rpc(
+			"get_pph_badan_records",
+				{
+					p_branch_id: branchId,
+					p_session_id: sessionId,
+					p_tax_year: taxYear >= 2000 && taxYear <= 9999
+						? taxYear
+						: null
+				}
+			);
+	
+		if (error) throw error;
+	
+		const records = typeof data === "string"
 			? JSON.parse(data)
-			: (data || []);
-    pphBadanRecordsPage = 1;
-		
-    renderPphBadanRecords();
-  } catch (error) {
-    pphBadanRecords = [];
-    renderPphBadanRecords();
-  }
+			: data;
+
+		pphBadanRecords = Array.isArray(records) ? records : [];
+		pphBadanRecordsPage = 1;
+	
+		renderPphBadanRecords();
+	
+	} catch (error) {
+		console.error("Load PPh Badan Records:", error);
+	
+		pphBadanRecords = [];
+		pphBadanRecordsPage = 1;
+		renderPphBadanRecords();
+	
+		showToast(
+			error?.message || "Gagal memuat data PPh Badan.",
+			"error"
+		);
+	}
 }
 
+
 function renderPphBadanRecords() {
-  const tbody = document.getElementById( "pphBadanTableBody" );
-  const paginationInfo = document.getElementById( "pphBadanPaginationInfo" );
-  const prevButton = document.getElementById( "pphBadanPrevButton" );
-  const nextButton = document.getElementById( "pphBadanNextButton" );
+  const tbody = document.getElementById("pphBadanTableBody");
+  const paginationInfo = document.getElementById("pphBadanPaginationInfo");
+  const prevButton = document.getElementById("pphBadanPrevButton");
+  const nextButton = document.getElementById("pphBadanNextButton");
 
   if (!tbody) return;
-	
-  const total = pphBadanRecords.length;
-  const totalPages =
-    Math.max(
-      Math.ceil(
-        total / pphBadanRecordsPerPage
-      ),
-      1
-    );
 
-  if ( pphBadanRecordsPage > totalPages ) 
-		{ pphBadanRecordsPage = totalPages; }
+  const total = pphBadanRecords.length;
+  const totalPages = Math.max(
+    Math.ceil(total / pphBadanRecordsPerPage),
+    1
+  );
+
+  if (pphBadanRecordsPage > totalPages) {
+    pphBadanRecordsPage = totalPages;
+  }
+
   const start = (pphBadanRecordsPage - 1) * pphBadanRecordsPerPage;
-  const end = Math.min( start + pphBadanRecordsPerPage, total );
+  const end = Math.min(start + pphBadanRecordsPerPage, total);
   const rows = pphBadanRecords.slice(start, end);
 
-if (!rows.length) {
-	tbody.innerHTML = `
-		<tr>
-			<td colspan="6"
-				class="px-5 py-10 text-center text-muted" >
-					No PPh Badan data
-			</td>
-		</tr>
-	`;
-} else {
-	tbody.innerHTML =
-		rows.map(row => {
-			const period =
-				`${formatPphBadanDate(row.fromDate)}
-				 - 
-				 ${formatPphBadanDate(row.toDate)}`;
-			const status = String(row.status || "DRAFT").toUpperCase();
-			const paidAmount = Number(row.paidAmount || 0);
-			const remainingAmount = Number(row.remainingAmount || 0);
-	
-			return `
-				<tr class="hover:bg-surface-container transition-colors" >
-					<td class="px-5 py-4 font-medium"> ${row.taxYear ?? "-"} </td> 
-					<td class="px-5 py-4 text-muted whitespace-nowrap"> ${period} </td> 
-					<td class="px-5 py-4 text-right whitespace-nowrap"> ${formatAccountingTaxCurrency( row.taxableIncome )} </td> 
-					<td class="px-5 py-4 text-right font-semibold whitespace-nowrap"> ${formatAccountingTaxCurrency( row.taxAmount )} </td>
-					<td class="px-5 py-4 text-right whitespace-nowrap"> ${formatAccountingTaxCurrency(paidAmount)} </td>
-					<td class="px-5 py-4 text-right font-semibold whitespace-nowrap"> ${formatAccountingTaxCurrency(remainingAmount)} </td>
-					<td class="px-5 py-4 text-center"> ${getPphBadanStatusBadge(status)} </td>
-					<td class="px-5 py-4 text-center">
-						<button type="button"
-							onclick="openPphBadanRecordMenu('${row.id}')"
-							class="w-9 h-9 inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface"
-							title="Action" >
-							<span class="material-symbols-outlined text-lg">
-								more_vert
-							</span>
-						</button>
-					</td>
-				</tr>
-			`;
-		}).join("");
+  if (!rows.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="8" class="px-5 py-10 text-center text-muted">
+          No PPh Badan data
+        </td>
+      </tr>
+    `;
+  } else {
+    tbody.innerHTML = rows.map(row => {
+      const isPph25 = row.recordType === "PPH_25";
+
+      const period = isPph25
+        ? formatPphBadanDate(row.fromDate)
+        : `${formatPphBadanDate(row.fromDate)} - ${formatPphBadanDate(row.toDate)}`;
+
+      const status = String(row.status || "DRAFT").toUpperCase();
+      const paidAmount = Number(row.paidAmount || 0);
+      const remainingAmount = Number(row.remainingAmount || 0);
+
+      return `
+        <tr class="hover:bg-surface-container transition-colors">
+          <td class="px-5 py-4 font-medium">${row.taxYear ?? "-"}</td>
+          <td class="px-5 py-4 text-muted whitespace-nowrap"> ${period} </td>
+          <td class="px-5 py-4 text-right whitespace-nowrap"> ${isPph25 ? "-" : formatAccountingTaxCurrency(row.taxableIncome)} </td>
+          <td class="px-5 py-4 text-right font-semibold whitespace-nowrap"> ${formatAccountingTaxCurrency(row.taxAmount)} </td>
+          <td class="px-5 py-4 text-right whitespace-nowrap"> ${formatAccountingTaxCurrency(paidAmount)} </td>
+          <td class="px-5 py-4 text-right font-semibold whitespace-nowrap"> ${formatAccountingTaxCurrency(remainingAmount)} </td>
+          <td class="px-5 py-4 text-center"> ${getPphBadanStatusBadge(status)} </td>
+          <td class="px-5 py-4 text-center">
+            <button type="button"
+              onclick="openPphBadanRecordMenu('${row.id}')"
+              class="w-9 h-9 inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+              title="Action">
+              <span class="material-symbols-outlined text-lg">more_vert</span>
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("");
   }
 
   if (paginationInfo) { paginationInfo.textContent = total === 0
 		? "Showing 0–0 of 0"
-		: `Showing ${start + 1}–${end} of ${total}`; }
-  if (prevButton) { prevButton.disabled = pphBadanRecordsPage <= 1; }
-  if (nextButton) { nextButton.disabled = pphBadanRecordsPage >= totalPages; }
+		: `Showing ${start + 1}–${end} of ${total}`;
+  }
+  if (prevButton) prevButton.disabled = pphBadanRecordsPage <= 1;
+  if (nextButton) nextButton.disabled = pphBadanRecordsPage >= totalPages;
 }
 
 let selectedPphBadanRecordId = null;
 
 function openPphBadanRecordMenu(recordId) {
-  const record = pphBadanRecords.find( row => String(row.id) === String(recordId) );
-  if (!record) { showToast("Data PPh Badan tidak ditemukan.", "error"); return; }
+  const record = pphBadanRecords.find(row => String(row.id) === String(recordId));
+  if (!record) { showToast("Data pajak tidak ditemukan.", "error"); return; }
 
   const modal = document.getElementById("pphBadanActionModal");
   const info = document.getElementById("pphBadanActionInfo");
   const buttons = document.getElementById("pphBadanActionButtons");
-
-  if (!modal || !buttons) { return; }
+  if (!modal || !buttons) return;
 
   selectedPphBadanRecordId = record.id;
+  const status = String(record.status || "DRAFT").toUpperCase();
+  const isPph25 = record.recordType === "PPH_25";
 
-  const status = String( record.status || "DRAFT" ).toUpperCase();
+  if (isPph25) {
+    if (info) { info.textContent = `PPh 25 ${record.taxYear} • ${formatAccountingTaxCurrency(record.taxAmount)}`; }
+    let html = "";
 
+    if (status === "DRAFT") {
+      html += `
+        <button type="button"
+          onclick="recordPph25InstallmentFromAction()"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
+          <span class="material-symbols-outlined text-lg">fact_check</span>
+          <div>
+            <div class="font-medium">Record PPh 25</div>
+            <div class="text-xs text-muted">Catat angsuran PPh 25</div>
+          </div>
+        </button>
+
+        <button type="button"
+          onclick="deletePph25InstallmentFromAction()"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-red-600/10 text-left text-red-1000">
+          <span class="material-symbols-outlined text-lg">delete</span>
+          <div>
+            <div class="font-medium">Delete Installment</div>
+            <div class="text-xs text-muted">Hapus angsuran PPh 25</div>
+          </div>
+        </button>
+      `;
+    } else if (status === "OUTSTANDING") {
+      html += `
+        <button type="button"
+          onclick="payPph25InstallmentFromAction()"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
+          <span class="material-symbols-outlined text-lg">payments</span>
+          <div>
+            <div class="font-medium">Pay PPh 25</div>
+            <div class="text-xs text-muted">Bayar angsuran PPh 25</div>
+          </div>
+        </button>
+      `;
+    } else if (status === "PAID") {
+      html = `
+        <div class="px-4 py-3 rounded-md bg-background border border-outline-variant">
+          <div class="font-medium">PPh 25 sudah dibayar</div>
+          <div class="text-xs text-muted mt-1">
+            Angsuran pajak sudah lunas.
+          </div>
+        </div>
+      `;
+    } else if (status === "VOID") {
+      html = `
+        <div class="px-4 py-3 rounded-md bg-background border border-outline-variant">
+          <div class="font-medium">Angsuran dibatalkan</div>
+        </div>
+      `;
+    }
+    buttons.innerHTML = html;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    return;
+  }
+
+  // ACTION PPh BADAN LAMA — TETAP DIPERTAHANKAN
   if (info) { info.textContent = `PPh Badan ${record.taxYear} • ${formatAccountingTaxCurrency(record.taxAmount)}`; }
   let html = `
     <button type="button"
       onclick="viewPphBadanDetailFromAction()"
-      class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left" >
-      <span class="material-symbols-outlined text-lg">
-        visibility
-      </span>
-
+      class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
+      <span class="material-symbols-outlined text-lg">visibility</span>
       <div>
-        <div class="font-medium">
-          View Detail
-        </div>
-
+        <div class="font-medium">View Detail</div>
         <div class="text-xs text-muted">
           Lihat detail perhitungan PPh Badan
         </div>
       </div>
     </button>
   `;
+
   if (status === "CALCULATED") {
     html += `
       <button type="button"
         onclick="recordPphBadanFromAction()"
-        class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left" >
-        <span class="material-symbols-outlined text-lg">
-          fact_check
-        </span>
-
+        class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
+        <span class="material-symbols-outlined text-lg">fact_check</span>
         <div>
-          <div class="font-medium">
-            Record PPh Badan
-          </div>
-
-          <div class="text-xs text-muted">
-            Catat kewajiban PPh Badan
-          </div>
+          <div class="font-medium">Record PPh Badan</div>
+          <div class="text-xs text-muted">Catat kewajiban PPh Badan</div>
         </div>
       </button>
 
       <button type="button"
         onclick="deletePphBadanFromAction()"
-        class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-red-600/10 text-left text-red-1000" >
-        <span class="material-symbols-outlined text-lg">
-          delete
-        </span>
-
+        class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-red-600/10 text-left text-red-1000">
+        <span class="material-symbols-outlined text-lg">delete</span>
         <div>
-          <div class="font-medium">
-            Delete Calculation
-          </div>
-
+          <div class="font-medium">Delete Calculation</div>
           <div class="text-xs text-muted">
             Hapus perhitungan yang belum direcord
           </div>
@@ -40954,16 +41006,10 @@ function openPphBadanRecordMenu(recordId) {
     html += `
       <button type="button"
         onclick="payPphBadanFromAction()"
-        class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left" >
-        <span class="material-symbols-outlined text-lg">
-          payments
-        </span>
-
+        class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
+        <span class="material-symbols-outlined text-lg">payments</span>
         <div>
-          <div class="font-medium">
-            Pay PPh Badan
-          </div>
-
+          <div class="font-medium">Pay PPh Badan</div>
           <div class="text-xs text-muted">
             Bayar kewajiban PPh Badan
           </div>
@@ -40973,10 +41019,7 @@ function openPphBadanRecordMenu(recordId) {
   } else if (status === "PAID") {
     html += `
       <div class="px-4 py-3 rounded-md bg-background border border-outline-variant">
-        <div class="font-medium">
-          PPh Badan sudah dibayar
-        </div>
-
+        <div class="font-medium">PPh Badan sudah dibayar</div>
         <div class="text-xs text-muted mt-1">
           Kewajiban pajak sudah lunas.
         </div>
@@ -41201,12 +41244,111 @@ function closePphBadanPaymentModal() {
 }
 
 // OPEN PPH 25 INSTALLMENT MODAL
-function openPph25InstallmentModal() {
-  const modal = document.getElementById('pph25InstallmentModal');
+async function openPph25InstallmentModal() {
+  const modal = document.getElementById("pph25InstallmentModal");
   if (!modal) return;
 
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+
+  await initPph25InstallmentModal();
+}
+
+function initPph25InstallmentOptions() {
+  const sourceBranch = document.getElementById("pphBadanBranchFilter");
+  const sourceYear = document.getElementById("pphBadanYear");
+
+  const targetBranch = document.getElementById("pph25InstallmentBranch");
+  const targetYear = document.getElementById("pph25InstallmentYear");
+
+  if (!sourceBranch || !sourceYear || !targetBranch || !targetYear) return;
+
+  targetBranch.innerHTML = sourceBranch.innerHTML;
+  targetYear.innerHTML = sourceYear.innerHTML;
+
+  targetBranch.value = sourceBranch.value;
+  targetYear.value = sourceYear.value;
+}
+
+// SAVE PPH 25 INSTALLMENT
+let pph25InstallmentSaving = false;
+
+async function savePph25Installment() {
+  if (pph25InstallmentSaving) return;
+
+  const branchId = document.getElementById("pph25InstallmentBranch")?.value;
+  const taxYear = Number(document.getElementById("pph25InstallmentYear")?.value);
+  const date = document.getElementById("pph25InstallmentDate")?.value;
+  const amountInput = document.getElementById("pph25InstallmentAmount");
+  const note = document.getElementById("pph25InstallmentNote")?.value.trim() || "";
+
+  const amount = Number((amountInput?.value || "").replace(/[^\d]/g, ""));
+  const sessionId = localStorage.getItem("pos_session_id");
+
+  if (!sessionId) {
+    showToast("Session tidak ditemukan.", "error");
+    return;
+  }
+
+  if (!branchId) {
+    showToast("Pilih outlet terlebih dahulu.", "error");
+    return;
+  }
+
+  if (!Number.isInteger(taxYear) || taxYear < 2000 || taxYear > 9999) {
+    showToast("Tahun pajak tidak valid.", "error");
+    return;
+  }
+
+  if (!date) {
+    showToast("Tanggal angsuran wajib diisi.", "error");
+    return;
+  }
+
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    showToast("Nominal angsuran harus lebih dari 0.", "error");
+    return;
+  }
+
+  const button = document.getElementById("savePph25InstallmentButton");
+
+  try {
+    pph25InstallmentSaving = true;
+    if (button) button.disabled = true;
+
+    const { data, error } = await supabaseClient.rpc(
+      "add_pph_badan_installment",
+      {
+        p_branch_id: branchId,
+        p_tax_year: taxYear,
+        p_installment_date: date,
+        p_amount: amount,
+        p_note: note || null,
+        p_session_id: sessionId
+      }
+    );
+
+    if (error) throw error;
+
+    showToast("Data angsuran PPh 25 berhasil disimpan.", "success");
+
+    closePph25InstallmentModal();
+
+    document.getElementById("pph25InstallmentDate").value = "";
+    document.getElementById("pph25InstallmentAmount").value = "";
+    document.getElementById("pph25InstallmentNote").value = "";
+
+    // Refresh records
+    await loadPphBadanRecords();
+
+  } catch (error) {
+    console.error("Save PPh 25 Installment:", error);
+    showToast(error?.message || "Gagal menyimpan data angsuran PPh 25.", "error");
+
+  } finally {
+    pph25InstallmentSaving = false;
+    if (button) button.disabled = false;
+  }
 }
 
 // CLOSE PPH 25 INSTALLMENT MODAL
