@@ -41414,17 +41414,10 @@ async function recordPph25InstallmentFromAction(installmentId) {
 
 async function deletePph25InstallmentFromAction(installmentId) {
   if (!installmentId) return;
-
-  if (!confirm("Apakah Anda yakin ingin menghapus angsuran PPh 25 ini?")) {
-    return;
-  }
+  if (!confirm("Apakah Anda yakin ingin menghapus angsuran PPh 25 ini?")) { return; }
 
   const sessionId = localStorage.getItem("pos_session_id");
-
-  if (!sessionId) {
-    showToast("Session tidak ditemukan.", "error");
-    return;
-  }
+  if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
 
   try {
     const { data, error } = await supabaseClient.rpc(
@@ -41572,10 +41565,226 @@ function viewPphBadanDetailFromAction() {
     setText("pphBadanDetailCreatedAt", dateTime(record.createdAt));
     setText("pphBadanDetailUpdatedAt", dateTime(record.updatedAt));
   }
+	
+	document.getElementById("pphBadanPaymentDetailContainer")?.classList.add("hidden");
+	document.getElementById("pph25PaymentDetailContainer")?.classList.add("hidden");
+	loadPphBadanPaymentHistory(record);
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 }
 
+/* === PPH BADAN / PPH 25 PAYMENT HISTORY === */
+let pphPaymentHistoryPage = 1;
+const pphPaymentHistoryPerPage = 10;
+let pphPaymentHistoryRecord = null;
+let pphPaymentHistoryRecords = [];
+
+/* LOAD PAYMENT HISTORY */
+async function loadPphBadanPaymentHistory(record, page = 1) {
+	if (!record) return;
+
+	pphPaymentHistoryRecord = record;
+	pphPaymentHistoryPage = page;
+
+	const isPph25 = record.recordType === "PPH_25";
+	const bodyId = isPph25
+		? "pph25PaymentHistoryBody"
+		: "pphBadanPaymentHistoryBody";
+	const paginationId = isPph25
+		? "pph25PaymentHistoryPagination"
+		: "pphBadanPaymentHistoryPagination";
+	const tbody = document.getElementById(bodyId);
+	const pagination = document.getElementById(paginationId);
+
+	if (!tbody) return;
+	tbody.innerHTML = `
+		<tr>
+			<td colspan="7" class="px-4 py-6 text-center text-on-surface-variant">
+				Loading payment history...
+			</td>
+		</tr>
+	`;
+
+	if (pagination) pagination.innerHTML = "";
+	try {
+		const sessionId = localStorage.getItem("pos_session_id");
+		if (!sessionId) { throw new Error("Session tidak ditemukan."); }
+
+		const recordId = isPph25
+			? record.installmentId || record.id
+			: record.id;
+		const { data, error } = await supabaseClient.rpc(
+			"get_pph_badan_payment_history",
+			{
+				p_session_id: sessionId,
+				p_record_type: isPph25 ? "PPH_25" : "PPH_BADAN",
+				p_branch_id: record.branchId,
+				p_tax_year: Number(record.taxYear),
+				p_record_id: recordId,
+				p_limit: pphPaymentHistoryPerPage,
+				p_offset: (page - 1) * pphPaymentHistoryPerPage
+			}
+		);
+
+		if (error) throw error;
+		if (!data || !data.success) { throw new Error("Gagal mengambil Payment History."); }
+
+		pphPaymentHistoryRecords = data.payments || [];
+
+		renderPphBadanPaymentHistory( pphPaymentHistoryRecords, data.totalCount || 0, isPph25 );
+		renderPphBadanPaymentHistoryPagination( data.totalCount || 0, page, isPph25 );
+	} catch (error) {
+		console.error("Load PPh Payment History:", error);
+		tbody.innerHTML = `
+			<tr>
+				<td colspan="7" class="px-4 py-6 text-center text-error">
+					${escapePphPaymentHtml(error.message)}
+				</td>
+			</tr>
+		`;
+
+		if (pagination) pagination.innerHTML = "";
+	}
+}
+
+/* RENDER PAYMENT HISTORY TABLE */
+function renderPphBadanPaymentHistory(payments, totalCount, isPph25) {
+	const bodyId = isPph25
+		? "pph25PaymentHistoryBody"
+		: "pphBadanPaymentHistoryBody";
+	const tbody = document.getElementById(bodyId);
+	if (!tbody) return;
+	if (!payments.length) {
+		tbody.innerHTML = `
+			<tr>
+				<td colspan="7" class="px-4 py-8 text-center text-on-surface-variant">
+					No payment history found.
+				</td>
+			</tr>
+		`;
+		return;
+	}
+	tbody.innerHTML = payments.map((payment, index) => {
+		const date = payment.paymentDate
+			? formatPphBadanDate(payment.paymentDate)
+			: "-";
+		const amount = formatAccountingTaxCurrency(Number(payment.amount || 0));
+		const typeLabel = payment.paymentType === "PPh_25"
+			? "PPh 25"
+			: "PPh Badan";
+		const proof = payment.paymentProofName
+			? escapePphPaymentHtml(payment.paymentProofName)
+			: "-";
+
+		return `
+			<tr class="border-b border-outline-variant">
+				<td class="px-4 py-3 whitespace-nowrap"> ${escapePphPaymentHtml(date)} </td>
+				<td class="px-4 py-3 whitespace-nowrap font-medium"> ${escapePphPaymentHtml(amount)} </td>
+				<td class="px-4 py-3 whitespace-nowrap"> ${escapePphPaymentHtml(typeLabel)} </td>
+				<td class="px-4 py-3"> ${escapePphPaymentHtml(payment.paymentMethod || "-")} </td>
+				<td class="px-4 py-3"> ${escapePphPaymentHtml(payment.createdBy || "-")} </td>
+				<td class="px-4 py-3"> ${proof} </td>
+				<td class="px-4 py-3 text-center">
+					<button type="button"
+						class="bottom-theme"
+						onclick="showPphPaymentDetail(${index})">
+						Detail
+					</button>
+				</td>
+			</tr>
+		`;
+	}).join("");
+}
+
+/* PAGINATION */
+function renderPphBadanPaymentHistoryPagination( totalCount, currentPage, isPph25 ) {
+	const paginationId = isPph25
+		? "pph25PaymentHistoryPagination"
+		: "pphBadanPaymentHistoryPagination";
+
+	const container = document.getElementById(paginationId);
+	if (!container) return;
+
+	const totalPages = Math.ceil( totalCount / pphPaymentHistoryPerPage );
+	if (totalPages <= 1) { container.innerHTML = ""; return; }
+
+	container.innerHTML = `
+		<div class="flex items-center justify-between gap-3">
+			<span class="text-sm text-on-surface-variant">
+				Page ${currentPage} of ${totalPages}
+				(${totalCount} payments)
+			</span>
+
+			<div class="flex items-center gap-2">
+				<button type="button"
+						class="bottom-theme"
+						${currentPage <= 1 ? "disabled" : ""}
+						onclick="changePphPaymentHistoryPage(${currentPage - 1})">
+						Previous
+				</button>
+
+				<button type="button"
+						class="bottom-theme"
+						${currentPage >= totalPages ? "disabled" : ""}
+						onclick="changePphPaymentHistoryPage(${currentPage + 1})">
+						Next
+				</button>
+			</div>
+		</div>
+	`;
+}
+
+async function changePphPaymentHistoryPage(page) {
+	if (!pphPaymentHistoryRecord || page < 1) return;
+	await loadPphBadanPaymentHistory( pphPaymentHistoryRecord, page );
+}
+
+/* PAYMENT DETAIL */
+function showPphPaymentDetail(index) {
+	const payment = pphPaymentHistoryRecords[index];
+	if (!payment) return;
+
+	const isPph25 = pphPaymentHistoryRecord?.recordType === "PPH_25";
+	const containerId = isPph25
+		? "pph25PaymentDetailContainer"
+		: "pphBadanPaymentDetailContainer";
+	const prefix = isPph25
+		? "pph25DetailPayment"
+		: "pphBadanDetailPayment";
+	const container = document.getElementById(containerId);
+	if (!container) return;
+
+	const setText = (suffix, value) => {
+		const el = document.getElementById(prefix + suffix);
+		if (el) el.textContent = value ?? "-";
+	};
+
+	setText("Id", payment.paymentId);
+	setText("Reference", payment.referenceNo || "-");
+	setText("CreatedBy", payment.createdBy || "-");
+	setText( "Date", payment.paymentDate
+		? formatPphBadanDate(payment.paymentDate)
+		: "-"
+	);
+	setText("Note", payment.note || "-");
+
+	container.classList.remove("hidden");
+	container.scrollIntoView({
+		behavior: "smooth",
+		block: "nearest"
+	});
+}
+
+/* HTML ESCAPE */
+function escapePphPaymentHtml(value) {
+	return String(value ?? "").replace(/[&<>"']/g, char => ({
+		"&": "&amp;",
+		"<": "&lt;",
+		">": "&gt;",
+		'"': "&quot;",
+		"'": "&#039;"
+	})[char]);
+}
 
 function closePphBadanDetailModal() {
   const modal = document.getElementById("pphBadanDetailModal");
