@@ -40813,6 +40813,27 @@ async function loadPphBadanRecords() {
 	}
 }
 
+
+function renderPphBadanKPIs() {
+  const pph25Total = pphBadanRecords
+    .filter(row => row.recordType === "PPH_25")
+    .reduce((sum, row) => sum + Number(row.paidAmount || 0), 0);
+  const pphBadanPaid = pphBadanRecords
+    .filter(row => row.recordType === "PPH_BADAN")
+    .reduce((sum, row) => sum + Number(row.paidAmount || 0), 0);
+  const pphBadanTax = pphBadanRecords
+    .filter(row => row.recordType === "PPH_BADAN")
+    .reduce((sum, row) => sum + Number(row.taxAmount || 0), 0);
+  const totalPaid = pph25Total + pphBadanPaid;
+  const outstanding = Math.max( pphBadanTax - totalPaid, 0 );
+
+  document.getElementById("pphBadanPph25Total").textContent = formatAccountingTaxCurrency(pph25Total);
+  document.getElementById("pphBadanPaidTotal").textContent = formatAccountingTaxCurrency(pphBadanPaid);
+  document.getElementById("pphBadanTotalPaid").textContent = formatAccountingTaxCurrency(totalPaid);
+  document.getElementById("pphBadanOutstandingTotal").textContent = formatAccountingTaxCurrency(outstanding);
+}
+
+
 function renderPphBadanRecords() {
   const tbody = document.getElementById("pphBadanTableBody");
   const paginationInfo = document.getElementById("pphBadanPaginationInfo");
@@ -40820,6 +40841,7 @@ function renderPphBadanRecords() {
   const nextButton = document.getElementById("pphBadanNextButton");
 
   if (!tbody) return;
+	renderPphBadanKPIs();
 
   const total = pphBadanRecords.length;
   const totalPages = Math.max( Math.ceil(total / pphBadanRecordsPerPage), 1 );
