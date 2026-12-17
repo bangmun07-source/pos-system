@@ -41702,7 +41702,7 @@ function renderPphBadanPaymentHistory(payments, totalCount, isPph25) {
 							title="View Payment Detail"
 							onclick="showPphPaymentDetail('${escapePphPaymentHtml(payment.paymentId)}')">
 							<span class="material-symbols-rounded text-[20px]">
-									visibility
+								visibility
 							</span>
 						</button>
 				
@@ -41934,11 +41934,23 @@ async function viewPphPaymentProof(paymentId) {
 }
 
 function closePphPaymentProofView() {
-	const container = document.getElementById("pphPaymentProofViewContainer");
-	const content = document.getElementById("pphPaymentProofViewContent");
+	const containers = [
+		{
+			container: "pphPaymentProofViewContainer",
+			content: "pphPaymentProofViewContent"
+		},
+		{
+			container: "pph25PaymentProofViewContainer",
+			content: "pph25PaymentProofViewContent"
+		}
+	];
+	containers.forEach(item => {
+		const container = document.getElementById(item.container);
+		const content = document.getElementById(item.content);
 
-	if (container) container.classList.add("hidden");
-	if (content) content.innerHTML = "";
+		if (container) container.classList.add("hidden");
+		if (content) content.innerHTML = "";
+	});
 }
 
 function closePphBadanDetailModal() {
