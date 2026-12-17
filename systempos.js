@@ -41439,7 +41439,6 @@ async function deletePph25InstallmentFromAction(installmentId) {
 
 function payPph25InstallmentFromAction() {
   const record = pphBadanRecords.find( row => String(row.id) === String(selectedPphBadanRecordId));
-
   if (!record) { showToast("Data angsuran PPh 25 tidak ditemukan.", "error"); return; }
   if (String(record.status).toUpperCase() !== "OUTSTANDING") { showToast("Angsuran PPh 25 harus berstatus OUTSTANDING.", "error"); return; }
 
@@ -41451,11 +41450,11 @@ function payPph25InstallmentFromAction() {
   const modal = document.getElementById("pphBadanPaymentModal");
   if (!modal) return;
 
-	document.getElementById("pphBadanPaymentTitle").textContent = "Pay PPh Badan";
-	document.getElementById("pphBadanPaymentSubtitle").textContent = "Payment of outstanding PPh Badan";
-	document.getElementById("pphBadanPaymentAccount").textContent = "2220 · PPh Badan Payable";
-	document.getElementById("pphBadanPaymentOutstandingLabel").textContent = "Outstanding PPh Badan";
-	document.getElementById("pphBadanPaymentButtonText").textContent = "Pay PPh Badan";
+	document.getElementById("pphBadanPaymentTitle").textContent = "Pay PPh 25";
+	document.getElementById("pphBadanPaymentSubtitle").textContent = "Payment of outstanding PPh 25 installment";
+	document.getElementById("pphBadanPaymentAccount").textContent = "1460 · Income Tax Credits";
+	document.getElementById("pphBadanPaymentOutstandingLabel").textContent = "Outstanding PPh 25";
+	document.getElementById("pphBadanPaymentButtonText").textContent = "Pay PPh 25";
 
   const yearEl = document.getElementById("pphBadanPaymentYear");
   const outstandingEl = document.getElementById("pphBadanPaymentOutstanding");
