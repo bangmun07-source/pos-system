@@ -41586,7 +41586,7 @@ function viewPphBadanDetailFromAction() {
     setText("pphBadanDetailBaseRate", `${Number(record.baseRate || 0)}%`);
     setText("pphBadanDetailFacilityRate", `${Number(record.facilityRate || 0)}%`);
     setText("pphBadanDetailTaxAmount", money(record.taxAmount));
-    setText("pphBadanDetailPaidAmount", money(record.paidAmount));
+    setText("pphBadanDetailPaidAmount", money(record.pph25PaidAmount));
     setText("pphBadanDetailRemainingAmount", money(record.remainingAmount));
     setText("pphBadanDetailNote", record.note ?? "-");
     setText("pphBadanDetailJournalId", record.journalId ?? "-");
