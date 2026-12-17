@@ -41683,13 +41683,39 @@ function renderPphBadanPaymentHistory(payments, totalCount, isPph25) {
 				<td class="px-4 py-3 whitespace-nowrap"> ${escapePphPaymentHtml(typeLabel)} </td>
 				<td class="px-4 py-3"> ${escapePphPaymentHtml(payment.paymentMethod || "-")} </td>
 				<td class="px-4 py-3"> ${escapePphPaymentHtml(payment.createdBy || "-")} </td>
-				<td class="px-4 py-3"> ${proof} </td>
+				<td class="px-4 py-3 max-w-[160px]">
+					${ payment.paymentProofPath
+						? `<button type="button"
+							onclick="viewPphPaymentProof('${escapePphPaymentHtml(payment.paymentId)}')"
+							class="block w-full truncate text-green-700 hover:underline text-xs"
+							title="${escapePphPaymentHtml(payment.paymentProofName || "Available")}">
+							${escapePphPaymentHtml(payment.paymentProofName || "Available")}
+						</button>`
+						: "-"
+					}
+				</td>
 				<td class="px-4 py-3 text-center">
-					<button type="button"
-						class="bottom-theme"
-						onclick="showPphPaymentDetail(${index})">
-						Detail
-					</button>
+					<div class="flex items-center justify-center gap-2">
+						<!-- VIEW PAYMENT DETAIL -->
+						<button type="button"
+							class="p-2 rounded-md hover:bg-surface-container"
+							title="View Payment Detail"
+							onclick="showPphPaymentDetail('${escapePphPaymentHtml(payment.paymentId)}')">
+							<span class="material-symbols-rounded text-[20px]">
+									visibility
+							</span>
+						</button>
+				
+						<!-- SUBMIT PAYMENT PROOF -->
+						<button type="button"
+							onclick="submitPphPaymentProof('${escapePphPaymentHtml(payment.paymentId)}')"
+							class="text-on-surface-variant hover:text-on-surface"
+							title="${payment.paymentProofPath ? "Replace Payment Proof" : "Upload Payment Proof"}">
+							<span class="material-symbols-outlined text-xl">
+								${payment.paymentProofPath ? "edit" : "upload_file"}
+							</span>
+						</button>
+					</div>
 				</td>
 			</tr>
 		`;
@@ -41717,17 +41743,17 @@ function renderPphBadanPaymentHistoryPagination( totalCount, currentPage, isPph2
 
 			<div class="flex items-center gap-2">
 				<button type="button"
-						class="bottom-theme"
-						${currentPage <= 1 ? "disabled" : ""}
-						onclick="changePphPaymentHistoryPage(${currentPage - 1})">
-						Previous
+					class="bottom-theme"
+					${currentPage <= 1 ? "disabled" : ""}
+					onclick="changePphPaymentHistoryPage(${currentPage - 1})">
+					Previous
 				</button>
 
 				<button type="button"
-						class="bottom-theme"
-						${currentPage >= totalPages ? "disabled" : ""}
-						onclick="changePphPaymentHistoryPage(${currentPage + 1})">
-						Next
+					class="bottom-theme"
+					${currentPage >= totalPages ? "disabled" : ""}
+					onclick="changePphPaymentHistoryPage(${currentPage + 1})">
+					Next
 				</button>
 			</div>
 		</div>
@@ -41740,8 +41766,8 @@ async function changePphPaymentHistoryPage(page) {
 }
 
 /* PAYMENT DETAIL */
-function showPphPaymentDetail(index) {
-	const payment = pphPaymentHistoryRecords[index];
+function showPphPaymentDetail(paymentId) {
+	const payment = pphPaymentHistoryRecords.find(row => String(row.paymentId) === String(paymentId));
 	if (!payment) return;
 
 	const isPph25 = pphPaymentHistoryRecord?.recordType === "PPH_25";
@@ -41770,8 +41796,8 @@ function showPphPaymentDetail(index) {
 
 	container.classList.remove("hidden");
 	container.scrollIntoView({
-		behavior: "smooth",
-		block: "nearest"
+			behavior: "smooth",
+			block: "nearest"
 	});
 }
 
@@ -41784,6 +41810,123 @@ function escapePphPaymentHtml(value) {
 		'"': "&quot;",
 		"'": "&#039;"
 	})[char]);
+}
+
+async function submitPphPaymentProof(paymentId) {
+	const sessionId = localStorage.getItem("pos_session_id");
+	if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
+
+	const input = document.createElement("input");
+	input.type = "file";
+	input.accept = "application/pdf,image/jpeg,image/png,image/webp";
+
+	input.onchange = async () => {
+		const file = input.files?.[0];
+		if (!file) return;
+		if (file.size > 5 * 1024 * 1024) { showToast("Ukuran file maksimal 5 MB.", "error"); return; }
+
+		const formData = new FormData();
+		formData.append("action", "upload");
+		formData.append("payment_type", "PPH_BADAN");
+		formData.append("session_id", sessionId);
+		formData.append("payment_id", paymentId);
+		formData.append("original_name", file.name);
+		formData.append("file", file);
+
+		try {
+			const { data, error } = await supabaseClient.functions.invoke(
+				"tax-payment-proof",
+				{ body: formData }
+			);
+
+			if (error) throw error;
+			if (!data || data.success !== true) { throw new Error(data?.message || "Upload bukti pembayaran gagal."); }
+
+			showToast(data.message || "Bukti pembayaran berhasil diupload.", "success");
+
+			if (pphPaymentHistoryRecord) {
+				await loadPphBadanPaymentHistory(
+					pphPaymentHistoryRecord,
+					pphPaymentHistoryPage
+				);
+			}
+		} catch (error) {
+			console.error("Upload PPh Payment Proof Error:", error);
+			showToast(error?.message || "Gagal mengupload bukti pembayaran.", "error");
+		}
+	};
+	input.click();
+}
+
+async function viewPphPaymentProof(paymentId) {
+	const sessionId = localStorage.getItem("pos_session_id");
+	if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
+
+	const formData = new FormData();
+	formData.append("action", "preview");
+	formData.append("payment_type", "PPH_BADAN");
+	formData.append("session_id", sessionId);
+	formData.append("payment_id", paymentId);
+
+	try {
+		const { data, error } = await supabaseClient.functions.invoke(
+			"tax-payment-proof",
+			{ body: formData }
+		);
+
+		if (error) throw error;
+		if (!data || data.success !== true) { throw new Error(data?.message || "Gagal membuka bukti pembayaran."); }
+
+		const signedUrl = data.signed_url || data.signedUrl || data.url;
+		if (!signedUrl) {
+			throw new Error("URL preview tidak ditemukan dari server.");
+		}
+
+		const fileName = data.file_name || "Payment Proof";
+		const container = document.getElementById("pphPaymentProofViewContainer");
+		const content = document.getElementById("pphPaymentProofViewContent");
+		const name = document.getElementById("pphPaymentProofViewName");
+
+		if (!container || !content) { window.open(signedUrl, "_blank", "noopener"); return; }
+		if (name) name.textContent = fileName;
+
+		const extension = fileName.split(".").pop().toLowerCase();
+		if (["jpg", "jpeg", "png", "webp"].includes(extension)) {
+			content.innerHTML = `
+				<img src="${escapeHtml(signedUrl)}"
+					alt="Payment Proof"
+					class="max-w-full max-h-[500px] object-contain">
+			`;
+		} else if (extension === "pdf") {
+			content.innerHTML = `
+				<iframe src="${escapeHtml(signedUrl)}"
+					class="w-full h-[500px] border-0"
+					title="Payment Proof">
+				</iframe>
+			`;
+		} else {
+			content.innerHTML = `
+				<a href="${escapeHtml(signedUrl)}"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="text-primary underline">
+					Buka file bukti pembayaran
+				</a>
+			`;
+		}
+		container.classList.remove("hidden");
+	} catch (error) {
+		console.error("Preview PPh Payment Proof Error:", error);
+		showToast(error?.message || "Gagal menampilkan bukti pembayaran.", "error");
+	}
+}
+
+function closePphPaymentProofView() {
+	const container = document.getElementById("pphPaymentProofViewContainer");
+	const content = document.getElementById("pphPaymentProofViewContent");
+
+	if (container) container.classList.add("hidden");
+	if (content) content.innerHTML = "";
 }
 
 function closePphBadanDetailModal() {
