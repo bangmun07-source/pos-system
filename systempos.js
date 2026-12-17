@@ -41286,35 +41286,14 @@ async function savePph25Installment() {
   const date = document.getElementById("pph25InstallmentDate")?.value;
   const amountInput = document.getElementById("pph25InstallmentAmount");
   const note = document.getElementById("pph25InstallmentNote")?.value.trim() || "";
-
   const amount = Number((amountInput?.value || "").replace(/[^\d]/g, ""));
   const sessionId = localStorage.getItem("pos_session_id");
 
-  if (!sessionId) {
-    showToast("Session tidak ditemukan.", "error");
-    return;
-  }
-
-  if (!branchId) {
-    showToast("Pilih outlet terlebih dahulu.", "error");
-    return;
-  }
-
-  if (!Number.isInteger(taxYear) || taxYear < 2000 || taxYear > 9999) {
-    showToast("Tahun pajak tidak valid.", "error");
-    return;
-  }
-
-  if (!date) {
-    showToast("Tanggal angsuran wajib diisi.", "error");
-    return;
-  }
-
-  if (!Number.isSafeInteger(amount) || amount <= 0) {
-    showToast("Nominal angsuran harus lebih dari 0.", "error");
-    return;
-  }
-
+  if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
+  if (!branchId) { showToast("Pilih outlet terlebih dahulu.", "error"); return; }
+  if (!Number.isInteger(taxYear) || taxYear < 2000 || taxYear > 9999) { showToast("Tahun pajak tidak valid.", "error"); return; }
+  if (!date) { showToast("Tanggal angsuran wajib diisi.", "error"); return; }
+  if (!Number.isSafeInteger(amount) || amount <= 0) { showToast("Nominal angsuran harus lebih dari 0.", "error"); return; }
   const button = document.getElementById("savePph25InstallmentButton");
 
   try {
@@ -41349,7 +41328,6 @@ async function savePph25Installment() {
   } catch (error) {
     console.error("Save PPh 25 Installment:", error);
     showToast(error?.message || "Gagal menyimpan data angsuran PPh 25.", "error");
-
   } finally {
     pph25InstallmentSaving = false;
     if (button) button.disabled = false;
@@ -41432,6 +41410,35 @@ async function deletePph25InstallmentFromAction(installmentId) {
     showToast(error?.message || "Gagal menghapus angsuran PPh 25.", "error");
   }
 }
+
+function payPph25InstallmentFromAction() {
+  const record = pphBadanRecords.find( row => String(row.id) === String(selectedPphBadanRecordId));
+
+  if (!record) { showToast("Data angsuran PPh 25 tidak ditemukan.", "error"); return; }
+  if (String(record.status).toUpperCase() !== "OUTSTANDING") { showToast("Angsuran PPh 25 harus berstatus OUTSTANDING.", "error"); return; }
+
+  const installmentId = record.id;
+  closePphBadanActionMenu();
+
+  selectedPphBadanRecordId = installmentId;
+
+  const modal = document.getElementById("pphBadanPaymentModal");
+  if (!modal) return;
+
+  const yearEl = document.getElementById("pphBadanPaymentYear");
+  const outstandingEl = document.getElementById("pphBadanPaymentOutstanding");
+  const amountEl = document.getElementById("pphBadanPaymentAmount");
+  const dateEl = document.getElementById("pphBadanPaymentDate");
+
+  if (yearEl) yearEl.textContent = record.taxYear ?? "-";
+  if (outstandingEl) { outstandingEl.textContent = formatAccountingTaxCurrency(record.remainingAmount); }
+  if (amountEl) amountEl.value = Number(record.remainingAmount || 0);
+  if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
 
 function viewPphBadanDetailFromAction() {
   const record = pphBadanRecords.find( row => String(row.id) === String(selectedPphBadanRecordId) );
