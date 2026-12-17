@@ -26160,13 +26160,15 @@
 	  <div class="w-full max-w-lg bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
 	    <div class="p-5 border-b border-outline-variant flex items-center justify-between">
 	      <div>
-	        <h2 class="text-lg font-bold font-headline text-foreground">
-	          Pay PPh Badan
-	        </h2>
-	
-	        <p class="text-xs text-muted mt-1">
-	          Payment of outstanding PPh Badan
-	        </p>
+	        <h2 id="pphBadanPaymentTitle"
+					  class="text-lg font-bold font-headline text-foreground">
+					  Pay Tax
+					</h2>
+					
+					<p id="pphBadanPaymentSubtitle"
+					  class="text-xs text-muted mt-1">
+					  Payment of outstanding tax
+					</p>
 	      </div>
 	
 	      <button type="button"
@@ -26189,21 +26191,23 @@
 	        </div>
 	      </div>
 	      <!-- LIABILITY ACCOUNT -->
-	      <div>
-	        <label class="block text-xs text-muted mb-2">
-	          Liability Account
-	        </label>
-	
-	        <div class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm flex items-center">
-	          2220 · PPh Badan Payable
-	        </div>
-	      </div>
+				<div>
+				  <label class="block text-xs text-muted mb-2">
+				    Liability Account
+				  </label>
+				
+				  <div id="pphBadanPaymentAccount"
+				    class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm flex items-center">
+				    -
+				  </div>
+				</div>
 	
 	      <!-- OUTSTANDING -->
 	      <div class="p-4 rounded-md border border-outline-variant">
-	        <p class="text-[11px] text-muted uppercase tracking-wider">
-	          Outstanding PPh Badan
-	        </p>
+					<p id="pphBadanPaymentOutstandingLabel"
+					  class="text-[11px] text-muted uppercase tracking-wider">
+					  Outstanding Tax
+					</p>
 	
 	        <p id="pphBadanPaymentOutstanding"
 	          class="text-xl font-headline mt-1" >
@@ -26283,10 +26287,10 @@
 	        type="button"
 	        onclick="savePphBadanPayment()"
 	        class="h-10 px-4 rounded-md bottom-theme text-sm font-medium flex items-center gap-2" >
-	        <span class="material-symbols-outlined text-sm">
-	          payments
-	        </span>
-	        Pay PPh Badan
+					<span class="material-symbols-outlined text-sm">
+					  payments
+					</span>
+					<span id="pphBadanPaymentButtonText">Pay Tax</span>
 	      </button>
 	    </div>
 	  </div>
