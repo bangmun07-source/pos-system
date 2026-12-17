@@ -40890,7 +40890,6 @@ function renderPphBadanRecords() {
 }
 
 let selectedPphBadanRecordId = null;
-
 function openPphBadanRecordMenu(recordId) {
   const record = pphBadanRecords.find(row => String(row.id) === String(recordId));
   if (!record) { showToast("Data pajak tidak ditemukan.", "error"); return; }
@@ -40904,65 +40903,77 @@ function openPphBadanRecordMenu(recordId) {
   const status = String(record.status || "DRAFT").toUpperCase();
   const isPph25 = record.recordType === "PPH_25";
 
-  if (isPph25) {
-    if (info) { info.textContent = `PPh 25 ${record.taxYear} • ${formatAccountingTaxCurrency(record.taxAmount)}`; }
-    let html = "";
-
-    if (status === "DRAFT") {
-		  html += `
-		    <button type="button"
-		      onclick="recordPph25InstallmentFromAction('${record.id}')"
-		      class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
-		      <span class="material-symbols-outlined text-lg">fact_check</span>
-		      <div>
-		        <div class="font-medium">Record PPh 25</div>
-		        <div class="text-xs text-muted">Catat angsuran PPh 25</div>
-		      </div>
-		    </button>
-		
-		    <button type="button"
-		      onclick="deletePph25InstallmentFromAction('${record.id}')"
-		      class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-red-600/10 text-left text-red-1000">
-		      <span class="material-symbols-outlined text-lg">delete</span>
-		      <div>
-		        <div class="font-medium">Delete Installment</div>
-		        <div class="text-xs text-muted">Hapus angsuran PPh 25</div>
-		      </div>
-		    </button>
-		  `;
-    } else if (status === "OUTSTANDING") {
-      html += `
-        <button type="button"
-          onclick="payPph25InstallmentFromAction()"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
-          <span class="material-symbols-outlined text-lg">payments</span>
-          <div>
-            <div class="font-medium">Pay PPh 25</div>
-            <div class="text-xs text-muted">Bayar angsuran PPh 25</div>
-          </div>
-        </button>
-      `;
-    } else if (status === "PAID") {
-      html = `
-        <div class="px-4 py-3 rounded-md bg-background border border-outline-variant">
-          <div class="font-medium">PPh 25 sudah dibayar</div>
-          <div class="text-xs text-muted mt-1">
-            Angsuran pajak sudah lunas.
-          </div>
-        </div>
-      `;
-    } else if (status === "VOID") {
-      html = `
-        <div class="px-4 py-3 rounded-md bg-background border border-outline-variant">
-          <div class="font-medium">Angsuran dibatalkan</div>
-        </div>
-      `;
-    }
-    buttons.innerHTML = html;
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
-    return;
-  }
+	if (isPph25) {
+	  if (info) {
+	    info.textContent = `PPh 25 ${record.taxYear} • ${formatAccountingTaxCurrency(record.taxAmount)}`;
+	  }
+	
+	  let html = `
+	    <button type="button"
+	      onclick="viewPphBadanDetailFromAction()"
+	      class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
+	      <span class="material-symbols-outlined text-lg">visibility</span>
+	      <div>
+	        <div class="font-medium">View Detail</div>
+	        <div class="text-xs text-muted">Lihat detail angsuran PPh 25</div>
+	      </div>
+	    </button>
+	  `;
+	
+	  if (status === "DRAFT") {
+	    html += `
+	      <button type="button"
+	        onclick="recordPph25InstallmentFromAction('${record.id}')"
+	        class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
+	        <span class="material-symbols-outlined text-lg">fact_check</span>
+	        <div>
+	          <div class="font-medium">Record PPh 25</div>
+	          <div class="text-xs text-muted">Catat angsuran PPh 25</div>
+	        </div>
+	      </button>
+	
+	      <button type="button"
+	        onclick="deletePph25InstallmentFromAction('${record.id}')"
+	        class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-red-600/10 text-left text-red-1000">
+	        <span class="material-symbols-outlined text-lg">delete</span>
+	        <div>
+	          <div class="font-medium">Delete Installment</div>
+	          <div class="text-xs text-muted">Hapus angsuran PPh 25</div>
+	        </div>
+	      </button>
+	    `;
+	  } else if (status === "OUTSTANDING") {
+	    html += `
+	      <button type="button"
+	        onclick="payPph25InstallmentFromAction()"
+	        class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
+	        <span class="material-symbols-outlined text-lg">payments</span>
+	        <div>
+	          <div class="font-medium">Pay PPh 25</div>
+	          <div class="text-xs text-muted">Bayar angsuran PPh 25</div>
+	        </div>
+	      </button>
+	    `;
+	  } else if (status === "PAID") {
+	    html += `
+	      <div class="px-4 py-3 rounded-md bg-background border border-outline-variant">
+	        <div class="font-medium">PPh 25 sudah dibayar</div>
+	        <div class="text-xs text-muted mt-1">Angsuran pajak sudah lunas.</div>
+	      </div>
+	    `;
+	  } else if (status === "VOID") {
+	    html += `
+	      <div class="px-4 py-3 rounded-md bg-background border border-outline-variant">
+	        <div class="font-medium">Angsuran dibatalkan</div>
+	      </div>
+	    `;
+	  }
+	
+	  buttons.innerHTML = html;
+	  modal.classList.remove("hidden");
+	  modal.classList.add("flex");
+	  return;
+	}
 
   // ACTION PPh BADAN LAMA — TETAP DIPERTAHANKAN
   if (info) { info.textContent = `PPh Badan ${record.taxYear} • ${formatAccountingTaxCurrency(record.taxAmount)}`; }
