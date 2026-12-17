@@ -41523,7 +41523,7 @@ function viewPphBadanDetailFromAction() {
   if (installmentContent) { installmentContent.classList.toggle("hidden", !isPph25); }
   if (isPph25) {
     // PPH 25 DETAIL
-    setText("pph25DetailId", record.installmentId ?? record.id ?? "-");
+    setText("pph25DetailBranch", getTaxOutletName(record.branchId));
     setText("pph25DetailTaxYear", record.taxYear ?? "-");
     setText("pph25DetailDate", date(record.fromDate));
     setText("pph25DetailBranch", record.branchId ?? "-");
@@ -41539,7 +41539,7 @@ function viewPphBadanDetailFromAction() {
 
   } else {
     // PPH BADAN DETAIL
-    setText("pphBadanDetailId", record.id ?? "-");
+    setText("pphBadanDetailBranch", getTaxOutletName(record.branchId));
 
     const statusEl = document.getElementById("pphBadanDetailStatus");
     if (statusEl) { statusEl.innerHTML = getPphBadanStatusBadge(status); }
