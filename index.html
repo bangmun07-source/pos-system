@@ -26316,426 +26316,496 @@
 	</div>
 	<!-- PPH BADAN DETAIL MODAL -->
 	<div id="pphBadanDetailModal"
-	  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4"
+	  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4 overflow-y-auto"
 	  onclick="if (event.target === this) closePphBadanDetailModal()">
-	  <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scrollbar bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)]"
+	  <div class="w-full max-w-5xl max-h-[90vh] bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col"
 	    onclick="event.stopPropagation()">
-	    <div class="p-5 border-b border-outline-variant flex items-center justify-between">
-	      <div>
-					<h2 id="pphBadanDetailTitle"
-					  class="text-lg font-bold font-headline text-foreground">
-					  PPh Badan Detail
-					</h2>
 	
-	        <p id="pphBadanDetailSubtitle"
-	          class="text-xs text-muted mt-1">
-	          -
-	        </p>
-	      </div>
+	    <!-- HEADER -->
+	    <div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+	      <div class="flex items-center gap-3">
+	        <div class="main-icon-box">
+	          <span class="material-symbols-outlined text-3xl">receipt_long</span>
+	        </div>
 	
-	      <button type="button"
-	        onclick="closePphBadanDetailModal()"
-	        class="w-9 h-9 flex items-center justify-center text-on-surface-variant hover:text-on-surface rounded-md">
-	        <span class="material-symbols-outlined">
-	          close
-	        </span>
-	      </button>
-	    </div>
-	    <!-- CONTENT -->
-	    <div class="p-5 space-y-5" id="pphBadanDetailAnnualContent">
-	      <div class="flex items-center justify-between gap-4">
 	        <div>
-	          <p class="text-[11px] text-muted uppercase tracking-wider">
-	            PPh Badan ID
-	          </p>
+	          <h2 id="pphBadanDetailTitle"
+	            class="text-lg font-bold font-headline text-foreground">
+	            PPh Badan Detail
+	          </h2>
 	
-	          <p id="pphBadanDetailId"
-	            class="text-sm font-medium mt-1 break-all">
+	          <p id="pphBadanDetailSubtitle"
+	            class="text-xs text-muted mt-1">
 	            -
 	          </p>
 	        </div>
-	
-	        <div id="pphBadanDetailStatus">
-	          -
-	        </div>
 	      </div>
-	      <!-- PERIOD -->
-	      <div class="rounded-md border border-outline-variant">
-	        <div class="px-4 py-3 border-b border-outline-variant">
-	          <p class="text-xs font-semibold uppercase tracking-wider">
-	            Period
-	          </p>
-	        </div>
 	
-	        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4">
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              Tax Year
-	            </p>
-	
-	            <p id="pphBadanDetailTaxYear"
-	              class="text-sm font-medium mt-1">
-	              -
-	            </p>
-	          </div>
-	
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              From Date
-	            </p>
-	
-	            <p id="pphBadanDetailFromDate"
-	              class="text-sm font-medium mt-1">
-	              -
-	            </p>
-	          </div>
-	
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              To Date
-	            </p>
-	
-	            <p id="pphBadanDetailToDate"
-	              class="text-sm font-medium mt-1">
-	              -
-	            </p>
-	          </div>
-	        </div>
-	      </div>
-	      <!-- COMMERCIAL CALCULATION -->
-	      <div class="rounded-md border border-outline-variant">
-	        <div class="px-4 py-3 border-b border-outline-variant">
-	          <p class="text-xs font-semibold uppercase tracking-wider">
-	            Commercial Calculation
-	          </p>
-	        </div>
-	
-	        <div class="p-4 space-y-3">
-	          <div class="flex items-center justify-between gap-4">
-	            <span class="text-sm text-muted">
-	              Revenue
-	            </span>
-	
-	            <span id="pphBadanDetailRevenue"
-	              class="text-sm font-medium">
-	              Rp 0
-	            </span>
-	          </div>
-	
-	          <div class="flex items-center justify-between gap-4">
-	            <span class="text-sm text-muted">
-	              HPP / COGS
-	            </span>
-	
-	            <span id="pphBadanDetailCogs"
-	              class="text-sm font-medium">
-	              Rp 0
-	            </span>
-	          </div>
-	
-	          <div class="flex items-center justify-between gap-4">
-	            <span class="text-sm text-muted">
-	              Expense
-	            </span>
-	
-	            <span id="pphBadanDetailExpense"
-	              class="text-sm font-medium">
-	              Rp 0
-	            </span>
-	          </div>
-	
-	          <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-4">
-	            <span class="text-sm font-semibold">
-	              Commercial Profit
-	            </span>
-	
-	            <span id="pphBadanDetailCommercialProfit"
-	              class="text-sm font-bold">
-	              Rp 0
-	            </span>
-	          </div>
-	        </div>
-	      </div>
-	      <!-- FISCAL ADJUSTMENT -->
-	      <div class="rounded-md border border-outline-variant">
-	        <div class="px-4 py-3 border-b border-outline-variant">
-	          <p class="text-xs font-semibold uppercase tracking-wider">
-	            Fiscal Adjustment
-	          </p>
-	        </div>
-	
-	        <div class="p-4 space-y-3">
-	          <div class="flex items-center justify-between gap-4">
-	            <span class="text-sm text-muted">
-	              Positive Adjustment
-	            </span>
-	
-	            <span id="pphBadanDetailPositiveAdjustment"
-	              class="text-sm font-medium">
-	              Rp 0
-	            </span>
-	          </div>
-	
-	          <div class="flex items-center justify-between gap-4">
-	            <span class="text-sm text-muted">
-	              Negative Adjustment
-	            </span>
-	
-	            <span id="pphBadanDetailNegativeAdjustment"
-	              class="text-sm font-medium">
-	              Rp 0
-	            </span>
-	          </div>
-	
-	          <div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-4">
-	            <span class="text-sm font-semibold">
-	              Taxable Income
-	            </span>
-	
-	            <span id="pphBadanDetailTaxableIncome"
-	              class="text-sm font-bold">
-	              Rp 0
-	            </span>
-	          </div>
-	        </div>
-	      </div>
-	      <!-- TAX -->
-	      <div class="rounded-md border border-outline-variant">
-	        <div class="px-4 py-3 border-b border-outline-variant">
-	          <p class="text-xs font-semibold uppercase tracking-wider">
-	            Tax Calculation
-	          </p>
-	        </div>
-	
-	        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4">
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              Base Rate
-	            </p>
-	
-	            <p id="pphBadanDetailBaseRate"
-	              class="text-sm font-medium mt-1">
-	              0%
-	            </p>
-	          </div>
-	
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              Facility Rate
-	            </p>
-	
-	            <p id="pphBadanDetailFacilityRate"
-	              class="text-sm font-medium mt-1">
-	              0%
-	            </p>
-	          </div>
-	
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              Tax Amount
-	            </p>
-	
-	            <p id="pphBadanDetailTaxAmount"
-	              class="text-sm font-bold mt-1">
-	              Rp 0
-	            </p>
-	          </div>
-	        </div>
-	      </div>
-	      <!-- PAYMENT -->
-	      <div class="rounded-md border border-outline-variant">
-	        <div class="px-4 py-3 border-b border-outline-variant">
-	          <p class="text-xs font-semibold uppercase tracking-wider">
-	            Payment
-	          </p>
-	        </div>
-	
-	        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4">
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              Paid Amount
-	            </p>
-	
-	            <p id="pphBadanDetailPaidAmount"
-	              class="text-sm font-medium mt-1">
-	              Rp 0
-	            </p>
-	          </div>
-	
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              Remaining Amount
-	            </p>
-	
-	            <p id="pphBadanDetailRemainingAmount"
-	              class="text-sm font-bold mt-1">
-	              Rp 0
-	            </p>
-	          </div>
-	        </div>
-	      </div>
-	      <!-- INFORMATION -->
-	      <div class="rounded-md border border-outline-variant">
-	        <div class="px-4 py-3 border-b border-outline-variant">
-	          <p class="text-xs font-semibold uppercase tracking-wider">
-	            Information
-	          </p>
-	        </div>
-	
-	        <div class="p-4 space-y-3">
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              Branch
-	            </p>
-	
-	            <p id="pphBadanDetailBranch"
-	              class="text-sm font-medium mt-1">
-	              -
-	            </p>
-	          </div>
-	
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              Note
-	            </p>
-	
-	            <p id="pphBadanDetailNote"
-	              class="text-sm mt-1 whitespace-pre-wrap">
-	              -
-	            </p>
-	          </div>
-	
-	          <div>
-	            <p class="text-[11px] text-muted">
-	              Journal ID
-	            </p>
-	
-	            <p id="pphBadanDetailJournalId"
-	              class="text-sm font-medium mt-1 break-all">
-	              -
-	            </p>
-	          </div>
-	
-	          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-	            <div>
-	              <p class="text-[11px] text-muted">
-	                Created At
-	              </p>
-	
-	              <p id="pphBadanDetailCreatedAt"
-	                class="text-sm mt-1">
-	                -
-	              </p>
-	            </div>
-	
-	            <div>
-	              <p class="text-[11px] text-muted">
-	                Updated At
-	              </p>
-	
-	              <p id="pphBadanDetailUpdatedAt"
-	                class="text-sm mt-1">
-	                -
-	              </p>
-	            </div>
-	          </div>
-	        </div>
-	      </div>	
-	    </div>
-			<!-- PPH 25 DETAIL CONTENT -->
-			<div id="pph25DetailContent" class="p-5 space-y-5 hidden">
-				<!-- INSTALLMENT INFORMATION -->
-				<div class="border border-outline-variant rounded-md p-4 space-y-3">
-					<div class="flex items-center justify-between gap-4">
-						<p class="text-xs font-semibold text-foreground">
-							Installment Information
-						</p>
-			
-						<div id="pph25DetailStatus"></div>
-					</div>
-			
-					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-						<div>
-							<p class="text-[11px] text-muted">Installment ID</p>
-							<p id="pph25DetailId"
-								class="text-sm font-medium mt-1 break-all">-</p>
-						</div>
-			
-						<div>
-							<p class="text-[11px] text-muted">Tax Year</p>
-							<p id="pph25DetailTaxYear"
-								class="text-sm font-medium mt-1">-</p>
-						</div>
-			
-						<div>
-							<p class="text-[11px] text-muted">Installment Date</p>
-							<p id="pph25DetailDate"
-								class="text-sm font-medium mt-1">-</p>
-						</div>
-			
-						<div>
-							<p class="text-[11px] text-muted">Branch</p>
-							<p id="pph25DetailBranch"
-								class="text-sm font-medium mt-1">-</p>
-						</div>
-					</div>
-				</div>
-				<!-- PAYMENT SUMMARY -->
-				<div class="border border-outline-variant rounded-md p-4 space-y-3">
-					<p class="text-xs font-semibold text-foreground">
-						Payment Summary
-					</p>
-			
-					<div class="flex items-center justify-between gap-4">
-						<span class="text-sm text-muted">Installment Amount</span>
-						<span id="pph25DetailTaxAmount"
-							class="text-sm font-medium">Rp0</span>
-					</div>
-			
-					<div class="flex items-center justify-between gap-4">
-						<span class="text-sm text-muted">Paid Amount</span>
-						<span id="pph25DetailPaidAmount"
-							class="text-sm font-medium">Rp0</span>
-					</div>
-			
-					<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-4">
-						<span class="text-sm font-semibold">Remaining Amount</span>
-						<span id="pph25DetailRemainingAmount"
-							class="text-lg font-bold text-foreground">Rp0</span>
-					</div>
-				</div>
-				<!-- INFORMATION -->
-				<div class="border border-outline-variant rounded-md p-4 space-y-3">
-					<p class="text-xs font-semibold text-foreground">
-						Information
-					</p>
-			
-					<div>
-						<p class="text-[11px] text-muted">Note</p>
-						<p id="pph25DetailNote"
-							class="text-sm mt-1 whitespace-pre-wrap">-</p>
-					</div>
-			
-					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-						<div>
-							<p class="text-[11px] text-muted">Created At</p>
-							<p id="pph25DetailCreatedAt"
-								class="text-sm mt-1">-</p>
-						</div>
-			
-						<div>
-							<p class="text-[11px] text-muted">Updated At</p>
-							<p id="pph25DetailUpdatedAt"
-								class="text-sm mt-1">-</p>
-						</div>
-					</div>
-				</div>
-			</div>
-	    <!-- FOOTER -->
-	    <div class="p-5 border-t border-outline-variant flex justify-end">
 	      <button type="button"
 	        onclick="closePphBadanDetailModal()"
-	        class="h-10 px-4 text-on-surface-variant hover:text-on-surface text-sm font-medium">
+	        class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground transition">
+	        <span class="material-symbols-outlined">close</span>
+	      </button>
+	    </div>
+	    <!-- CONTENT -->
+	    <div class="p-5 space-y-5 overflow-y-auto custom-scrollbar"
+	      id="pphBadanDetailAnnualContent">
+	      <!-- TAX INFORMATION -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Tax Information</h3>
+	          <p class="text-xs text-muted mt-1">Annual corporate income tax information</p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+	          <div class="md:col-span-2">
+	            <label class="block text-xs text-muted mb-2">PPh Badan ID</label>
+	            <div id="pphBadanDetailId"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground break-all">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Status</label>
+	            <div id="pphBadanDetailStatus"
+	              class="min-h-11 flex items-center text-sm">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Tax Year</label>
+	            <div id="pphBadanDetailTaxYear"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">From Date</label>
+	            <div id="pphBadanDetailFromDate"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">To Date</label>
+	            <div id="pphBadanDetailToDate"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">-</div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- COMMERCIAL CALCULATION -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Commercial Calculation</h3>
+	          <p class="text-xs text-muted mt-1">Revenue, costs and commercial profit</p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Revenue</label>
+	            <div id="pphBadanDetailRevenue"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">Rp 0</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">HPP / COGS</label>
+	            <div id="pphBadanDetailCogs"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">Rp 0</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Expense</label>
+	            <div id="pphBadanDetailExpense"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">Rp 0</div>
+	          </div>
+	
+	          <div class="md:col-span-3">
+	            <label class="block text-xs text-muted mb-2">Commercial Profit</label>
+	            <div id="pphBadanDetailCommercialProfit"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold">Rp 0</div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- FISCAL ADJUSTMENT -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Fiscal Adjustment</h3>
+	          <p class="text-xs text-muted mt-1">Fiscal adjustments and taxable income</p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Positive Adjustment</label>
+	            <div id="pphBadanDetailPositiveAdjustment"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">Rp 0</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Negative Adjustment</label>
+	            <div id="pphBadanDetailNegativeAdjustment"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">Rp 0</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Taxable Income</label>
+	            <div id="pphBadanDetailTaxableIncome"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold">Rp 0</div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- TAX CALCULATION -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Tax Calculation</h3>
+	          <p class="text-xs text-muted mt-1">Corporate income tax calculation</p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Base Rate</label>
+	            <div id="pphBadanDetailBaseRate"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">0%</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Facility Rate</label>
+	            <div id="pphBadanDetailFacilityRate"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">0%</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Tax Amount</label>
+	            <div id="pphBadanDetailTaxAmount"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold">Rp 0</div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- PAYMENT SUMMARY -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Payment Summary</h3>
+	          <p class="text-xs text-muted mt-1">Tax payment and outstanding balance</p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Paid Amount</label>
+	            <div id="pphBadanDetailPaidAmount"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">Rp 0</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Remaining Amount</label>
+	            <div id="pphBadanDetailRemainingAmount"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold">Rp 0</div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- PAYMENT HISTORY -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Payment History</h3>
+	          <p class="text-xs text-muted mt-1">Corporate income tax payment records and supporting documents</p>
+	        </div>
+	
+	        <div class="overflow-x-auto custom-scrollbar border border-outline-variant rounded-md">
+	          <table class="w-full text-sm whitespace-nowrap">
+	            <thead>
+	              <tr class="border-b border-outline-variant uppercase tracking-wider text-muted text-xs">
+	                <th class="px-4 py-3 text-left">Date</th>
+	                <th class="px-4 py-3 text-right">Amount</th>
+	                <th class="px-4 py-3 text-left">Method</th>
+	                <th class="px-4 py-3 text-left">Reference</th>
+	                <th class="px-4 py-3 text-left">Created By</th>
+	                <th class="px-4 py-3 text-left">Proof</th>
+	                <th class="px-4 py-3 text-center">Action</th>
+	              </tr>
+	            </thead>
+	            <tbody id="pphBadanPaymentHistoryBody"
+	              class="divide-y divide-outline-variant">
+	              <tr>
+	                <td colspan="7" class="px-4 py-8 text-center text-muted">No payment history</td>
+	              </tr>
+	            </tbody>
+	          </table>
+	        </div>
+	
+	        <div id="pphBadanPaymentHistoryPagination"
+	          class="flex items-center justify-between gap-3 p-3 border border-outline-variant border-t-0 rounded-b-md">
+	        </div>
+	
+	        <div id="pphBadanPaymentDetailContainer"
+	          class="hidden mt-4 p-4 border border-outline-variant rounded-md space-y-4">
+	          <div class="pb-3 border-b border-outline-variant">
+	            <h4 class="text-sm font-semibold text-foreground">Payment Information</h4>
+	            <p class="text-xs text-muted mt-1">Payment reference and account details</p>
+	          </div>
+	
+	          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+	            <div>
+	              <label class="block text-xs text-muted mb-2">Payment ID</label>
+	              <div id="pphBadanDetailPaymentId"
+	                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm break-all">-</div>
+	            </div>
+	
+	            <div>
+	              <label class="block text-xs text-muted mb-2">Reference Number</label>
+	              <div id="pphBadanDetailPaymentReference"
+	                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	            </div>
+	
+	            <div>
+	              <label class="block text-xs text-muted mb-2">Created By</label>
+	              <div id="pphBadanDetailPaymentCreatedBy"
+	                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	            </div>
+	
+	            <div>
+	              <label class="block text-xs text-muted mb-2">Payment Date</label>
+	              <div id="pphBadanDetailPaymentDate"
+	                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	            </div>
+	
+	            <div class="md:col-span-2">
+	              <label class="block text-xs text-muted mb-2">Note</label>
+	              <div id="pphBadanDetailPaymentNote"
+	                class="min-h-20 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm whitespace-pre-wrap break-words">-</div>
+	            </div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- INFORMATION -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Information</h3>
+	          <p class="text-xs text-muted mt-1">Additional tax record information</p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Branch</label>
+	            <div id="pphBadanDetailBranch"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Journal ID</label>
+	            <div id="pphBadanDetailJournalId"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm break-all">-</div>
+	          </div>
+	
+	          <div class="md:col-span-2">
+	            <label class="block text-xs text-muted mb-2">Note</label>
+	            <div id="pphBadanDetailNote"
+	              class="min-h-20 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm whitespace-pre-wrap break-words">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Created At</label>
+	            <div id="pphBadanDetailCreatedAt"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Updated At</label>
+	            <div id="pphBadanDetailUpdatedAt"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	          </div>
+	        </div>
+	      </section>
+	    </div>
+	    <!-- PPH 25 DETAIL CONTENT -->
+	    <div id="pph25DetailContent"
+	      class="p-5 space-y-5 overflow-y-auto custom-scrollbar hidden">
+	      <!-- INSTALLMENT INFORMATION -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Installment Information</h3>
+	          <p class="text-xs text-muted mt-1">Monthly PPh 25 installment details</p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+	          <div class="md:col-span-2">
+	            <label class="block text-xs text-muted mb-2">Installment ID</label>
+	            <div id="pph25DetailId"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm break-all">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Status</label>
+	            <div id="pph25DetailStatus"
+	              class="min-h-11 flex items-center text-sm">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Tax Year</label>
+	            <div id="pph25DetailTaxYear"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Installment Date</label>
+	            <div id="pph25DetailDate"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Branch</label>
+	            <div id="pph25DetailBranch"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- PAYMENT SUMMARY -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Payment Summary</h3>
+	          <p class="text-xs text-muted mt-1">Installment payment and outstanding balance</p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Installment Amount</label>
+	            <div id="pph25DetailTaxAmount"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">Rp 0</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Paid Amount</label>
+	            <div id="pph25DetailPaidAmount"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">Rp 0</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Remaining Amount</label>
+	            <div id="pph25DetailRemainingAmount"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold">Rp 0</div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- PAYMENT HISTORY -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Payment History</h3>
+	          <p class="text-xs text-muted mt-1">PPh 25 payment records and supporting documents</p>
+	        </div>
+	
+	        <div class="overflow-x-auto custom-scrollbar border border-outline-variant rounded-md">
+	          <table class="w-full text-sm whitespace-nowrap">
+	            <thead>
+	              <tr class="border-b border-outline-variant uppercase tracking-wider text-muted text-xs">
+	                <th class="px-4 py-3 text-left">Date</th>
+	                <th class="px-4 py-3 text-right">Amount</th>
+	                <th class="px-4 py-3 text-left">Method</th>
+	                <th class="px-4 py-3 text-left">Reference</th>
+	                <th class="px-4 py-3 text-left">Created By</th>
+	                <th class="px-4 py-3 text-left">Proof</th>
+	                <th class="px-4 py-3 text-center">Action</th>
+	              </tr>
+	            </thead>
+	            <tbody id="pph25PaymentHistoryBody"
+	              class="divide-y divide-outline-variant">
+	              <tr>
+	                <td colspan="7" class="px-4 py-8 text-center text-muted">No payment history</td>
+	              </tr>
+	            </tbody>
+	          </table>
+	        </div>
+	
+	        <div id="pph25PaymentHistoryPagination"
+	          class="flex items-center justify-between gap-3 p-3 border border-outline-variant border-t-0 rounded-b-md">
+	        </div>
+	
+	        <div id="pph25PaymentDetailContainer"
+	          class="hidden mt-4 p-4 border border-outline-variant rounded-md space-y-4">
+	          <div class="pb-3 border-b border-outline-variant">
+	            <h4 class="text-sm font-semibold text-foreground">Payment Information</h4>
+	            <p class="text-xs text-muted mt-1">Payment reference and account details</p>
+	          </div>
+	
+	          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+	            <div>
+	              <label class="block text-xs text-muted mb-2">Payment ID</label>
+	              <div id="pph25DetailPaymentId"
+	                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm break-all">-</div>
+	            </div>
+	
+	            <div>
+	              <label class="block text-xs text-muted mb-2">Reference Number</label>
+	              <div id="pph25DetailPaymentReference"
+	                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	            </div>
+	
+	            <div>
+	              <label class="block text-xs text-muted mb-2">Created By</label>
+	              <div id="pph25DetailPaymentCreatedBy"
+	                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	            </div>
+	
+	            <div>
+	              <label class="block text-xs text-muted mb-2">Payment Date</label>
+	              <div id="pph25DetailPaymentDate"
+	                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	            </div>
+	
+	            <div class="md:col-span-2">
+	              <label class="block text-xs text-muted mb-2">Note</label>
+	              <div id="pph25DetailPaymentNote"
+	                class="min-h-20 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm whitespace-pre-wrap break-words">-</div>
+	            </div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- INFORMATION -->
+	      <section>
+	        <div class="pb-3 border-b border-outline-variant mb-4">
+	          <h3 class="text-sm font-semibold text-foreground">Information</h3>
+	          <p class="text-xs text-muted mt-1">Additional installment information</p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+	          <div class="md:col-span-2">
+	            <label class="block text-xs text-muted mb-2">Note</label>
+	            <div id="pph25DetailNote"
+	              class="min-h-20 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm whitespace-pre-wrap break-words">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Created At</label>
+	            <div id="pph25DetailCreatedAt"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Updated At</label>
+	            <div id="pph25DetailUpdatedAt"
+	              class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">-</div>
+	          </div>
+	        </div>
+	      </section>
+	    </div>
+	    <!-- PAYMENT PROOF PREVIEW -->
+	    <div id="pphPaymentProofViewContainer"
+	      class="hidden border-t border-outline-variant shrink-0">
+	      <div class="p-4 border-b border-outline-variant flex items-center justify-between gap-3">
+	        <div>
+	          <h3 class="text-sm font-semibold text-foreground">Payment Proof</h3>
+	          <p id="pphPaymentProofViewName"
+	            class="text-xs text-muted mt-1 break-all">-</p>
+	        </div>
+	
+	        <button type="button"
+	          onclick="closePphPaymentProofView()"
+	          class="w-8 h-8 flex items-center justify-center text-muted hover:text-foreground">
+	          <span class="material-symbols-outlined">close</span>
+	        </button>
+	      </div>
+	
+	      <div id="pphPaymentProofViewContent"
+	        class="p-4 bg-surface min-h-[200px] max-h-[400px] overflow-y-auto flex items-center justify-center">
+	      </div>
+	    </div>
+	    <!-- FOOTER -->
+	    <div class="p-5 border-t border-outline-variant flex items-center justify-end shrink-0">
+	      <button type="button"
+	        onclick="closePphBadanDetailModal()"
+	        class="h-10 px-4 text-sm font-medium text-muted hover:text-foreground transition">
 	        Close
 	      </button>
 	    </div>
