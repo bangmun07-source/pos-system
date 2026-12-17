@@ -40813,7 +40813,6 @@ async function loadPphBadanRecords() {
 	}
 }
 
-
 function renderPphBadanKPIs() {
   const pph25Total = pphBadanRecords
     .filter(row => row.recordType === "PPH_25")
@@ -40855,7 +40854,7 @@ function renderPphBadanRecords() {
   if (!rows.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="9" class="px-5 py-10 text-center text-muted">
+        <td colspan="10" class="px-5 py-10 text-center text-muted">
           No PPh Badan data
         </td>
       </tr>
@@ -40879,6 +40878,7 @@ function renderPphBadanRecords() {
       return `
         <tr class="hover:bg-surface-container transition-colors">
           <td class="px-5 py-4 font-medium whitespace-nowrap"> ${row.taxYear ?? "-"} </td>
+					<td class="px-5 py-4 whitespace-nowrap"> ${getTaxOutletName(row.branchId)} </td>
           <td class="px-5 py-4 text-muted whitespace-nowrap"> ${period} </td>
           <td class="px-5 py-4 whitespace-nowrap">
             <span class="text-xs font-semibold ${isPph25
