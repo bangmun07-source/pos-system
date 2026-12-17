@@ -41862,6 +41862,16 @@ async function viewPphPaymentProof(paymentId) {
 	const sessionId = localStorage.getItem("pos_session_id");
 	if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
 
+	const isPph25 = pphPaymentHistoryRecord?.recordType === "PPH_25";
+	const containerId = isPph25
+		? "pph25PaymentProofViewContainer"
+		: "pphPaymentProofViewContainer";
+	const contentId = isPph25
+		? "pph25PaymentProofViewContent"
+		: "pphPaymentProofViewContent";
+	const nameId = isPph25
+		? "pph25PaymentProofViewName"
+		: "pphPaymentProofViewName";
 	const formData = new FormData();
 	formData.append("action", "preview");
 	formData.append("payment_type", "PPH_BADAN");
@@ -41878,16 +41888,18 @@ async function viewPphPaymentProof(paymentId) {
 		if (!data || data.success !== true) { throw new Error(data?.message || "Gagal membuka bukti pembayaran."); }
 
 		const signedUrl = data.signed_url || data.signedUrl || data.url;
-		if (!signedUrl) {
-			throw new Error("URL preview tidak ditemukan dari server.");
-		}
-
+		if (!signedUrl) { throw new Error("URL preview tidak ditemukan dari server."); }
+		
 		const fileName = data.file_name || "Payment Proof";
-		const container = document.getElementById("pphPaymentProofViewContainer");
-		const content = document.getElementById("pphPaymentProofViewContent");
-		const name = document.getElementById("pphPaymentProofViewName");
+		const container = document.getElementById(containerId);
+		const content = document.getElementById(contentId);
+		const name = document.getElementById(nameId);
 
 		if (!container || !content) { window.open(signedUrl, "_blank", "noopener"); return; }
+		// Tutup preview sebelumnya
+		document.getElementById("pphPaymentProofViewContainer")?.classList.add("hidden");
+		document.getElementById("pph25PaymentProofViewContainer")?.classList.add("hidden");
+
 		if (name) name.textContent = fileName;
 
 		const extension = fileName.split(".").pop().toLowerCase();
