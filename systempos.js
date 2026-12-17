@@ -41169,8 +41169,9 @@ async function deletePphBadanFromAction() {
   }
 }
 
+
 function payPphBadanFromAction() {
-  const record = pphBadanRecords.find(row => String(row.id) === String(selectedPphBadanRecordId));
+  const record = pphBadanRecords.find( row => String(row.id) === String(selectedPphBadanRecordId));
   if (!record) { showToast("Data PPh Badan tidak ditemukan.", "error"); return; }
 
   const paymentRecordId = record.id;
@@ -41179,7 +41180,7 @@ function payPphBadanFromAction() {
   selectedPphBadanRecordId = paymentRecordId;
 
   const modal = document.getElementById("pphBadanPaymentModal");
-  if (!modal) { return; }
+  if (!modal) return;
 
   // SETTING POPUP PPH BADAN
   document.getElementById("pphBadanPaymentTitle").textContent = "Pay PPh Badan";
@@ -41192,17 +41193,17 @@ function payPphBadanFromAction() {
   const outstandingEl = document.getElementById("pphBadanPaymentOutstanding");
   const amountEl = document.getElementById("pphBadanPaymentAmount");
   const dateEl = document.getElementById("pphBadanPaymentDate");
+  const outstanding = Number(record.remainingAmount || 0);
 
   if (yearEl) { yearEl.textContent = record.taxYear ?? "-"; }
-  if (outstandingEl) {
-    outstandingEl.textContent = formatAccountingTaxCurrency(record.taxAmount);
-  }
-  if (amountEl) { amountEl.value = Number(record.taxAmount || 0); }
+  if (outstandingEl) { outstandingEl.textContent = formatAccountingTaxCurrency(outstanding); }
+  if (amountEl) { amountEl.value = outstanding; }
   if (dateEl) { dateEl.value = new Date().toISOString().slice(0, 10); }
 
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 }
+
 
 let pphBadanPaying = false;
 async function savePphBadanPayment() {
