@@ -41481,8 +41481,6 @@ function payPph25InstallmentFromAction() {
   modal.classList.add("flex");
 }
 
-
-
 function viewPphBadanDetailFromAction() {
   const record = pphBadanRecords.find(row => String(row.id) === String(selectedPphBadanRecordId));
   if (!record) { showToast("Data pajak tidak ditemukan.", "error"); return; }
@@ -41515,12 +41513,12 @@ function viewPphBadanDetailFromAction() {
   const annualContent = document.getElementById( "pphBadanDetailAnnualContent" );
   const installmentContent = document.getElementById( "pph25DetailContent" );
   const isPph25 = record.recordType === "PPH_25";
-  const title = document.querySelector( "#pphBadanDetailModal h2" );
+  const title = document.getElementById("pphBadanDetailTitle");
 
-  if (title) { title.textContent = isPph25
+	if (title) { title.textContent = isPph25
 		? "PPh 25 Installment Detail"
 		: "PPh Badan Detail";
-  }
+	}
 
   setText( "pphBadanDetailSubtitle", isPph25
 		? `PPh 25 Installment ${record.taxYear ?? "-"}`
