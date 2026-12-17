@@ -38572,9 +38572,11 @@ function initializeAccountingTaxMonth() {
   }
 }
 
-function getPphBadanBranchId() {
-  const el = document.getElementById("pphBadanBranchFilter");
-  return el?.value || null;
+function getTaxOutletName(branchId) {
+  if (!branchId) return "Semua Cabang";
+  const branch = accountingTaxBranches.find(item => String(item.id) === String(branchId));
+
+  return branch?.name || branchId;
 }
 
 function getTodayAccountingTaxDate() {
