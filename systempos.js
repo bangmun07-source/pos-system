@@ -41164,17 +41164,18 @@ let pphBadanPaying = false;
 
 async function savePphBadanPayment() {
   if (pphBadanPaying) return;
+	
+  const record = pphBadanRecords.find(row => String(row.id) === String(selectedPphBadanRecordId));
+  if (!record) { showToast("Data pajak tidak ditemukan.", "error"); return; }
 
-  const record = pphBadanRecords.find( row => String(row.id) === String(selectedPphBadanRecordId) );
-  if (!record) { showToast("Data PPh Badan tidak ditemukan.", "error"); return; }
-
+  const isPph25 = record.recordType === "PPH_25";
+  const taxName = isPph25 ? "PPh 25" : "PPh Badan";
   const status = String(record.status || "").toUpperCase();
-  if (status !== "OUTSTANDING") {
-    showToast( "PPh Badan hanya dapat dibayar saat status OUTSTANDING.", "error" );  return; }
+  if (status !== "OUTSTANDING") { showToast(`${taxName} hanya dapat dibayar saat status OUTSTANDING.`, "error"); return; }
 
   const sessionId = localStorage.getItem("pos_session_id");
   if (!sessionId) { showToast("Session tidak ditemukan.", "error"); return; }
-	
+
   const paymentDate = document.getElementById("pphBadanPaymentDate")?.value || "";
   const amount = Number( document.getElementById("pphBadanPaymentAmount")?.value || 0 );
   const paymentMethod = document.getElementById("pphBadanPaymentMethod")?.value || "";
@@ -41186,47 +41187,64 @@ async function savePphBadanPayment() {
   if (!paymentMethod) { showToast("Payment Method wajib dipilih.", "error"); return; }
 
   const confirmed = confirm(
-    `Bayar PPh Badan ${record.taxYear}?\n\n` +
+    `Bayar ${taxName} ${record.taxYear}?\n\n` +
     `Amount: ${formatAccountingTaxCurrency(amount)}\n` +
     `Method: ${paymentMethod}\n` +
     `Date: ${paymentDate}`
   );
-  if (!confirmed) return;
 
+  if (!confirmed) return;
   try {
     pphBadanPaying = true;
+
     const button = document.getElementById("savePphBadanPaymentButton");
-    if (button) { button.disabled = true; }
+    if (button) button.disabled = true;
 
-    const { data, error } = await supabaseClient.rpc(
-      "pay_pph_badan",
-      {
-        p_session_id: sessionId,
-        p_id: record.id,
-        p_payment_date: paymentDate,
-        p_payment_method: paymentMethod,
-        p_amount: amount,
-        p_reference: reference || null,
-        p_note: note || null
-      }
-    );
+    const rpcName = isPph25
+      ? "pay_pph_badan_installment"
+      : "pay_pph_badan";
+    const rpcParams = isPph25
+      ? {
+          p_session_id: sessionId,
+          p_installment_id: record.id,
+          p_payment_date: paymentDate,
+          p_payment_method: paymentMethod,
+          p_amount: amount,
+          p_reference: reference || null,
+          p_note: note || null
+        }
+      : {
+          p_session_id: sessionId,
+          p_id: record.id,
+          p_payment_date: paymentDate,
+          p_payment_method: paymentMethod,
+          p_amount: amount,
+          p_reference: reference || null,
+          p_note: note || null
+        };
+    const { error } = await supabaseClient.rpc(rpcName, rpcParams);
 
-    if (error) { throw error; }
-		
+    if (error) throw error;
+
     closePphBadanPaymentModal();
-    showToast( `PPh Badan ${record.taxYear} berhasil dibayar.`, "success" );
-		state.accountingReportsData = null;
-		state.accountingReportsFilter = null;
+
+    showToast(`${taxName} ${record.taxYear} berhasil dibayar.`, "success");
+
+    state.accountingReportsData = null;
+    state.accountingReportsFilter = null;
+
     await loadPphBadanRecords();
-		
+
   } catch (error) {
-    showToast( error?.message || "Gagal melakukan pembayaran PPh Badan.", "error" );
+    showToast(
+      error?.message || `Gagal melakukan pembayaran ${taxName}.`,
+      "error"
+    );
   } finally {
     pphBadanPaying = false;
-    const button = document.getElementById( "savePphBadanPaymentButton" );
-    if (button) {
-      button.disabled = false;
-    }
+
+    const button = document.getElementById("savePphBadanPaymentButton");
+    if (button) button.disabled = false;
   }
 }
 
