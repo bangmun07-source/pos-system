@@ -41475,14 +41475,14 @@ function payPph25InstallmentFromAction() {
 }
 
 function viewPphBadanDetailFromAction() {
-  const record = pphBadanRecords.find(row => String(row.id) === String(selectedPphBadanRecordId));
+  const record = pphBadanRecords.find( row => String(row.id) === String(selectedPphBadanRecordId));
   if (!record) { showToast("Data pajak tidak ditemukan.", "error"); return; }
 
   closePphBadanActionMenu();
 
   const modal = document.getElementById("pphBadanDetailModal");
   if (!modal) return;
-	
+
   const setText = (id, value) => {
     const el = document.getElementById(id);
     if (el) el.textContent = value;
@@ -41494,6 +41494,7 @@ function viewPphBadanDetailFromAction() {
 
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return String(value);
+
     return d.toLocaleString("id-ID", {
       day: "2-digit",
       month: "short",
@@ -41502,16 +41503,18 @@ function viewPphBadanDetailFromAction() {
       minute: "2-digit"
     });
   };
+
   const status = String(record.status || "DRAFT").toUpperCase();
-  const annualContent = document.getElementById( "pphBadanDetailAnnualContent" );
-  const installmentContent = document.getElementById( "pph25DetailContent" );
+  const annualContent = document.getElementById("pphBadanDetailAnnualContent");
+  const installmentContent = document.getElementById("pph25DetailContent");
   const isPph25 = record.recordType === "PPH_25";
+  const branchName = getTaxOutletName(record.branchId);
   const title = document.getElementById("pphBadanDetailTitle");
 
-	if (title) { title.textContent = isPph25
+  if (title) { title.textContent = isPph25
 		? "PPh 25 Installment Detail"
 		: "PPh Badan Detail";
-	}
+  }
 
   setText( "pphBadanDetailSubtitle", isPph25
 		? `PPh 25 Installment ${record.taxYear ?? "-"}`
@@ -41523,10 +41526,10 @@ function viewPphBadanDetailFromAction() {
   if (installmentContent) { installmentContent.classList.toggle("hidden", !isPph25); }
   if (isPph25) {
     // PPH 25 DETAIL
-    setText("pph25DetailBranch", getTaxOutletName(record.branchId));
+    setText( "pph25DetailId", record.installmentId ?? record.id ?? "-" );
     setText("pph25DetailTaxYear", record.taxYear ?? "-");
     setText("pph25DetailDate", date(record.fromDate));
-    setText("pph25DetailBranch", record.branchId ?? "-");
+    setText("pph25DetailBranch", branchName);
     setText("pph25DetailTaxAmount", money(record.taxAmount));
     setText("pph25DetailPaidAmount", money(record.paidAmount));
     setText("pph25DetailRemainingAmount", money(record.remainingAmount));
@@ -41539,7 +41542,7 @@ function viewPphBadanDetailFromAction() {
 
   } else {
     // PPH BADAN DETAIL
-    setText("pphBadanDetailBranch", getTaxOutletName(record.branchId));
+    setText("pphBadanDetailId", record.id ?? "-");
 
     const statusEl = document.getElementById("pphBadanDetailStatus");
     if (statusEl) { statusEl.innerHTML = getPphBadanStatusBadge(status); }
@@ -41547,6 +41550,7 @@ function viewPphBadanDetailFromAction() {
     setText("pphBadanDetailTaxYear", record.taxYear ?? "-");
     setText("pphBadanDetailFromDate", date(record.fromDate));
     setText("pphBadanDetailToDate", date(record.toDate));
+    setText("pphBadanDetailBranch", branchName);
     setText("pphBadanDetailRevenue", money(record.revenue));
     setText("pphBadanDetailCogs", money(record.cogs));
     setText("pphBadanDetailExpense", money(record.expense));
@@ -41559,20 +41563,21 @@ function viewPphBadanDetailFromAction() {
     setText("pphBadanDetailTaxAmount", money(record.taxAmount));
     setText("pphBadanDetailPaidAmount", money(record.paidAmount));
     setText("pphBadanDetailRemainingAmount", money(record.remainingAmount));
-    setText("pphBadanDetailBranch", record.branchId ?? "-");
     setText("pphBadanDetailNote", record.note ?? "-");
     setText("pphBadanDetailJournalId", record.journalId ?? "-");
     setText("pphBadanDetailCreatedAt", dateTime(record.createdAt));
     setText("pphBadanDetailUpdatedAt", dateTime(record.updatedAt));
   }
-	
-	document.getElementById("pphBadanPaymentDetailContainer")?.classList.add("hidden");
-	document.getElementById("pph25PaymentDetailContainer")?.classList.add("hidden");
-	loadPphBadanPaymentHistory(record);
+
+  document .getElementById("pphBadanPaymentDetailContainer")
+    ?.classList.add("hidden");
+  document .getElementById("pph25PaymentDetailContainer")
+    ?.classList.add("hidden");
+
+  loadPphBadanPaymentHistory(record);
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 }
-
 /* === PPH BADAN / PPH 25 PAYMENT HISTORY === */
 let pphPaymentHistoryPage = 1;
 const pphPaymentHistoryPerPage = 10;
