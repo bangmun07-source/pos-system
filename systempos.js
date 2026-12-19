@@ -4069,9 +4069,9 @@ function renderRevenueTrend(data) {
         y1="${posY}"
         x2="${width - padding.right}"
         y2="${posY}"
-        stroke="currentColor"
+        stroke="var(--on-surface-variant)"
         opacity="0.12"
-        stroke-dasharray="4 5" />
+        stroke-dasharray="2 3" />
       <text x="${padding.left - 10}"
         y="${posY + 4}"
         text-anchor="end"
@@ -4111,58 +4111,59 @@ function renderRevenueTrend(data) {
         class="w-full h-full overflow-visible"
         style="touch-action:pan-y; cursor:crosshair;" >
         <defs>
-          <linearGradient
-            id="revenueTrendGradient"
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="1"
-          >
-            <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
-            <stop offset="100%" stop-color="#10B981" stop-opacity="0.01"/>
-          </linearGradient>
-        </defs>
-
-        ${gridHTML}
-
-        <path d="${areaPath}"
-          fill="url(#revenueTrendGradient)" />
-        <path d="${linePath}"
-          fill="none"
-          stroke="#10B981"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          vector-effect="non-scaling-stroke" />
-
-        ${dateLabels}
-
-        <g id="revenueTrendCrosshair" style="display:none">
-          <line id="revenueTrendVertical"
-            y1="${padding.top}"
-            y2="${padding.top + chartHeight}"
-            stroke="#10B981"
-            stroke-width="1"
-            stroke-dasharray="4 4" />
-
-          <line id="revenueTrendHorizontal"
-            x1="${padding.left}"
-            x2="${width - padding.right}"
-            stroke="#10B981"
-            stroke-width="1"
-            stroke-dasharray="4 4" />
-
-          <circle id="revenueTrendDot"
-            r="5"
-            fill="#10B981"
-            stroke="var(--background, #111827)"
-            stroke-width="2"
-          />
-        </g>
+				  <linearGradient
+				    id="revenueTrendGradient"
+				    x1="0"
+				    y1="0"
+				    x2="0"
+				    y2="1"
+				  >
+				    <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.28"/>
+				    <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.01"/>
+				  </linearGradient>
+				</defs>
+				
+				${gridHTML}
+				
+				<path d="${areaPath}"
+				  fill="url(#revenueTrendGradient)" />
+				
+				<path d="${linePath}"
+				  fill="none"
+				  stroke="var(--primary)"
+				  stroke-width="2.5"
+				  stroke-linecap="round"
+				  stroke-linejoin="round"
+				  vector-effect="non-scaling-stroke" />
+				
+				${dateLabels}
+				
+				<g id="revenueTrendCrosshair" style="display:none">
+				  <line id="revenueTrendVertical"
+				    y1="${padding.top}"
+				    y2="${padding.top + chartHeight}"
+				    stroke="var(--primary)"
+				    stroke-width="1"
+				    stroke-dasharray="4 4" />
+				
+				  <line id="revenueTrendHorizontal"
+				    x1="${padding.left}"
+				    x2="${width - padding.right}"
+				    stroke="var(--primary)"
+				    stroke-width="1"
+				    stroke-dasharray="4 4" />
+				
+				  <circle id="revenueTrendDot"
+				    r="5"
+				    fill="var(--primary)"
+				    stroke="var(--background)"
+				    stroke-width="2"
+				  />
+				</g>
       </svg>
 
       <div id="revenueTrendTooltip"
-        class="hidden absolute z-10 pointer-events-none rounded-lg border border-outline-variant bg-background shadow-lg px-3 py-2"
+        class="hidden absolute z-10 pointer-events-none rounded-md border border-outline-variant bg-background shadow-lg px-3 py-2"
         style="min-width:145px;" >
         <div id="revenueTrendTooltipDate"
           class="text-[10px] text-muted mb-1" >
