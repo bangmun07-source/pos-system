@@ -22349,33 +22349,43 @@ function closeOwnerTransactionModal() {
   document .getElementById("ownerTransactionModal") ?.remove();
 }
 
+
 async function saveOwnerTransaction() {
   try {
+    const branchId = document.getElementById("cf-branch")?.value;
     const account = document.getElementById("ownerAccount").value;
-    const amount = Number( document.getElementById("ownerAmount").value );
+    const amount = Number(document.getElementById("ownerAmount").value);
     const note = document.getElementById("ownerNote").value.trim();
-		
-    if (!amount || amount <= 0) { throw new Error("Masukkan nominal yang valid."); }
+
+    if (!branchId || branchId === "ALL") {
+      throw new Error("Pilih outlet terlebih dahulu.");
+    }
+
+    if (!amount || amount <= 0) {
+      throw new Error("Masukkan nominal yang valid.");
+    }
+
     await addOwnerTransaction({
-      branchId: state.branchId,
+      branchId,
       type: ownerTransactionType,
       account,
       amount,
-      note,
-      createdBy: state.user.Username || state.user.username || ""
+      note
     });
-		state.accountingReportsData = null;
-		state.accountingReportsFilter = null;
+
+    state.accountingReportsData = null;
+    state.accountingReportsFilter = null;
     state.cashFlowData = null;
     state.cashFlowFilter = null;
+
     closeOwnerTransactionModal();
     await loadCashFlowPage();
     alert("Owner transaction berhasil disimpan.");
-  }
-  catch (err) {
+  } catch (err) {
     alert(err.message);
   }
 }
+
 
 function toggleCashFlowNotification(){
   const dropdown =  document.getElementById("cashFlowNotifDropdown");
