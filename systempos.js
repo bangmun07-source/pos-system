@@ -4058,50 +4058,50 @@ function renderRevenueTrend(data) {
     `L ${points[points.length - 1].x} ${padding.top + chartHeight} ` +
     `L ${points[0].x} ${padding.top + chartHeight} Z`;
 
-  // Y AXIS
-  let gridHTML = "";
-  for (let i = 0; i <= 4; i++) {
-    const value = minValue + (valueRange * i / 4);
-    const posY = y(value);
-
-    gridHTML += `
-      <line x1="${padding.left}"
-        y1="${posY}"
-        x2="${width - padding.right}"
-        y2="${posY}"
-        stroke="var(--on-surface-variant)"
-        opacity="0.12"
-        stroke-dasharray="2 3" />
-      <text x="${padding.left - 10}"
-        y="${posY + 4}"
-        text-anchor="end"
-        fill="currentColor"
-        opacity="0.65"
-        font-size="11"
-      >${formatAxis(value)}</text>
-    `;
-  }
-
-  // X AXIS
-  let dateLabels = "";
-  const labelCount = Math.min(points.length, 5);
+	// Y AXIS
+	let gridHTML = "";
+	for (let i = 0; i <= 4; i++) {
+		const value = minValue + (valueRange * i / 4);
+		const posY = y(value);
 	
-  for (let i = 0; i < labelCount; i++) {
-    const index = labelCount === 1
-      ? 0
-      : Math.round(i * (points.length - 1) / (labelCount - 1));
-    const point = points[index];
-
-    dateLabels += `
-      <text x="${point.x}"
-        y="${height - 10}"
-        text-anchor="middle"
-        fill="currentColor"
-        opacity="0.65"
-        font-size="10"
-      >${formatShortDate(point.date)}</text>
-    `;
-  }
+		gridHTML += `
+			<line x1="${padding.left}"
+				y1="${posY}"
+				x2="${width - padding.right}"
+				y2="${posY}"
+				stroke="var(--outline-variant)"
+				opacity="1"
+				stroke-dasharray="2 3" />
+			<text x="${padding.left - 10}"
+				y="${posY + 4}"
+				text-anchor="end"
+				fill="var(--on-surface-variant)"
+				opacity="0.65"
+				font-size="11"
+			>${formatAxis(value)}</text>
+		`;
+	}
+	
+	// X AXIS
+	let dateLabels = "";
+	const labelCount = Math.min(points.length, 5);
+	
+	for (let i = 0; i < labelCount; i++) {
+		const index = labelCount === 1
+			? 0
+			: Math.round(i * (points.length - 1) / (labelCount - 1));
+		const point = points[index];
+	
+		dateLabels += `
+			<text x="${point.x}"
+				y="${height - 10}"
+				text-anchor="middle"
+				fill="var(--on-surface-variant)"
+				opacity="0.65"
+				font-size="10"
+			>${formatShortDate(point.date)}</text>
+		`;
+	}
 
   container.innerHTML = `
     <div class="relative w-full h-full select-none">
