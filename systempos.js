@@ -22148,6 +22148,8 @@ function openTransferModal(){
 }
 
 async function saveTransfer() {
+  console.log("[TRANSFER] Save button clicked");
+
   const data = {
     branchId: document.getElementById("cf-branch")?.value,
     fromAccount: document.getElementById("tf-from")?.value,
@@ -22156,31 +22158,49 @@ async function saveTransfer() {
     note: document.getElementById("tf-note")?.value || ""
   };
 
-  // VALIDASI
-  if (!data.amount || data.amount <= 0) { showToast("Jumlah transfer harus diisi", "warning"); return; }
-  if (!data.branchId || data.branchId === "ALL") { showToast("Pilih outlet terlebih dahulu.", "warning"); return; }
+  console.log("[TRANSFER] Form data:", data);
+
+  if (!data.amount || data.amount <= 0) {
+    showToast("Jumlah transfer harus diisi", "warning");
+    return;
+  }
+
+  if (!data.branchId || data.branchId === "ALL") {
+    showToast("Pilih outlet terlebih dahulu.", "warning");
+    return;
+  }
 
   try {
-    // SUPABASE RPC
     const sessionId = localStorage.getItem("pos_session_id");
+
+    const params = {
+      p_branch_id: data.branchId,
+      p_session_id: sessionId,
+      p_from_account: data.fromAccount,
+      p_to_account: data.toAccount,
+      p_amount: data.amount,
+      p_note: data.note
+    };
+
+    console.log("[TRANSFER] RPC parameters:", params);
+    console.log("[TRANSFER] Calling transfer_funds...");
+
     const { data: res, error } = await supabaseClient.rpc(
       "transfer_funds",
-      {
-        p_branch_id: data.branchId,
-        p_session_id: sessionId,
-        p_from_account: data.fromAccount,
-        p_to_account: data.toAccount,
-        p_amount: data.amount,
-        p_note: data.note
-      }
+      params
     );
 
+    console.log("[TRANSFER] RPC response:", res);
+    console.log("[TRANSFER] RPC error:", error);
+
     if (error) throw error;
-    if (res && res.success === false) { throw new Error(res.message || "Transfer gagal"); }
+
+    if (res?.success === false) {
+      throw new Error(res.message || "Transfer gagal");
+    }
 
     showToast(res?.message || "Transfer berhasil", "success");
 
-    // CLEAR CACHE
     state.cashFlowData = null;
     state.cashFlowFilter = null;
     state.accountingReportsData = null;
@@ -22190,6 +22210,14 @@ async function saveTransfer() {
     await loadCashFlowPage();
 
   } catch (err) {
+    console.error("[TRANSFER] SAVE FAILED:", err);
+    console.error("[TRANSFER] Error details:", {
+      message: err?.message,
+      code: err?.code,
+      details: err?.details,
+      hint: err?.hint
+    });
+
     showToast(err?.message || "Transfer gagal", "error");
   }
 }
