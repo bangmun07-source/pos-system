@@ -21876,15 +21876,12 @@ function closeDocumentationModal(){
 	// ===========================
 
 function initCashFlowFilters(){
-  document.getElementById("cf-start-date")
-    ?.addEventListener("change", loadCashFlowPage);
-  document.getElementById("cf-end-date")
-    ?.addEventListener("change", loadCashFlowPage);
-  document.getElementById("cf-branch")
-    ?.addEventListener("change", ()=>{
-      loadCashFlowPage();
-      loadCashFlowNotification();
-    });
+  document.getElementById("cf-start-date") ?.addEventListener("change", loadCashFlowPage);
+  document.getElementById("cf-end-date") ?.addEventListener("change", loadCashFlowPage);
+  document.getElementById("cf-branch") ?.addEventListener("change", ()=>{
+		loadCashFlowPage();
+		loadCashFlowNotification();
+	});
 }
 
 function initCashFlowPage(){
@@ -21908,10 +21905,7 @@ async function loadCashFlowPage() {
   };
   const cacheKey = JSON.stringify(filter);
   // CACHE HIT
-  if (
-    state.cashFlowData &&
-    state.cashFlowFilter === cacheKey
-  ) {
+  if ( state.cashFlowData && state.cashFlowFilter === cacheKey ) {
     renderAccountBalance(state.cashFlowData.account);
     renderCashFlowSummary(state.cashFlowData.summary);
     renderCashFlowChart(state.cashFlowData.chart);
@@ -21922,8 +21916,7 @@ async function loadCashFlowPage() {
   }
 
   try {
-    const sessionId =
-      localStorage.getItem("pos_session_id");
+    const sessionId = localStorage.getItem("pos_session_id");
     const { data, error
     } =
       await supabaseClient.rpc(
@@ -21938,14 +21931,7 @@ async function loadCashFlowPage() {
       );
 
     if (error) { throw error; }
-    // ACCESS CHECK
-    if (
-      data &&
-      data.success === false
-    ) {
-      showToast( data.message || "Access denied.", "error" );
-      return;
-    }
+    if ( data && data.success === false ) { showToast( data.message || "Access denied.", "error" ); return; }
     // CACHE
     state.cashFlowData = data || {};
     state.cashFlowFilter = cacheKey;
@@ -21969,8 +21955,7 @@ async function loadCashFlowBranchOptions() {
 
   try {
     const sessionId = localStorage.getItem("pos_session_id");
-    const {
-      data, error
+    const { data, error
     } = await supabaseClient.rpc(
       "get_expense_branches",
 			{
@@ -21979,7 +21964,6 @@ async function loadCashFlowBranchOptions() {
     );
 
     if (error) { throw error; }
-
     // NORMALIZE DATA
     state.cashFlowBranches = data || [];
     renderCashFlowBranchOptions(state.cashFlowBranches);
@@ -22019,10 +22003,8 @@ async function loadAccountBalance() {
     document.getElementById("cf-total").textContent = "-";
     return;
   }
-
   try {
     const data = await getAccountBalanceRPC(branchId);
-
     if (!data) { throw new Error( "Data account balance tidak ditemukan." ); }
 		
     renderAccountBalance(data);
@@ -22031,7 +22013,6 @@ async function loadAccountBalance() {
     showToast( err.message || "Gagal memuat balance.", "error" );
   }
 }
-
 
 function renderAccountBalance(data) {
   document.getElementById("cf-cash").textContent = formatRupiah(data?.Cash || 0);
@@ -22083,7 +22064,6 @@ function renderCashFlowSummary(data) {
   document.getElementById("cf-expenses-bar").style.width = operationPercent + "%";
   document.getElementById("cf-purchases-bar").style.width = purchasePercent + "%";
 }
-
 
 function renderCashFlowChart(data){
   const container = document.getElementById( "cash-flow-chart" );
@@ -22169,7 +22149,7 @@ function openTransferModal(){
 
 async function saveTransfer() {
   const data = {
-    branchId: state.branchId,
+    branchId: document.getElementById("cf-branch")?.value,
     fromAccount: document.getElementById( "tf-from" )?.value,
     toAccount: document.getElementById( "tf-to" )?.value,
     amount: Number( document.getElementById( "tf-amount" )?.value || 0 ),
@@ -22178,35 +22158,41 @@ async function saveTransfer() {
   };
 
   // VALIDASI
-  if (
-    !data.amount ||
-    data.amount <= 0
-  ) {
-    showToast( "Jumlah transfer harus diisi", "warning" );
-    return; }
+  if ( !data.amount || data.amount <= 0 ) { showToast( "Jumlah transfer harus diisi", "warning" ); return; }
+	if (!data.branchId || data.branchId === "ALL") { showToast("Pilih outlet terlebih dahulu.", "warning"); return; }
 	
   try {
     // SUPABASE RPC
-    const res = await transferFundsRPC(data);
-    // RESPONSE
-    if ( res && res.success === false
-    ) { throw new Error( res.message || "Transfer gagal" ); }
-
-    showToast(
-      res?.message ||
-      "Transfer berhasil",
-      "success"
+    const sessionId = localStorage.getItem("pos_session_id");
+    const { data: res, error } = await supabaseClient.rpc(
+      "transfer_funds",
+      {
+        p_branch_id: data.branchId,
+        p_session_id: sessionId,
+        p_from_account: data.fromAccount,
+        p_to_account: data.toAccount,
+        p_amount: data.amount,
+        p_note: data.note,
+        p_created_by: data.createdBy
+      }
     );
+
+    if (error) throw error;
+    if (res && res.success === false) { throw new Error(res.message || "Transfer gagal"); }
+
+    showToast(res?.message || "Transfer berhasil", "success");
+
     // CLEAR CACHE
     state.cashFlowData = null;
     state.cashFlowFilter = null;
-		state.accountingReportsData = null;
-		state.accountingReportsFilter = null;
+    state.accountingReportsData = null;
+    state.accountingReportsFilter = null;
+
     closeTransferModal();
     await loadCashFlowPage();
-  }
-  catch (err) {
-    showToast( err?.message || "Transfer gagal", "error" );
+
+  } catch (err) {
+    showToast(err?.message || "Transfer gagal", "error");
   }
 }
 
