@@ -4317,7 +4317,15 @@ function renderGrossRevenue(data) {
   const total = cleanData.reduce((a, b) => a + b.value, 0);
   const radius = 50;
   const circumference = 2 * Math.PI * radius;
-  const colors = ["#f59e0b", "#8fd5ff", "#34d399", "#f472b6", "#a78bfa", "#ff5733", "#33c1ff"];
+  const colors = [
+	  "var(--chart-1)",
+	  "var(--chart-2)",
+	  "var(--chart-3)",
+	  "var(--chart-4)",
+	  "var(--chart-5)",
+	  "var(--chart-6)",
+	  "var(--chart-7)"
+	];
   let offset = 0;
   cleanData.forEach((item, index) =>  {
     const percent = item.value / total;
