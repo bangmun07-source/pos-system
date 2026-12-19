@@ -22065,8 +22065,6 @@ function renderCashFlowSummary(data) {
   document.getElementById("cf-purchases-bar").style.width = purchasePercent + "%";
 }
 
-
-
 function renderCashFlowChart(data) {
   const container = document.getElementById("cash-flow-chart");
   if (!container) return;
@@ -22105,19 +22103,19 @@ function renderCashFlowChart(data) {
   });
 }
 
+
 function showCashFlowPopup(event, type, label, amount) {
   document.getElementById("cash-flow-popup")?.remove();
 
   const bar = event.currentTarget;
-  const rect = bar.getBoundingClientRect();
 
   const popup = document.createElement("div");
   popup.id = "cash-flow-popup";
-	popup.className = `
-		absolute z-[9999] px-3 py-2 rounded-lg shadow-lg
-		border border-outline-variant bg-background
-		text-sm pointer-events-none
-	`;
+  popup.className = `
+    fixed z-[9999] px-3 py-2 rounded-md shadow-lg
+    border border-outline-variant bg-background
+    text-sm pointer-events-none
+  `;
 
   popup.innerHTML = `
     <div class="font-semibold">${type}</div>
@@ -22127,15 +22125,32 @@ function showCashFlowPopup(event, type, label, amount) {
 
   document.body.appendChild(popup);
 
-  const popupRect = popup.getBoundingClientRect();
-  popup.style.left = `${
-  	rect.left + window.scrollX + rect.width / 2 - popupRect.width / 2
-	}px`;
-	popup.style.top = `${
-	  rect.top + window.scrollY - popupRect.height - 10
-	}px`;
-  setTimeout(() => popup.remove(), 2500);
+  function updatePosition() {
+    if (!bar.isConnected || !popup.isConnected) return;
+
+    const rect = bar.getBoundingClientRect();
+    const popupRect = popup.getBoundingClientRect();
+
+    popup.style.left = `${Math.max(8, Math.min(
+      rect.left + rect.width / 2 - popupRect.width / 2,
+      window.innerWidth - popupRect.width - 8
+    ))}px`;
+
+    popup.style.top = `${rect.top - popupRect.height - 10}px`;
+  }
+
+  updatePosition();
+
+  window.addEventListener("scroll", updatePosition, true);
+  window.addEventListener("resize", updatePosition);
+
+  setTimeout(() => {
+    window.removeEventListener("scroll", updatePosition, true);
+    window.removeEventListener("resize", updatePosition);
+    popup.remove();
+  }, 2500);
 }
+
 
 
 // OWNER TRANSACTION MODAL
