@@ -4302,7 +4302,7 @@ function renderGrossRevenue(data) {
 
   svg.innerHTML = `
     <circle cx="80" cy="80" r="50"
-      stroke="#222a3d"
+      stroke="var(--surface-variant)"
       stroke-width="12"
       fill="transparent"></circle>
   `;
