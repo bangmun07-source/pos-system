@@ -4144,19 +4144,18 @@ function renderRevenueTrend(data) {
 				    y2="${padding.top + chartHeight}"
 				    stroke="var(--outline-variant)"
 				    stroke-width="1"
-				    stroke-dasharray="2 2" />
+				    stroke-dasharray="4 4" />
 				
 				  <line id="revenueTrendHorizontal"
 				    x1="${padding.left}"
 				    x2="${width - padding.right}"
 				    stroke="var(--outline-variant)"
 				    stroke-width="1"
-				    stroke-dasharray="2 2" />
+				    stroke-dasharray="4 4" />
 				
 				  <circle id="revenueTrendDot"
 				    r="5"
 				    fill="var(--primary)"
-				    stroke="var(--background)"
 				    stroke-width="2"
 				  />
 				</g>
