@@ -22150,17 +22150,16 @@ function openTransferModal(){
 async function saveTransfer() {
   const data = {
     branchId: document.getElementById("cf-branch")?.value,
-    fromAccount: document.getElementById( "tf-from" )?.value,
-    toAccount: document.getElementById( "tf-to" )?.value,
-    amount: Number( document.getElementById( "tf-amount" )?.value || 0 ),
-    note: document.getElementById( "tf-note" )?.value || "",
-    createdBy: state.user?.username || "Admin"
+    fromAccount: document.getElementById("tf-from")?.value,
+    toAccount: document.getElementById("tf-to")?.value,
+    amount: Number(document.getElementById("tf-amount")?.value || 0),
+    note: document.getElementById("tf-note")?.value || ""
   };
 
   // VALIDASI
-  if ( !data.amount || data.amount <= 0 ) { showToast( "Jumlah transfer harus diisi", "warning" ); return; }
-	if (!data.branchId || data.branchId === "ALL") { showToast("Pilih outlet terlebih dahulu.", "warning"); return; }
-	
+  if (!data.amount || data.amount <= 0) { showToast("Jumlah transfer harus diisi", "warning"); return; }
+  if (!data.branchId || data.branchId === "ALL") { showToast("Pilih outlet terlebih dahulu.", "warning"); return; }
+
   try {
     // SUPABASE RPC
     const sessionId = localStorage.getItem("pos_session_id");
@@ -22172,8 +22171,7 @@ async function saveTransfer() {
         p_from_account: data.fromAccount,
         p_to_account: data.toAccount,
         p_amount: data.amount,
-        p_note: data.note,
-        p_created_by: data.createdBy
+        p_note: data.note
       }
     );
 
@@ -22240,15 +22238,12 @@ function renderOwnerHistory(rows) {
 							: "text-red-700"
 						} font-bold">
 
-						${
-							isCapital
-								? "+"
-								: "-"
+						${ isCapital
+							? "+"
+							: "-"
 						}
 						${formatRupiah(
-							Number(
-								row.Amount || 0
-							)
+							Number( row.Amount || 0 )
 						)}
 					</div>
 				</div>
@@ -22258,38 +22253,40 @@ function renderOwnerHistory(rows) {
 }
 
 async function saveOwnerCapital() {
+  const branchId = document.getElementById("cf-branch")?.value;
+  if (!branchId || branchId === "ALL") { showToast("Pilih outlet terlebih dahulu.", "warning"); return; }
+
   await addOwnerTransaction({
-    branchId: state.branchId,
+    branchId,
     type: "CAPITAL",
     account: document.getElementById("ownerAccount").value,
     amount: Number(document.getElementById("ownerAmount").value),
-    note: document.getElementById("ownerNote").value,
-    createdBy: state.user.username
+    note: document.getElementById("ownerNote").value
   });
-		state.accountingReportsData = null;
-		state.accountingReportsFilter = null;
-    state.cashFlowData = null;
-    state.cashFlowFilter = null;
-    loadCashFlowPage();
+
+  state.accountingReportsData = null;
+  state.accountingReportsFilter = null;
+  state.cashFlowData = null;
+  state.cashFlowFilter = null;
+
+  await loadCashFlowPage();
 }
-	
+
 async function addOwnerTransaction(data) {
-	const sessionId = localStorage.getItem("pos_session_id");
-  const { data: result, error
-  } = await supabaseClient.rpc(
+  const sessionId = localStorage.getItem("pos_session_id");
+  const { data: result, error } = await supabaseClient.rpc(
     "add_owner_transaction",
     {
       p_branch_id: data.branchId,
-			p_session_id: sessionId,
+      p_session_id: sessionId,
       p_type: data.type,
       p_account: data.account,
       p_amount: Number(data.amount),
-      p_note: data.note || "",
-      p_created_by: data.createdBy || ""
+      p_note: data.note || ""
     }
   );
 
-  if (error) { throw error; }
+  if (error) throw error;
   return result;
 }
 
