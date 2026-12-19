@@ -3317,8 +3317,7 @@ async function applyDateFilter() {
 
   try {
     // GET GROSS REVENUE DATA
-    const res =
-      await getGrossRevenueDataRPC( branchId, start, end );
+    const res = await getGrossRevenueDataRPC( branchId, start, end );
 	  
     // CACHE
     state.grossRevenueData = res;
@@ -3332,11 +3331,9 @@ async function applyDateFilter() {
     renderGrossRevenue(res.summary || {});
 
     // CLEAR OLD CHART
-    document
-      .getElementById("grossRevenueDonut")
+    document .getElementById("grossRevenueDonut")
       ?.replaceChildren();
-    document
-      .getElementById("revenueTrendContainer")
+    document .getElementById("revenueTrendContainer")
       ?.replaceChildren();
 
     renderRevenueTrend(res.trend || []);
@@ -3361,8 +3358,8 @@ async function applyDateFilter() {
 document.addEventListener( "click",
   function(e) {
     const btn = e.target.closest( "#btnExportGrossRevenuePDF" );
-
     if (!btn) return;
+		
     exportGrossRevenuePDF();
   }
 );
@@ -3989,40 +3986,290 @@ function calcGrowth(today, yesterday) {
 function renderRevenueTrend(data) {
   const container = document.getElementById("revenueTrendContainer");
   if (!container) return;
+
   container.innerHTML = "";
-  if (!Array.isArray(data) || data.length === 0) {
-    container.innerHTML =
-      "<p class='text-xs text-muted'>No data</p>";
-    return;
+  if (!Array.isArray(data) || data.length === 0) { container.innerHTML = "<p class='text-xs text-muted'>No data</p>"; return; }
+
+  const points = data.map(item => ({
+    date: item.date || "-",
+    total: Number(item.total) || 0
+  }));
+  const width = Math.max(container.clientWidth, 320);
+  const height = 280;
+  const padding = {
+    top: 28,
+    right: 18,
+    bottom: 38,
+    left: 88
+  };
+  const chartWidth = width - padding.left - padding.right;
+  const chartHeight = height - padding.top - padding.bottom;
+  const values = points.map(p => p.total);
+  const minData = Math.min(...values);
+  const maxData = Math.max(...values);
+  const rangePadding = (maxData - minData) * 0.12 || Math.max(maxData * 0.1, 1);
+  const minValue = Math.max(0, minData - rangePadding);
+  const maxValue = maxData + rangePadding;
+  const valueRange = maxValue - minValue || 1;
+  const formatCurrency = value => "Rp" + new Intl.NumberFormat("id-ID").format(value);
+  const formatAxis = value =>
+    "Rp" + new Intl.NumberFormat("id-ID", {
+      notation: "compact",
+      maximumFractionDigits: 1
+    }).format(value);
+
+  const formatDate = value => {
+    if (!value || value === "-") return "-";
+
+    const date = String(value).slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const [year, month, day] = date.split("-");
+      return `${day}/${month}/${year}`;
+    }
+    return String(value);
+  };
+
+  const formatShortDate = value => {
+    if (!value || value === "-") return "-";
+		
+    const date = String(value).slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const [, month, day] = date.split("-");
+      return `${day}/${month}`;
+    }
+    return String(value).slice(5, 10);
+  };
+
+  const x = index => padding.left + (points.length === 1
+		? chartWidth / 2
+		: (index / (points.length - 1)) * chartWidth);
+  const y = value => padding.top + ((maxValue - value) / valueRange) * chartHeight;
+
+  points.forEach((point, index) => {
+    point.x = x(index);
+    point.y = y(point.total);
+  });
+
+  const linePath = points
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}` )
+    .join(" ");
+  const areaPath =
+    `${linePath} ` +
+    `L ${points[points.length - 1].x} ${padding.top + chartHeight} ` +
+    `L ${points[0].x} ${padding.top + chartHeight} Z`;
+
+  // Y AXIS
+  let gridHTML = "";
+  for (let i = 0; i <= 4; i++) {
+    const value = minValue + (valueRange * i / 4);
+    const posY = y(value);
+
+    gridHTML += `
+      <line x1="${padding.left}"
+        y1="${posY}"
+        x2="${width - padding.right}"
+        y2="${posY}"
+        stroke="currentColor"
+        opacity="0.12"
+        stroke-dasharray="4 5" />
+      <text x="${padding.left - 10}"
+        y="${posY + 4}"
+        text-anchor="end"
+        fill="currentColor"
+        opacity="0.65"
+        font-size="11"
+      >${formatAxis(value)}</text>
+    `;
   }
 
-  const max =
-    Math.max(
-      ...data.map(d => d.total || 0),
-      1
+  // X AXIS
+  let dateLabels = "";
+  const labelCount = Math.min(points.length, 5);
+	
+  for (let i = 0; i < labelCount; i++) {
+    const index = labelCount === 1
+      ? 0
+      : Math.round(i * (points.length - 1) / (labelCount - 1));
+    const point = points[index];
+
+    dateLabels += `
+      <text x="${point.x}"
+        y="${height - 10}"
+        text-anchor="middle"
+        fill="currentColor"
+        opacity="0.65"
+        font-size="10"
+      >${formatShortDate(point.date)}</text>
+    `;
+  }
+
+  container.innerHTML = `
+    <div class="relative w-full h-full select-none">
+      <svg id="revenueTrendSvg"
+        viewBox="0 0 ${width} ${height}"
+        preserveAspectRatio="none"
+        class="w-full h-full overflow-visible"
+        style="touch-action:pan-y; cursor:crosshair;" >
+        <defs>
+          <linearGradient
+            id="revenueTrendGradient"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#10B981" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+
+        ${gridHTML}
+
+        <path d="${areaPath}"
+          fill="url(#revenueTrendGradient)" />
+        <path d="${linePath}"
+          fill="none"
+          stroke="#10B981"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          vector-effect="non-scaling-stroke" />
+
+        ${dateLabels}
+
+        <g id="revenueTrendCrosshair" style="display:none">
+          <line id="revenueTrendVertical"
+            y1="${padding.top}"
+            y2="${padding.top + chartHeight}"
+            stroke="#10B981"
+            stroke-width="1"
+            stroke-dasharray="4 4" />
+
+          <line id="revenueTrendHorizontal"
+            x1="${padding.left}"
+            x2="${width - padding.right}"
+            stroke="#10B981"
+            stroke-width="1"
+            stroke-dasharray="4 4" />
+
+          <circle id="revenueTrendDot"
+            r="5"
+            fill="#10B981"
+            stroke="var(--background, #111827)"
+            stroke-width="2"
+          />
+        </g>
+      </svg>
+
+      <div id="revenueTrendTooltip"
+        class="hidden absolute z-10 pointer-events-none rounded-lg border border-outline-variant bg-background shadow-lg px-3 py-2"
+        style="min-width:145px;" >
+        <div id="revenueTrendTooltipDate"
+          class="text-[10px] text-muted mb-1" >
+				</div>
+
+        <div id="revenueTrendTooltipValue"
+          class="text-sm font-bold text-primary whitespace-nowrap" >
+				</div>
+      </div>
+    </div>
+  `;
+
+  const svg = container.querySelector("#revenueTrendSvg");
+  const tooltip = container.querySelector("#revenueTrendTooltip");
+  const crosshair = container.querySelector("#revenueTrendCrosshair");
+  const vertical = container.querySelector("#revenueTrendVertical");
+  const horizontal = container.querySelector("#revenueTrendHorizontal");
+  const dot = container.querySelector("#revenueTrendDot");
+  const tooltipDate = container.querySelector("#revenueTrendTooltipDate");
+  const tooltipValue = container.querySelector("#revenueTrendTooltipValue");
+
+  let dragging = false;
+
+  function hideTooltip() {
+    tooltip.classList.add("hidden");
+    crosshair.style.display = "none";
+  }
+
+  function showPoint(event) {
+    const rect = svg.getBoundingClientRect();
+    const mouseX = (event.clientX - rect.left) * (width / rect.width);
+    const chartX = Math.max(
+      padding.left,
+      Math.min(width - padding.right, mouseX)
     );
 
-  let html =
-    `<div class="flex items-end gap-3 min-w-max h-full">`;
-	
-  data.forEach(item => {
-    const height = ((item.total || 0) / max) * 180;
+    // Cari titik tanggal terdekat
+    let nearest = points[0];
 
-    html += `
-      <div class="w-10 flex flex-col items-center justify-end gap-1 flex-shrink-0">
-        <div
-          class="w-6 bg-primary rounded-t-sm"
-          style="height:${height}px">
-        </div>
+    for (const point of points) {
+      if (Math.abs(point.x - chartX) <
+          Math.abs(nearest.x - chartX)) {
+        nearest = point;
+      }
+    }
 
-        <span class="text-[10px] text-muted whitespace-nowrap">
-          ${item.date ? item.date.slice(5, 10) : "-"}
-        </span>
-      </div>
-    `;
+    vertical.setAttribute("x1", nearest.x);
+    vertical.setAttribute("x2", nearest.x);
+
+    horizontal.setAttribute("y1", nearest.y);
+    horizontal.setAttribute("y2", nearest.y);
+
+    dot.setAttribute("cx", nearest.x);
+    dot.setAttribute("cy", nearest.y);
+
+    crosshair.style.display = "block";
+
+    tooltipDate.textContent = formatDate(nearest.date);
+    tooltipValue.textContent = formatCurrency(nearest.total);
+
+    const tooltipWidth = tooltip.offsetWidth || 145;
+    const tooltipLeft = Math.max(
+      4,
+      Math.min(
+        nearest.x - tooltipWidth / 2,
+        width - tooltipWidth - 4
+      )
+    );
+
+    tooltip.style.left = `${tooltipLeft / width * 100}%`;
+    tooltip.style.top = "4px";
+    tooltip.classList.remove("hidden");
+  }
+  // MOUSE: cukup masuk dan geser, tanpa klik
+  svg.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse") {
+      showPoint(event);
+    }
   });
-  html += `</div>`;
-  container.innerHTML = html;
+  svg.addEventListener("pointermove", event => {
+    if (event.pointerType === "mouse" || dragging) {
+      showPoint(event);
+    }
+  });
+  svg.addEventListener("pointerleave", event => {
+    if (event.pointerType === "mouse" && !dragging) {
+      hideTooltip();
+    }
+  });
+  // TOUCH: sentuh lalu geser
+  svg.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "mouse") {
+      dragging = true;
+      svg.setPointerCapture(event.pointerId);
+      showPoint(event);
+    }
+  });
+  svg.addEventListener("pointerup", event => {
+    if (event.pointerType !== "mouse") {
+      dragging = false;
+      hideTooltip();
+    }
+  });
+  svg.addEventListener("pointercancel", () => {
+    dragging = false;
+    hideTooltip();
+  });
 }
 
  // ================= RENDER SUMMARY =================
