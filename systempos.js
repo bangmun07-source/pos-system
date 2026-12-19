@@ -22065,36 +22065,45 @@ function renderCashFlowSummary(data) {
   document.getElementById("cf-purchases-bar").style.width = purchasePercent + "%";
 }
 
-function renderCashFlowChart(data){
-  const container = document.getElementById( "cash-flow-chart" );
 
-  if(!container) return;
+function renderCashFlowChart(data) {
+  const container = document.getElementById("cash-flow-chart");
+  if (!container) return;
+
   container.innerHTML = "";
-  const max = Math.max(
-    ...data.cashIn,
-    ...data.cashOut,
-    1
-  );
 
-  data.labels.forEach((label,index)=>{
-    const inHeight = Math.round( data.cashIn[index] / max * 240 );
-    const outHeight = Math.round( data.cashOut[index] / max * 240 );
+  const max = Math.max(...data.cashIn, ...data.cashOut, 1);
+
+  data.labels.forEach((label, index) => {
+    const cashIn = Number(data.cashIn[index] || 0);
+    const cashOut = Number(data.cashOut[index] || 0);
+
+    const inHeight = Math.round(cashIn / max * 240);
+    const outHeight = Math.round(cashOut / max * 240);
+
     container.innerHTML += `
-			<div class="flex flex-col items-center flex-1">
-			  <div class="h-[240px] flex items-end gap-2">
-			    <div class="w-5 bg-primary"
-			      style="height:${inHeight}px">
-			    </div>
-			
-			    <div class="w-5 bg-outline-variant"
-			      style="height:${outHeight}px">
-			    </div>
-			  </div>
-			  <span class="mt-4 text-xs text-on-surface-variant">
-			    ${label}
-			  </span>
-			</div>
-			`;
+      <div class="flex flex-col items-center flex-1">
+        <div class="h-[240px] flex items-end gap-2">
+          <div
+            class="w-5 bg-primary rounded-t cursor-pointer hover:opacity-70 transition"
+            style="height:${inHeight}px"
+            title="Cash In: ${formatRupiah(cashIn)}"
+            onclick="alert('Cash In - ${label}: ${formatRupiah(cashIn)}')">
+          </div>
+
+          <div
+            class="w-5 bg-outline-variant rounded-t cursor-pointer hover:opacity-70 transition"
+            style="height:${outHeight}px"
+            title="Cash Out: ${formatRupiah(cashOut)}"
+            onclick="alert('Cash Out - ${label}: ${formatRupiah(cashOut)}')">
+          </div>
+        </div>
+
+        <span class="mt-4 text-xs text-on-surface-variant">
+          ${label}
+        </span>
+      </div>
+    `;
   });
 }
 
