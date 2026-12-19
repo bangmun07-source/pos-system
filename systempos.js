@@ -22079,14 +22079,13 @@ function renderCashFlowChart(data) {
     const cashIn = Number(data.cashIn[index] || 0);
     const cashOut = Number(data.cashOut[index] || 0);
 
-    const inHeight = Math.round(cashIn / max * 240);
-    const outHeight = Math.round(cashOut / max * 240);
+		const inHeight = Math.round(cashIn / max * 300);
+		const outHeight = Math.round(cashOut / max * 300);
 
     container.innerHTML += `
       <div class="flex flex-col items-center flex-1">
         <div class="h-[350px] flex items-end gap-2">
-          <div
-            class="w-5 bg-primary cursor-pointer hover:opacity-70 transition"
+          <div class="w-5 bg-primary cursor-pointer hover:opacity-70 transition"
             style="height:${inHeight}px"
             onclick="showCashFlowPopup(event, 'Cash In', '${label}', ${cashIn})">
           </div>
@@ -22114,11 +22113,11 @@ function showCashFlowPopup(event, type, label, amount) {
 
   const popup = document.createElement("div");
   popup.id = "cash-flow-popup";
-  popup.className = `
-    fixed z-[9999] px-3 py-2 rounded-md shadow-lg
-    border border-outline-variant bg-background
-    text-sm pointer-events-none
-  `;
+	popup.className = `
+		absolute z-[9999] px-3 py-2 rounded-lg shadow-lg
+		border border-outline-variant bg-background
+		text-sm pointer-events-none
+	`;
 
   popup.innerHTML = `
     <div class="font-semibold">${type}</div>
@@ -22129,14 +22128,12 @@ function showCashFlowPopup(event, type, label, amount) {
   document.body.appendChild(popup);
 
   const popupRect = popup.getBoundingClientRect();
-  popup.style.left = `${Math.max(8, Math.min(
-    rect.left + rect.width / 2 - popupRect.width / 2,
-    window.innerWidth - popupRect.width - 8
-  ))}px`;
-  popup.style.top = `${Math.max(
-    8, rect.top - popupRect.height - 10
-  )}px`;
-
+  popup.style.left = `${
+  	rect.left + window.scrollX + rect.width / 2 - popupRect.width / 2
+	}px`;
+	popup.style.top = `${
+	  rect.top + window.scrollY - popupRect.height - 10
+	}px`;
   setTimeout(() => popup.remove(), 2500);
 }
 
