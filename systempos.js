@@ -22066,6 +22066,7 @@ function renderCashFlowSummary(data) {
 }
 
 
+
 function renderCashFlowChart(data) {
   const container = document.getElementById("cash-flow-chart");
   if (!container) return;
@@ -22083,19 +22084,17 @@ function renderCashFlowChart(data) {
 
     container.innerHTML += `
       <div class="flex flex-col items-center flex-1">
-        <div class="h-[240px] flex items-end gap-2">
+        <div class="h-[350px] flex items-end gap-2">
           <div
-            class="w-5 bg-primary rounded-t cursor-pointer hover:opacity-70 transition"
+            class="w-5 bg-primary cursor-pointer hover:opacity-70 transition"
             style="height:${inHeight}px"
-            title="Cash In: ${formatRupiah(cashIn)}"
-            onclick="alert('Cash In - ${label}: ${formatRupiah(cashIn)}')">
+            onclick="showCashFlowPopup(event, 'Cash In', '${label}', ${cashIn})">
           </div>
 
           <div
-            class="w-5 bg-outline-variant rounded-t cursor-pointer hover:opacity-70 transition"
+            class="w-5 bg-outline-variant cursor-pointer hover:opacity-70 transition"
             style="height:${outHeight}px"
-            title="Cash Out: ${formatRupiah(cashOut)}"
-            onclick="alert('Cash Out - ${label}: ${formatRupiah(cashOut)}')">
+            onclick="showCashFlowPopup(event, 'Cash Out', '${label}', ${cashOut})">
           </div>
         </div>
 
@@ -22106,6 +22105,41 @@ function renderCashFlowChart(data) {
     `;
   });
 }
+
+function showCashFlowPopup(event, type, label, amount) {
+  document.getElementById("cash-flow-popup")?.remove();
+
+  const bar = event.currentTarget;
+  const rect = bar.getBoundingClientRect();
+
+  const popup = document.createElement("div");
+  popup.id = "cash-flow-popup";
+  popup.className = `
+    fixed z-[9999] px-3 py-2 rounded-md shadow-lg
+    border border-outline-variant bg-background
+    text-sm pointer-events-none
+  `;
+
+  popup.innerHTML = `
+    <div class="font-semibold">${type}</div>
+    <div class="text-xs text-muted">${label}</div>
+    <div class="font-bold mt-1">${formatRupiah(amount)}</div>
+  `;
+
+  document.body.appendChild(popup);
+
+  const popupRect = popup.getBoundingClientRect();
+  popup.style.left = `${Math.max(8, Math.min(
+    rect.left + rect.width / 2 - popupRect.width / 2,
+    window.innerWidth - popupRect.width - 8
+  ))}px`;
+  popup.style.top = `${Math.max(
+    8, rect.top - popupRect.height - 10
+  )}px`;
+
+  setTimeout(() => popup.remove(), 2500);
+}
+
 
 // OWNER TRANSACTION MODAL
 function renderTransferHistory(data) {
