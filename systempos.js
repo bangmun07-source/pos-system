@@ -3285,12 +3285,6 @@ async function loadGrossRevenuePage() {
     const res = state.grossRevenueData;
 
     renderGrossRevenue(res.summary || {});
-
-    updateDiscountBar(
-      res.summary?.totalDiscount || 0,
-      res.summary?.totalRevenue || 0
-    );
-
     renderRevenueTrend(res.trend || []);
     renderDonut(res.category || []);
     renderRecentTransactions(res.recentTransactions || []);
@@ -3314,12 +3308,6 @@ async function loadGrossRevenuePage() {
     state.grossRevenueFilter = cacheKey;
 
     renderGrossRevenue(res.summary || {});
-
-    updateDiscountBar(
-      res.summary?.totalDiscount || 0,
-      res.summary?.totalRevenue || 0
-    );
-
     renderRevenueTrend(res.trend || []);
     renderDonut(res.category || []);
     renderRecentTransactions(res.recentTransactions || []);
@@ -3368,12 +3356,6 @@ async function applyDateFilter() {
 
     renderGrossRevenue(res.summary || {});
 
-    // UPDATE DISCOUNT BAR
-    updateDiscountBar(
-      res.summary?.totalDiscount || 0,
-      res.summary?.totalRevenue || 0
-    );
-
     // CLEAR OLD CHART
     document.getElementById("grossRevenueDonut")?.replaceChildren();
     document.getElementById("revenueTrendContainer")?.replaceChildren();
@@ -3397,6 +3379,7 @@ async function applyDateFilter() {
     toggleLoading(false);
   }
 }
+
 
 document.addEventListener("click", function(e) {
   const btn = e.target.closest("#btnExportGrossRevenuePDF");
