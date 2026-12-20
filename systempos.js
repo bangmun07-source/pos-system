@@ -4413,22 +4413,21 @@ function renderTopRevenueTable() {
 	const tbody = document.getElementById("topRevenueTable");
 	if (!tbody) return;
 	tbody.innerHTML = "";
-	
+
 	// PAGINATION
 	const totalData = allTopRevenueData.length;
 	const totalPages = Math.max(1, Math.ceil(totalData / topRevenueItemsPerPage));
 	const start = (topRevenueCurrentPage - 1) * topRevenueItemsPerPage;
 	const end = start + topRevenueItemsPerPage;
 	const data = allTopRevenueData.slice(start, end);
-	
+
 	// RENDER
 	data.forEach(item => {
-	  const img = (item.image || "")
-	    .replace(
-	      /https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/view.*/,
-	      "https://drive.google.com/thumbnail?id=$1&sz=w2000"
-	    );
-	
+	  const img = (item.image || "").replace(
+	    /https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/view.*/,
+	    "https://drive.google.com/thumbnail?id=$1&sz=w2000"
+	  );
+
 	  tbody.innerHTML += `
 	    <tr class="hover:bg-outline-variant transition-colors">
 	      <td class="px-8 py-5 whitespace-nowrap">
@@ -4447,24 +4446,24 @@ function renderTopRevenueTable() {
 
 	      <td class="px-8 py-5 text-center whitespace-nowrap">
 	        <span class="px-2.5 py-1 rounded-md bottom-theme text-on-surface text-[10px] font-bold uppercase">
-	          ${item.branch || "-"}
+	          ${item.branch_name || "-"}
 	        </span>
 	      </td>
-	
+
 	      <td class="px-8 py-5 text-center">
 	        <span class="px-2.5 py-1 rounded-md bottom-theme text-on-surface text-[10px] font-bold uppercase">
 	          ${item.category || "-"}
 	        </span>
 	      </td>
-	
+
 	      <td class="px-8 py-5 text-center font-medium">
 	        ${(item.units || 0).toLocaleString("id-ID")}
 	      </td>
-	
+
 	      <td class="px-8 py-5 text-right font-headline font-bold whitespace-nowrap">
 	        Rp ${(item.revenue || 0).toLocaleString("id-ID")}
 	      </td>
-	
+
 	      <td class="px-8 py-5 text-center">
 	        <span class="material-symbols-outlined text-sm text-on-surface">
 	          trending_up
@@ -4474,37 +4473,39 @@ function renderTopRevenueTable() {
 	  `;
 	});
 
-  // FOOTER
-  const info = document.getElementById("topRevenueInfo");
-  if (info) {
-    const from = totalData === 0 ? 0 : start + 1;
-    const to = Math.min(end, totalData);
-    info.innerText = `Showing ${from}-${to} of ${totalData} Products`;
-  }
+	// FOOTER
+	const info = document.getElementById("topRevenueInfo");
+	if (info) {
+	  const from = totalData === 0 ? 0 : start + 1;
+	  const to = Math.min(end, totalData);
+	  info.innerText = `Showing ${from}-${to} of ${totalData} Products`;
+	}
 
-  // BUTTON
-  const prevBtn = document.getElementById("topRevenuePrevBtn");
-  const nextBtn = document.getElementById("topRevenueNextBtn");
-  if (prevBtn) {
-    prevBtn.disabled = topRevenueCurrentPage <= 1;
-    prevBtn.onclick = () => {
-      if (topRevenueCurrentPage > 1) {
-        topRevenueCurrentPage--;
-        renderTopRevenueTable();
-      }
-    };
-  }
+	// BUTTON
+	const prevBtn = document.getElementById("topRevenuePrevBtn");
+	const nextBtn = document.getElementById("topRevenueNextBtn");
 
-  if (nextBtn) {
-    nextBtn.disabled = topRevenueCurrentPage >= totalPages;
-    nextBtn.onclick = () => {
-      if (topRevenueCurrentPage < totalPages) {
-        topRevenueCurrentPage++;
-        renderTopRevenueTable();
-      }
-    };
-  }
+	if (prevBtn) {
+	  prevBtn.disabled = topRevenueCurrentPage <= 1;
+	  prevBtn.onclick = () => {
+	    if (topRevenueCurrentPage > 1) {
+	      topRevenueCurrentPage--;
+	      renderTopRevenueTable();
+	    }
+	  };
+	}
+
+	if (nextBtn) {
+	  nextBtn.disabled = topRevenueCurrentPage >= totalPages;
+	  nextBtn.onclick = () => {
+	    if (topRevenueCurrentPage < totalPages) {
+	      topRevenueCurrentPage++;
+	      renderTopRevenueTable();
+	    }
+	  };
+	}
 }
+
 
 // =========================
 // POS PAGE
