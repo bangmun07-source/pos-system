@@ -4408,7 +4408,6 @@ function updateDateLabel(start, end) {
   label.childNodes[2].nodeValue = ` ${s} - ${e} `;
 }
 
-
 function renderTopRevenueTable() {
 	const tbody = document.getElementById("topRevenueTable");
 	if (!tbody) return;
@@ -4428,6 +4427,10 @@ function renderTopRevenueTable() {
 	    "https://drive.google.com/thumbnail?id=$1&sz=w2000"
 	  );
 
+	  const branchName = allBranches.find(
+	    b => String(b.branchId).toUpperCase() === String(item.branch).toUpperCase()
+	  )?.branchName || "-";
+
 	  tbody.innerHTML += `
 	    <tr class="hover:bg-outline-variant transition-colors">
 	      <td class="px-8 py-5 whitespace-nowrap">
@@ -4446,7 +4449,7 @@ function renderTopRevenueTable() {
 
 	      <td class="px-8 py-5 text-center whitespace-nowrap">
 	        <span class="px-2.5 py-1 rounded-md bottom-theme text-on-surface text-[10px] font-bold uppercase">
-	          ${item.branch_name || "-"}
+	          ${branchName}
 	        </span>
 	      </td>
 
@@ -4505,7 +4508,6 @@ function renderTopRevenueTable() {
 	  };
 	}
 }
-
 
 // =========================
 // POS PAGE
