@@ -4003,10 +4003,11 @@ function renderRevenueTrend(data) {
   container.innerHTML = "";
   if (!Array.isArray(data) || data.length === 0) { container.innerHTML = "<p class='text-xs text-muted'>No data</p>"; return; }
 
-  const points = data.map(item => ({
-    date: item.date || "-",
-    total: Number(item.total) || 0
-  }));
+	const points = data.map(item => ({
+	  date: item.date || "-",
+	  total: Number(item.total) || 0,
+	  revenue: Number(item.revenue) || 0
+	}));
   const width = Math.max(container.clientWidth, 320);
   const height = 280;
   const padding = {
@@ -4041,10 +4042,8 @@ function renderRevenueTrend(data) {
     }
     return String(value);
   };
-
   const formatShortDate = value => {
     if (!value || value === "-") return "-";
-		
     const date = String(value).slice(0, 10);
     if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       const [, month, day] = date.split("-");
@@ -4062,7 +4061,6 @@ function renderRevenueTrend(data) {
     point.x = x(index);
     point.y = y(point.total);
   });
-
   const linePath = points
     .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}` )
     .join(" ");
@@ -4184,6 +4182,9 @@ function renderRevenueTrend(data) {
         <div id="revenueTrendTooltipValue"
           class="text-sm font-bold text-primary whitespace-nowrap" >
 				</div>
+				<div id="revenueTrendTooltipRevenue"
+				  class="text-xs text-muted whitespace-nowrap">
+				</div>
       </div>
     </div>
   `;
@@ -4196,6 +4197,7 @@ function renderRevenueTrend(data) {
   const dot = container.querySelector("#revenueTrendDot");
   const tooltipDate = container.querySelector("#revenueTrendTooltipDate");
   const tooltipValue = container.querySelector("#revenueTrendTooltipValue");
+	const tooltipRevenue = container.querySelector("#revenueTrendTooltipRevenue");
 
   let dragging = false;
 
@@ -4235,7 +4237,8 @@ function renderRevenueTrend(data) {
 
     tooltipDate.textContent = formatDate(nearest.date);
     tooltipValue.textContent = formatCurrency(nearest.total);
-
+		tooltipRevenue.textContent = "Revenue: " + formatCurrency(nearest.revenue);
+		
     const tooltipWidth = tooltip.offsetWidth || 145;
     const tooltipLeft = Math.max(
       4,
