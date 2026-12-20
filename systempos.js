@@ -3493,6 +3493,7 @@ async function exportGrossRevenuePDF() {
       ? topProducts.map((item, index) => `
           <tr>
             <td>${index + 1}</td>
+            <td>${esc(item.branch || "-")}</td>
             <td>${esc(item.name || "-")}</td>
             <td>${esc(item.category || "-")}</td>
             <td class="right">${Number(item.units || 0).toLocaleString("id-ID")}</td>
@@ -3501,7 +3502,7 @@ async function exportGrossRevenuePDF() {
         `).join("")
       : `
           <tr>
-            <td colspan="5" class="empty">
+            <td colspan="6" class="empty">
               No product data
             </td>
           </tr>
@@ -3892,15 +3893,16 @@ async function exportGrossRevenuePDF() {
             <h3>Top Products</h3>
 
             <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Product</th>
-                  <th>Category</th>
-                  <th class="right">Units</th>
-                  <th class="right">Revenue</th>
-                </tr>
-              </thead>
+							<thead>
+							  <tr>
+							    <th>#</th>
+							    <th>Branch</th>
+							    <th>Product</th>
+							    <th>Category</th>
+							    <th class="right">Units</th>
+							    <th class="right">Revenue</th>
+							  </tr>
+							</thead>
 
               <tbody>
                 ${topProductRows}
@@ -4406,71 +4408,71 @@ function updateDateLabel(start, end) {
   label.childNodes[2].nodeValue = ` ${s} - ${e} `;
 }
 
-function updateDiscountBar(discount, revenue) {
-	const bar = document.getElementById("discountBarFill");
-	if (!bar) return;
-	const percent = revenue > 0 ? (discount / revenue) * 100 : 0;
-	bar.style.width = percent + "%";
-}
 
 function renderTopRevenueTable() {
-const tbody = document.getElementById("topRevenueTable");
-if (!tbody) return;
-tbody.innerHTML = "";
+	const tbody = document.getElementById("topRevenueTable");
+	if (!tbody) return;
+	tbody.innerHTML = "";
+	
+	// PAGINATION
+	const totalData = allTopRevenueData.length;
+	const totalPages = Math.max(1, Math.ceil(totalData / topRevenueItemsPerPage));
+	const start = (topRevenueCurrentPage - 1) * topRevenueItemsPerPage;
+	const end = start + topRevenueItemsPerPage;
+	const data = allTopRevenueData.slice(start, end);
+	
+	// RENDER
+	data.forEach(item => {
+	  const img = (item.image || "")
+	    .replace(
+	      /https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/view.*/,
+	      "https://drive.google.com/thumbnail?id=$1&sz=w2000"
+	    );
+	
+	  tbody.innerHTML += `
+	    <tr class="hover:bg-outline-variant transition-colors">
+	      <td class="px-8 py-5 whitespace-nowrap">
+	        <div class="flex items-center gap-3">
+	          <div class="w-10 h-10 rounded-md bg-surface-container overflow-hidden">
+	            <img src="${img}" class="w-full h-full object-cover"/>
+	          </div>
+	          <div>
+	            <p class="text-sm font-bold">${item.name || "-"}</p>
+	            <p class="text-[10px] text-on-surface-variant">
+	              ${item.category || "-"}
+	            </p>
+	          </div>
+	        </div>
+	      </td>
 
-// PAGINATION
-const totalData = allTopRevenueData.length;
-const totalPages = Math.max( 1, Math.ceil(totalData / topRevenueItemsPerPage) );
-const start = (topRevenueCurrentPage - 1) * topRevenueItemsPerPage;
-const end = start + topRevenueItemsPerPage;
-const data = allTopRevenueData.slice(start, end);
-
-// RENDER
-data.forEach(item => {
-  const img = (item.image || "")
-    .replace(
-      /https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/view.*/,
-      "https://drive.google.com/thumbnail?id=$1&sz=w2000"
-    );
-
-  tbody.innerHTML += `
-    <tr class="hover:bg-outline-variant transition-colors">
-      <td class="px-8 py-5 whitespace-nowrap">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-md bg-surface-container overflow-hidden">
-            <img src="${img}" class="w-full h-full object-cover"/>
-          </div>
-          <div>
-            <p class="text-sm font-bold">${item.name || "-"}</p>
-            <p class="text-[10px] text-on-surface-variant">
-              ${item.category || "-"}
-            </p>
-          </div>
-        </div>
-      </td>
-
-      <td class="px-8 py-5 text-center">
-        <span class="px-2.5 py-1 rounded-md bottom-theme text-on-surface text-[10px] font-bold uppercase">
-          ${item.category || "-"}
-        </span>
-      </td>
-
-      <td class="px-8 py-5 text-center font-medium">
-        ${(item.units || 0).toLocaleString("id-ID")}
-      </td>
-
-      <td class="px-8 py-5 text-right font-headline font-bold whitespace-nowrap">
-        Rp ${(item.revenue || 0).toLocaleString("id-ID")}
-      </td>
-
-      <td class="px-8 py-5 text-center">
-        <span class="material-symbols-outlined text-sm text-on-surface">
-          trending_up
-        </span>
-      </td>
-    </tr>
-  `;
-});
+	      <td class="px-8 py-5 text-center whitespace-nowrap">
+	        <span class="px-2.5 py-1 rounded-md bottom-theme text-on-surface text-[10px] font-bold uppercase">
+	          ${item.branch || "-"}
+	        </span>
+	      </td>
+	
+	      <td class="px-8 py-5 text-center">
+	        <span class="px-2.5 py-1 rounded-md bottom-theme text-on-surface text-[10px] font-bold uppercase">
+	          ${item.category || "-"}
+	        </span>
+	      </td>
+	
+	      <td class="px-8 py-5 text-center font-medium">
+	        ${(item.units || 0).toLocaleString("id-ID")}
+	      </td>
+	
+	      <td class="px-8 py-5 text-right font-headline font-bold whitespace-nowrap">
+	        Rp ${(item.revenue || 0).toLocaleString("id-ID")}
+	      </td>
+	
+	      <td class="px-8 py-5 text-center">
+	        <span class="material-symbols-outlined text-sm text-on-surface">
+	          trending_up
+	        </span>
+	      </td>
+	    </tr>
+	  `;
+	});
 
   // FOOTER
   const info = document.getElementById("topRevenueInfo");
@@ -4486,7 +4488,8 @@ data.forEach(item => {
   if (prevBtn) {
     prevBtn.disabled = topRevenueCurrentPage <= 1;
     prevBtn.onclick = () => {
-      if (topRevenueCurrentPage > 1) { topRevenueCurrentPage--;
+      if (topRevenueCurrentPage > 1) {
+        topRevenueCurrentPage--;
         renderTopRevenueTable();
       }
     };
