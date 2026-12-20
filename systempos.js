@@ -3300,12 +3300,13 @@ async function loadGrossRevenuePage() {
 	  topRevenueCurrentPage = 1;
 	  renderTopRevenueTable();
 	}
-	catch (err) {
-	  showToast(
-	    "Gagal memuat Gross Revenue",
-	    "error"
-	  );
-	}
+catch (err) {
+  console.error("GROSS REVENUE ERROR:", err);
+  showToast(
+    err?.message || "Gagal memuat Gross Revenue",
+    "error"
+  );
+}
 }
 
 async function applyDateFilter() {
@@ -3351,8 +3352,12 @@ async function applyDateFilter() {
     topRevenueCurrentPage = 1;
     renderTopRevenueTable();
   }
-  catch (err) { 
-		showToast( "Gagal memuat Gross Revenue", "error" ); 
+	catch (err) {
+	  console.error("GROSS REVENUE ERROR:", err);
+	  showToast(
+	    err?.message || "Gagal memuat Gross Revenue",
+	    "error"
+	  );
 	}
   finally { toggleLoading(false); }
 }
