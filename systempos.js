@@ -3473,6 +3473,15 @@ async function exportGrossRevenuePDF() {
     const logoUrl = supabaseUrl
       ? `${supabaseUrl}/storage/v1/object/public/Logo/LOGOEXPORT.png`
       : "";
+		const branchList = (Array.isArray(allBranches) && allBranches.length)
+		  ? allBranches
+		  : (window.branchData || []);
+		const getBranchName = (branchId) => {
+		  return branchList.find(
+		    b => String(b.branchId).trim().toUpperCase() ===
+				 String(branchId || "").trim().toUpperCase()
+		  )?.branchName || "-";
+		};
     // CATEGORY ROWS
     const categoryRows = category.length
       ? category.map(item => `
@@ -3489,24 +3498,24 @@ async function exportGrossRevenuePDF() {
           </tr>
         `;
     // TOP PRODUCT ROWS
-    const topProductRows = topProducts.length
-      ? topProducts.map((item, index) => `
-          <tr>
-            <td>${index + 1}</td>
-            <td>${esc(item.branch || "-")}</td>
-            <td>${esc(item.name || "-")}</td>
-            <td>${esc(item.category || "-")}</td>
-            <td class="right">${Number(item.units || 0).toLocaleString("id-ID")}</td>
-            <td class="right">${money(item.revenue || 0)}</td>
-          </tr>
-        `).join("")
-      : `
-          <tr>
-            <td colspan="6" class="empty">
-              No product data
-            </td>
-          </tr>
-        `;
+		const topProductRows = topProducts.length
+		  ? topProducts.map((item, index) => `
+		      <tr>
+		        <td>${index + 1}</td>
+		        <td>${esc(getBranchName(item.branch))}</td>
+		        <td>${esc(item.name || "-")}</td>
+		        <td>${esc(item.category || "-")}</td>
+		        <td class="right">${Number(item.units || 0).toLocaleString("id-ID")}</td>
+		        <td class="right">${money(item.revenue || 0)}</td>
+		      </tr>
+		    `).join("")
+		  : `
+		      <tr>
+		        <td colspan="6" class="empty">
+		          No product data
+		        </td>
+		      </tr>
+		    `;
     // TREND ROWS
     const trendRows = trend.length
       ? trend.map(item => {
@@ -14125,6 +14134,9 @@ async function reloadSettingsPage() {
 }
 
 function loadBranchSelector(branches) {
+	// SIMPAN DATA BRANCH GLOBAL
+  window.branchData = branches || [];
+  allBranches = branches || [];
   const select = document.getElementById("globalBranchSelector");
   if (!select) return;
   const role = state.user.role;
