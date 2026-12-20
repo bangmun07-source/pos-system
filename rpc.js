@@ -328,16 +328,11 @@ async function getGrossRevenueDataRPC(branchId, startDate, endDate) {
 
     // GABUNGKAN
     return {
-      summary:
-        summaryData?.summary || {},
-      trend:
-        summaryData?.trend || [],
-      category:
-        summaryData?.category || [],
-      recentTransactions:
-        recentTransactions || [],
-      topRevenue:
-        topRevenue || []
+      summary: summaryData?.summary || {},
+      trend: summaryData?.trend || [],
+      category: summaryData?.category || [],
+      recentTransactions: recentTransactions || [],
+      topRevenue: topRevenue || []
     };
   } catch (err) {
     throw err;
@@ -347,9 +342,7 @@ async function getGrossRevenueDataRPC(branchId, startDate, endDate) {
 async function getGrossRevenueByDateRPC(start, end, branchId) {
   const sessionId =
     localStorage.getItem("pos_session_id");
-  const {
-    data,
-    error
+  const { data, error
   } = await supabaseClient.rpc(
     "get_gross_revenue_by_date",
     {
