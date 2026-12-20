@@ -754,7 +754,9 @@ function initModule(pageId) {
       endEl.value = today.toISOString().split("T")[0];
 
       updateDateLabel(  startEl.value, endEl.value );
-      loadGrossRevenuePage();
+      ensureBranchDataLoaded().then(() => {
+			  loadGrossRevenuePage();
+			});
       break;
     }
 		  
@@ -14082,6 +14084,25 @@ function applyUserBranchAccess() {
 
     return userBranchIdData === userBranchId;
   });
+}
+
+async function ensureBranchDataLoaded() {
+  // Kalau data branch sudah tersedia, tidak perlu fetch ulang
+  if (Array.isArray(allBranches) && allBranches.length > 0) {
+    return;
+  }
+  try {
+    // Gunakan cache Settings jika sudah tersedia
+    const data = state.settingsPageData || await getSettingsPageDataRPC();
+    // Simpan cache agar tidak perlu fetch ulang saat Settings dibuka
+    state.settingsPageData = data || {};
+    // Ambil branch saja
+    const branches = state.settingsPageData.branches || [];
+    window.branchData = branches;
+    allBranches = branches;
+  } catch (err) {
+    console.error("Gagal memuat data branch:", err);
+  }
 }
 
 async function loadSettingsPage() {
