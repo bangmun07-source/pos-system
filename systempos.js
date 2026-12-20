@@ -3265,10 +3265,12 @@ async function fetchSettings(callback) {
 // GROSS REVENUE
 // ==================================      
 
+
 async function loadGrossRevenuePage() {
   const branchId = state.branchId || "";
   const startDate = document.getElementById("startDate")?.value || "";
   const endDate = document.getElementById("endDate")?.value || "";
+
   const cacheKey = JSON.stringify({
     branchId,
     startDate,
@@ -3276,91 +3278,133 @@ async function loadGrossRevenuePage() {
   });
 
   // CACHE FRONTEND
-  if ( state.grossRevenueData && state.grossRevenueFilter === cacheKey
-  ) { const res = state.grossRevenueData;
-    renderGrossRevenue(res.summary || {});
-    renderRevenueTrend(res.trend || []);
-    renderDonut(res.category || []);
-    renderRecentTransactions(res.recentTransactions || []);
-    allTopRevenueData = res.topRevenue || [];
-    topRevenueCurrentPage = 1;
-    renderTopRevenueTable();
-    return;
-  }
-  try {
-	  const res = await getGrossRevenueDataRPC( branchId, startDate, endDate );
-	  // SIMPAN CACHE
-	  state.grossRevenueData = res;
-	  state.grossRevenueFilter = cacheKey;
-	  renderGrossRevenue(res.summary || {});
-	  renderRevenueTrend(res.trend || []);
-	  renderDonut(res.category || []);
-	  renderRecentTransactions(res.recentTransactions || []);
-	  allTopRevenueData = res.topRevenue || [];
-	  topRevenueCurrentPage = 1;
-	  renderTopRevenueTable();
-	}
-catch (err) {
-  console.error("GROSS REVENUE ERROR:", err);
-  showToast(
-    err?.message || "Gagal memuat Gross Revenue",
-    "error"
-  );
-}
-}
+  if (
+    state.grossRevenueData &&
+    state.grossRevenueFilter === cacheKey
+  ) {
+    const res = state.grossRevenueData;
 
-async function applyDateFilter() {
-  const branchId = state.branchId || "";
-  // Owner belum pilih outlet
-  if (!branchId) return;
-  const start = document.getElementById("startDate")?.value;
-  const end = document.getElementById("endDate")?.value;
-  if (!start || !end) return;
-  toggleLoading(true);
-
-  try {
-    // GET GROSS REVENUE DATA
-    const res = await getGrossRevenueDataRPC( branchId, start, end );
-	  
-    // CACHE
-    state.grossRevenueData = res;
-    state.grossRevenueFilter =
-      JSON.stringify({
-        branchId,
-        startDate: start,
-        endDate: end
-      });
-		
     renderGrossRevenue(res.summary || {});
 
-    // CLEAR OLD CHART
-    document .getElementById("grossRevenueDonut")
-      ?.replaceChildren();
-    document .getElementById("revenueTrendContainer")
-      ?.replaceChildren();
-
-    renderRevenueTrend(res.trend || []);
-    renderDonut(res.category || []);
-    renderRecentTransactions(res.recentTransactions || []);
     updateDiscountBar(
       res.summary?.totalDiscount || 0,
       res.summary?.totalRevenue || 0
     );
 
+    renderRevenueTrend(res.trend || []);
+    renderDonut(res.category || []);
+    renderRecentTransactions(res.recentTransactions || []);
+
+    allTopRevenueData = res.topRevenue || [];
+    topRevenueCurrentPage = 1;
+    renderTopRevenueTable();
+
+    return;
+  }
+
+  try {
+    const res = await getGrossRevenueDataRPC(
+      branchId,
+      startDate,
+      endDate
+    );
+
+    // SIMPAN CACHE
+    state.grossRevenueData = res;
+    state.grossRevenueFilter = cacheKey;
+
+    renderGrossRevenue(res.summary || {});
+
+    updateDiscountBar(
+      res.summary?.totalDiscount || 0,
+      res.summary?.totalRevenue || 0
+    );
+
+    renderRevenueTrend(res.trend || []);
+    renderDonut(res.category || []);
+    renderRecentTransactions(res.recentTransactions || []);
+
+    allTopRevenueData = res.topRevenue || [];
+    topRevenueCurrentPage = 1;
+    renderTopRevenueTable();
+
+  } catch (err) {
+    console.error("GROSS REVENUE ERROR:", err);
+    showToast(
+      err?.message || "Gagal memuat Gross Revenue",
+      "error"
+    );
+  }
+}
+
+async function applyDateFilter() {
+  const branchId = state.branchId || "";
+
+  // Owner belum pilih outlet
+  if (!branchId) return;
+
+  const start = document.getElementById("startDate")?.value;
+  const end = document.getElementById("endDate")?.value;
+
+  if (!start || !end) return;
+
+  toggleLoading(true);
+
+  try {
+    // GET GROSS REVENUE DATA
+    const res = await getGrossRevenueDataRPC(
+      branchId,
+      start,
+      end
+    );
+
+    // CACHE
+    state.grossRevenueData = res;
+    state.grossRevenueFilter = JSON.stringify({
+      branchId,
+      startDate: start,
+      endDate: end
+    });
+
+    renderGrossRevenue(res.summary || {});
+
+    // UPDATE DISCOUNT BAR
+    updateDiscountBar(
+      res.summary?.totalDiscount || 0,
+      res.summary?.totalRevenue || 0
+    );
+
+    // CLEAR OLD CHART
+    document.getElementById("grossRevenueDonut")?.replaceChildren();
+    document.getElementById("revenueTrendContainer")?.replaceChildren();
+
+    renderRevenueTrend(res.trend || []);
+    renderDonut(res.category || []);
+    renderRecentTransactions(res.recentTransactions || []);
+
     // TOP PRODUCTS
     allTopRevenueData = res.topRevenue || [];
     topRevenueCurrentPage = 1;
     renderTopRevenueTable();
+
+  } catch (err) {
+    console.error("GROSS REVENUE ERROR:", err);
+    showToast(
+      err?.message || "Gagal memuat Gross Revenue",
+      "error"
+    );
+  } finally {
+    toggleLoading(false);
   }
-	catch (err) {
-	  console.error("GROSS REVENUE ERROR:", err);
-	  showToast(
-	    err?.message || "Gagal memuat Gross Revenue",
-	    "error"
-	  );
-	}
-  finally { toggleLoading(false); }
 }
+
+document.addEventListener("click", function(e) {
+  const btn = e.target.closest("#btnExportGrossRevenuePDF");
+  if (!btn) return;
+
+  exportGrossRevenuePDF();
+});
+
 
 document.addEventListener( "click",
   function(e) {
