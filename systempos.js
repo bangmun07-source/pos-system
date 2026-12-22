@@ -4068,7 +4068,7 @@ function renderRevenueTrend(data) {
   const isUp = changePercent > 0;
   const isDown = changePercent < 0;
   const trendColor = isUp
-    ? "#16a34a"
+    ? "var(--primary)"
     : isDown
       ? "#dc2626"
       : "#64748b";
