@@ -4028,7 +4028,6 @@ function calcGrowth(today, yesterday) {
   return ((today - yesterday) / yesterday) * 100;
 }    
 
-
 function renderRevenueTrend(data) {
   const container = document.getElementById("revenueTrendContainer");
   if (!container) return;
@@ -4041,14 +4040,12 @@ function renderRevenueTrend(data) {
 
   if (!Array.isArray(data) || data.length === 0) {
     container.innerHTML = "<p class='text-xs text-muted'>No data</p>";
-
     if (badge && badgeIcon && badgeValue) {
       badge.style.backgroundColor = "#64748b18";
       badge.style.color = "#64748b";
       badgeIcon.textContent = "trending_flat";
       badgeValue.textContent = "N/A";
     }
-
     return;
   }
 
@@ -4058,39 +4055,29 @@ function renderRevenueTrend(data) {
     revenue: Number(item.revenue) || 0
   }));
 
-  // ==========================================
   // TREND PERCENTAGE: START DATE VS LAST DATE
-  // ==========================================
-
   const firstTotal = points[0].total;
   const lastTotal = points[points.length - 1].total;
 
-  let changePercent = null;
+  let changePercent = 0;
 
-  if (firstTotal !== 0) {
-    changePercent = ((lastTotal - firstTotal) / firstTotal) * 100;
-  } else if (lastTotal === 0) {
-    changePercent = 0;
-  }
+  if (firstTotal === 0 && lastTotal > 0) { changePercent = 100;
+  } else if (firstTotal === 0 && lastTotal === 0) { changePercent = 0;
+  } else { changePercent = ((lastTotal - firstTotal) / firstTotal) * 100; }
 
-  const isUp = changePercent !== null && changePercent > 0;
-  const isDown = changePercent !== null && changePercent < 0;
-
+  const isUp = changePercent > 0;
+  const isDown = changePercent < 0;
   const trendColor = isUp
     ? "#16a34a"
     : isDown
       ? "#dc2626"
       : "#64748b";
-
   const trendIcon = isUp
     ? "trending_up"
     : isDown
       ? "trending_down"
       : "trending_flat";
-
-  const trendText = changePercent === null
-    ? "N/A"
-    : `${changePercent > 0 ? "+" : ""}${changePercent.toFixed(1)}%`;
+  const trendText = `${changePercent > 0 ? "+" : ""}${changePercent.toFixed(1)}%`;
 
   // UPDATE PERCENTAGE CARD
   if (badge && badgeIcon && badgeValue) {
@@ -4101,106 +4088,72 @@ function renderRevenueTrend(data) {
     badgeValue.textContent = trendText;
   }
 
-  // ==========================================
   // CHART CONFIGURATION
-  // ==========================================
-
   const width = Math.max(container.clientWidth, 320);
   const height = 280;
-
   const padding = {
     top: 28,
     right: 18,
     bottom: 38,
     left: 88
   };
-
   const chartWidth = width - padding.left - padding.right;
   const chartHeight = height - padding.top - padding.bottom;
-
   const values = points.map(p => p.total);
   const minData = Math.min(...values);
   const maxData = Math.max(...values);
-
-  const rangePadding =
-    (maxData - minData) * 0.12 ||
-    Math.max(maxData * 0.1, 1);
-
+  const rangePadding = (maxData - minData) * 0.12 || Math.max(maxData * 0.1, 1);
   const minValue = Math.max(0, minData - rangePadding);
   const maxValue = maxData + rangePadding;
   const valueRange = maxValue - minValue || 1;
-
-  const formatCurrency = value =>
-    "Rp" + new Intl.NumberFormat("id-ID").format(value);
-
+  const formatCurrency = value => "Rp" + new Intl.NumberFormat("id-ID").format(value);
   const formatAxis = value =>
     "Rp" + new Intl.NumberFormat("id-ID", {
       notation: "compact",
       maximumFractionDigits: 1
     }).format(value);
-
   const formatDate = value => {
     if (!value || value === "-") return "-";
 
     const date = String(value).slice(0, 10);
-
     if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       const [year, month, day] = date.split("-");
       return `${day}/${month}/${year}`;
     }
-
     return String(value);
   };
-
   const formatShortDate = value => {
     if (!value || value === "-") return "-";
 
     const date = String(value).slice(0, 10);
-
     if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       const [, month, day] = date.split("-");
       return `${day}/${month}`;
     }
-
     return String(value).slice(5, 10);
   };
 
-  const x = index =>
-    padding.left +
-    (points.length === 1
-      ? chartWidth / 2
-      : (index / (points.length - 1)) * chartWidth);
-
-  const y = value =>
-    padding.top +
-    ((maxValue - value) / valueRange) * chartHeight;
+  const x = index => padding.left + (points.length === 1
+		? chartWidth / 2
+		: (index / (points.length - 1)) * chartWidth);
+  const y = value => padding.top + ((maxValue - value) / valueRange) * chartHeight;
 
   points.forEach((point, index) => {
     point.x = x(index);
     point.y = y(point.total);
   });
 
-  // ==========================================
   // LINE & AREA PATH
-  // ==========================================
-
   const linePath = points
-    .map((point, index) =>
-      `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
-    )
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}` )
     .join(" ");
-
   const areaPath =
     `${linePath} ` +
     `L ${points[points.length - 1].x} ${padding.top + chartHeight} ` +
     `L ${points[0].x} ${padding.top + chartHeight} Z`;
 
-  // ==========================================
   // Y AXIS
-  // ==========================================
-
   let gridHTML = "";
-
   for (let i = 0; i <= 4; i++) {
     const value = minValue + (valueRange * i / 4);
     const posY = y(value);
@@ -4226,22 +4179,15 @@ function renderRevenueTrend(data) {
       >${formatAxis(value)}</text>
     `;
   }
-
-  // ==========================================
+	
   // X AXIS
-  // ==========================================
-
   let dateLabels = "";
-
   const labelCount = Math.min(points.length, 5);
-
   for (let i = 0; i < labelCount; i++) {
     const index = labelCount === 1
       ? 0
       : Math.round(i * (points.length - 1) / (labelCount - 1));
-
     const point = points[index];
-
     dateLabels += `
       <text
         x="${point.x}"
@@ -4254,37 +4200,28 @@ function renderRevenueTrend(data) {
     `;
   }
 
-  // ==========================================
   // RENDER CHART
-  // ==========================================
-
   container.innerHTML = `
     <div class="relative w-full h-full select-none">
-
-      <svg
-        id="revenueTrendSvg"
+      <svg id="revenueTrendSvg"
         viewBox="0 0 ${width} ${height}"
         preserveAspectRatio="none"
         class="w-full h-full overflow-visible"
-        style="touch-action:pan-y; cursor:crosshair;"
-      >
+        style="touch-action:pan-y; cursor:crosshair;" >
 
         <defs>
-          <linearGradient
-            id="revenueTrendGradient"
+          <linearGradient id="revenueTrendGradient"
             x1="0"
             y1="0"
             x2="0"
             y2="1"
           >
-            <stop
-              offset="0%"
+            <stop offset="0%"
               stop-color="${trendColor}"
               stop-opacity="0.28"
             />
 
-            <stop
-              offset="100%"
+            <stop offset="100%"
               stop-color="${trendColor}"
               stop-opacity="0.01"
             />
@@ -4294,14 +4231,12 @@ function renderRevenueTrend(data) {
         ${gridHTML}
 
         <!-- AREA -->
-        <path
-          d="${areaPath}"
+        <path d="${areaPath}"
           fill="url(#revenueTrendGradient)"
         />
 
         <!-- LINE -->
-        <path
-          d="${linePath}"
+        <path d="${linePath}"
           fill="none"
           stroke="${trendColor}"
           stroke-width="2.5"
@@ -4314,9 +4249,7 @@ function renderRevenueTrend(data) {
 
         <!-- CROSSHAIR -->
         <g id="revenueTrendCrosshair" style="display:none">
-
-          <line
-            id="revenueTrendVertical"
+          <line id="revenueTrendVertical"
             y1="${padding.top}"
             y2="${padding.top + chartHeight}"
             stroke="var(--on-surface-variant)"
@@ -4324,8 +4257,7 @@ function renderRevenueTrend(data) {
             stroke-dasharray="4 4"
           />
 
-          <line
-            id="revenueTrendHorizontal"
+          <line id="revenueTrendHorizontal"
             x1="${padding.left}"
             x2="${width - padding.right}"
             stroke="var(--on-surface-variant)"
@@ -4333,56 +4265,44 @@ function renderRevenueTrend(data) {
             stroke-dasharray="4 4"
           />
 
-          <circle
-            id="revenueTrendDot"
+          <circle id="revenueTrendDot"
             r="3"
             fill="${trendColor}"
             stroke="${trendColor}"
             stroke-width="2"
           />
-
         </g>
       </svg>
 
       <!-- TOOLTIP -->
-      <div
-        id="revenueTrendTooltip"
+      <div id="revenueTrendTooltip"
         class="hidden absolute z-10 pointer-events-none rounded-md border border-outline-variant bg-background shadow-lg px-3 py-2"
         style="min-width:145px;"
       >
 
-        <div
-          id="revenueTrendTooltipDate"
+        <div id="revenueTrendTooltipDate"
           class="text-[10px] text-muted mb-1"
         ></div>
 
-        <div
-          id="revenueTrendTooltipValue"
+        <div id="revenueTrendTooltipValue"
           class="text-sm font-bold whitespace-nowrap"
           style="color:${trendColor};"
         ></div>
 
-        <div
-          id="revenueTrendTooltipRevenue"
-          class="text-xs text-muted whitespace-nowrap"
-        ></div>
-
+        <div id="revenueTrendTooltipRevenue"
+          class="text-xs text-muted whitespace-nowrap" >
+				</div>
       </div>
     </div>
   `;
 
-  // ==========================================
   // CHART INTERACTION
-  // ==========================================
-
   const svg = container.querySelector("#revenueTrendSvg");
   const tooltip = container.querySelector("#revenueTrendTooltip");
   const crosshair = container.querySelector("#revenueTrendCrosshair");
-
   const vertical = container.querySelector("#revenueTrendVertical");
   const horizontal = container.querySelector("#revenueTrendHorizontal");
   const dot = container.querySelector("#revenueTrendDot");
-
   const tooltipDate = container.querySelector("#revenueTrendTooltipDate");
   const tooltipValue = container.querySelector("#revenueTrendTooltipValue");
   const tooltipRevenue = container.querySelector("#revenueTrendTooltipRevenue");
@@ -4396,14 +4316,8 @@ function renderRevenueTrend(data) {
 
   function showPoint(event) {
     const rect = svg.getBoundingClientRect();
-
-    const mouseX =
-      (event.clientX - rect.left) * (width / rect.width);
-
-    const chartX = Math.max(
-      padding.left,
-      Math.min(width - padding.right, mouseX)
-    );
+    const mouseX = (event.clientX - rect.left) * (width / rect.width);
+    const chartX = Math.max(padding.left, Math.min(width - padding.right, mouseX));
 
     // CARI TITIK TERDEKAT
     let nearest = points[0];
@@ -4427,17 +4341,12 @@ function renderRevenueTrend(data) {
     dot.setAttribute("cy", nearest.y);
 
     crosshair.style.display = "block";
-
+		
     tooltipDate.textContent = formatDate(nearest.date);
-
-    tooltipValue.textContent =
-      "Grand Total: " + formatCurrency(nearest.total);
-
-    tooltipRevenue.textContent =
-      "Revenue: " + formatCurrency(nearest.revenue);
+    tooltipValue.textContent = "Grand Total: " + formatCurrency(nearest.total);
+    tooltipRevenue.textContent = "Revenue: " + formatCurrency(nearest.revenue);
 
     const tooltipWidth = tooltip.offsetWidth || 145;
-
     const tooltipLeft = Math.max(
       4,
       Math.min(
@@ -4448,7 +4357,6 @@ function renderRevenueTrend(data) {
 
     tooltip.style.left = `${tooltipLeft / width * 100}%`;
     tooltip.style.top = "4px";
-
     tooltip.classList.remove("hidden");
   }
 
