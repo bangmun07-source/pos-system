@@ -14763,20 +14763,6 @@ function renderUserPagination() {
       ‹
     </button>
   `;
-  // Number
-  for (let i = 1; i <= totalPages; i++) {
-    html += `
-      <button onclick="changeUserPage(${i})"
-        class="w-8 h-8 rounded-md transition text-xs font-bold
-        ${
-          i === userCurrentPage
-            ? 'text-on-surface'
-            : 'text-muted  hover:bg-outline-variant'}
-        }">
-        ${i}
-      </button>
-    `;
-  }
   // Next
   html += `
     <button onclick="changeUserPage(${userCurrentPage + 1})"
@@ -17136,7 +17122,6 @@ function changeOperationsExpensePage(direction) {
 	renderOperationsExpenseLedger();
 }
 
-
 // OTHER INCOME
 async function loadOtherIncomeDashboard() {
   try {
@@ -17345,7 +17330,7 @@ function renderOtherIncomePagination() {
   wrapper.innerHTML = `
     <button onclick="changeOtherIncomePage(-1)"
       ${otherIncomeCurrentPage <= 1 ? "disabled" : ""}
-      class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+      class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:cursor-not-allowed">
       <span class="material-symbols-outlined text-sm">
         chevron_left
       </span>
@@ -17353,7 +17338,7 @@ function renderOtherIncomePagination() {
 
     <button onclick="changeOtherIncomePage(1)"
       ${otherIncomeCurrentPage >= totalPages ? "disabled" : ""}
-      class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
+      class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors disabled:cursor-not-allowed">
       <span class="material-symbols-outlined text-sm">
         chevron_right
       </span>
