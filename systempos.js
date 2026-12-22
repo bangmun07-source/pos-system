@@ -27941,33 +27941,58 @@ if (liabilitiesEquityContainer) {
 						year: "numeric"
 					})
 					: "-";
-        const amount = toNumber(item.amount);
+        const amount = toNumber(item.outstanding);
+				const totalAmount = toNumber(item.amount);
+				const paid = toNumber(item.paid);
+				return `
+				  <div class="border border-outline-variant rounded-md p-4">
+				    <div class="flex items-start justify-between gap-4">
+				      <div class="min-w-0">
+				        <p class="font-semibold text-sm truncate">
+				          ${supplier}
+				        </p>
 				
-        return `
-          <div class="border border-outline-variant rounded-md p-4">
-            <div class="flex items-start justify-between gap-4">
-              <div class="min-w-0">
-                <p class="font-semibold text-sm truncate">
-                  ${supplier}
-                </p>
-
-                <p class="text-xs text-on-surface-variant mt-1">
-                  ${escapeHTML(date)}
-                </p>
-
-                <p class="text-[10px] uppercase tracking-wider text-red-700 mt-2">
-                  ${status}
-                </p>
-              </div>
-
-              <div class="text-right shrink-0">
-                <p class="font-bold text-sm">
-                  ${formatIDR(amount)}
-                </p>
-              </div>
-            </div>
-          </div>
-        `;
+				        <p class="text-xs text-on-surface-variant mt-1">
+				          ${escapeHTML(date)}
+				        </p>
+				
+				        <p class="text-[10px] uppercase tracking-wider text-red-700 mt-2">
+				          ${status}
+				        </p>
+				      </div>
+				
+				      <div class="text-right shrink-0">
+				        <p class="font-bold text-sm">
+				          ${formatIDR(amount)}
+				        </p>
+				
+				        <p class="text-[10px] text-on-surface-variant mt-1">
+				          Outstanding
+				        </p>
+				      </div>
+				    </div>
+				
+				    <div class="mt-3 pt-3 border-t border-outline-variant grid grid-cols-2 gap-3">
+				      <div>
+				        <p class="text-[10px] text-on-surface-variant">
+				          Purchase Total
+				        </p>
+				        <p class="text-xs font-semibold">
+				          ${formatIDR(totalAmount)}
+				        </p>
+				      </div>
+				
+				      <div>
+				        <p class="text-[10px] text-on-surface-variant">
+				          Already Paid
+				        </p>
+				        <p class="text-xs font-semibold text-emerald-600">
+				          ${formatIDR(paid)}
+				        </p>
+				      </div>
+				    </div>
+				  </div>
+				`;
       }).join("");
     }
   }
