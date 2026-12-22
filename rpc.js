@@ -2569,71 +2569,6 @@ async function updateExpenseAttachmentRPC(data = {}) {
   return result;
 }
 
-async function updateOtherIncomeStatusRPC(refId, status) {
-  const sessionId =
-    localStorage.getItem("pos_session_id");
-  const {
-    data,
-    error
-  } = await supabaseClient.rpc(
-    "update_other_income_status",
-    {
-      p_refid: refId,
-      p_status: status,
-      p_session_id: sessionId
-    }
-  );
-
-  if (error) {
-    throw error;
-  }
-  return data;
-}
-
-async function deleteOtherIncomeRPC(id) {
-  const sessionId =
-    localStorage.getItem("pos_session_id");
-  const {
-    data,
-    error
-  } = await supabaseClient.rpc(
-    "delete_other_income",
-    {
-      p_id: String(id),
-      p_session_id: sessionId
-    }
-  );
-
-  if (error) {
-    throw error;
-  }
-  return data;
-}
-
-async function saveOtherIncomeRPC(data = {}) {
-  const sessionId = localStorage.getItem("pos_session_id");
-  const { data: result, error
-  } = await supabaseClient.rpc(
-    "save_other_income",
-    {
-      p_id: data.id,
-      p_date: data.date,
-      p_ref_id: data.refId,
-      p_description: data.description,
-      p_category: data.category,
-      p_amount: data.amount,
-      p_branch_id: data.branchId,
-      p_notes: data.notes,
-      p_asset_id: data.assetId || null,
-      p_attachment_path: data.attachmentPath || null,
-      p_session_id: sessionId
-    }
-  );
-
-  if (error) { throw error; }
-
-  return result;
-}
 
 async function addExpenseRPC(data = {}) {
   const sessionId =
@@ -2707,26 +2642,6 @@ async function getCategoryBreakdownRPC(f = {}) {
       p_status: status,
       p_category: category,
       p_keyword: f.keyword || ""
-    }
-  );
-
-  if (error) {
-    throw error;
-  }
-  return data || [];
-}
-
-async function getOtherIncomeRPC(branchId) {
-  const sessionId =
-    localStorage.getItem("pos_session_id");
-  const {
-    data,
-    error
-  } = await supabaseClient.rpc(
-    "get_other_income",
-    {
-      p_session_id: sessionId,
-      p_branch_id: branchId || null
     }
   );
 
