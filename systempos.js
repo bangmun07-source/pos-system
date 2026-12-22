@@ -17493,7 +17493,7 @@ async function viewOtherIncome(refId) {
 	otherIncomePaymentHistoryPage = 1;
 	document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
 		<tr>
-			<td colspan="6" class="px-4 py-8 text-center text-muted">
+			<td colspan="7" class="px-4 py-8 text-center text-muted">
 				Loading payment history...
 			</td>
 		</tr>
@@ -17514,7 +17514,7 @@ async function viewOtherIncome(refId) {
 		console.error("Other Income ID tidak ditemukan:", item);
 		document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
 			<tr>
-				<td colspan="5" class="px-4 py-8 text-center text-red-500">
+				<td colspan="7" class="px-4 py-8 text-center text-red-500">
 					Income ID not found
 				</td>
 			</tr>
@@ -17579,7 +17579,7 @@ function renderOtherIncomePaymentHistory() {
 	if (!total) {
 		tbody.innerHTML = `
 			<tr>
-				<td colspan="5" class="px-4 py-8 text-center text-muted">
+				<td colspan="7" class="px-4 py-8 text-center text-muted">
 					No payment history
 				</td>
 			</tr>
@@ -17593,33 +17593,35 @@ function renderOtherIncomePaymentHistory() {
 	const pageData = otherIncomePaymentHistoryData.slice(start, end);
 
 	tbody.innerHTML = pageData.map(payment => `
-		<tr>
-			<td class="px-4 py-3">${formatDate(payment.Payment_Date)}</td>
-			<td class="px-4 py-3 text-right font-medium">${formatRupiah(payment.Amount)}</td>
-			<td class="px-4 py-3">${escapeOtherIncomeHtml(payment.Payment_Method || "-")}</td>
-			<td class="px-4 py-3 text-left"> ${escapeOtherIncomeHtml(payment.createdBy || "-")} </td>
-			<td class="px-4 py-3 text-left max-w-[160px]">
-				${payment.Payment_Proof_Path
-					? `<button type="button"
-						onclick="viewOtherIncomePaymentProof('${escapeOtherIncomeHtml(payment.Payment_ID)}')"
-						class="block w-full truncate text-green-700 hover:underline text-xs"
-						title="${escapeOtherIncomeHtml(payment.Payment_Proof_Name || "Available")}">
-						${escapeOtherIncomeHtml(payment.Payment_Proof_Name || "Available")}
-					</button>`
-					: "-"
-				}
-			</td>
-			<td class="px-4 py-3 text-center">
-				<button type="button"
-					onclick="submitOtherIncomePaymentProof('${escapeOtherIncomeHtml(payment.Payment_ID)}')"
-					class="text-on-surface-variant hover:text-on-surface"
-					title="${payment.Payment_Proof_Path ? "Replace Payment Proof" : "Upload Payment Proof"}">
-					<span class="material-symbols-outlined text-xl">
-						${payment.Payment_Proof_Path ? "edit" : "upload_file"}
-					</span>
-				</button>
-			</td>
-		</tr>
+	  <tr>
+	    <td class="px-4 py-3">${formatDate(payment.Payment_Date)}</td>
+	    <td class="px-4 py-3 text-right font-medium"> ${formatRupiah(payment.Amount)} </td>
+	    <td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Payment_Method || "-")} </td>
+	    <td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Reference_No || "-")} </td>
+	    <td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Created_By || "-")} </td>
+	    <td class="px-4 py-3 text-left max-w-[160px]">
+	      ${payment.Payment_Proof_Path
+	        ? `<button type="button"
+	            onclick="viewOtherIncomePaymentProof('${escapeOtherIncomeHtml(payment.Payment_ID)}')"
+	            class="block w-full truncate text-green-700 hover:underline text-xs"
+	            title="${escapeOtherIncomeHtml(payment.Payment_Proof_Name || "Available")}">
+	            ${escapeOtherIncomeHtml(payment.Payment_Proof_Name || "Available")}
+	          </button>`
+	        : "-"
+	      }
+	    </td>
+	
+	    <td class="px-4 py-3 text-center">
+	      <button type="button"
+	        onclick="submitOtherIncomePaymentProof('${escapeOtherIncomeHtml(payment.Payment_ID)}')"
+	        class="text-on-surface-variant hover:text-on-surface"
+	        title="${payment.Payment_Proof_Path ? "Replace Payment Proof" : "Upload Payment Proof"}">
+	        <span class="material-symbols-outlined text-xl">
+	          ${payment.Payment_Proof_Path ? "edit" : "upload_file"}
+	        </span>
+	      </button>
+	    </td>
+	  </tr>
 	`).join("");
 
 	pagination.innerHTML = `
