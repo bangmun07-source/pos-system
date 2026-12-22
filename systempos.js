@@ -17493,7 +17493,7 @@ async function viewOtherIncome(refId) {
 	otherIncomePaymentHistoryPage = 1;
 	document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
 		<tr>
-			<td colspan="5" class="px-4 py-8 text-center text-muted">
+			<td colspan="6" class="px-4 py-8 text-center text-muted">
 				Loading payment history...
 			</td>
 		</tr>
@@ -17534,7 +17534,7 @@ async function viewOtherIncome(refId) {
 		console.error("Get Other Income Payments Error:", paymentError);
 		document.getElementById("otherIncomePaymentHistoryBody").innerHTML = `
 			<tr>
-				<td colspan="5" class="px-4 py-8 text-center text-red-500">
+				<td colspan="6" class="px-4 py-8 text-center text-red-500">
 					Failed to load payment history
 				</td>
 			</tr>
