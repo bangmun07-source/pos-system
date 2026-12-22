@@ -17444,7 +17444,6 @@ let otherIncomePaymentHistoryData = [];
 let otherIncomePaymentHistoryPage = 1;
 const otherIncomePaymentHistoryRowsPerPage = 10;
 
-
 async function viewOtherIncome(refId) {
 	const item = filteredOtherIncomeData.find(x => x.refId === refId);
 	if (!item) { showToast("Data tidak ditemukan", "error"); return; }
@@ -17459,6 +17458,7 @@ async function viewOtherIncome(refId) {
 	document.getElementById("otherIncomeDetailDate").textContent = formatDate(item.date);
 	document.getElementById("otherIncomeDetailNotes").textContent = item.notes || "-";
 	document.getElementById("otherIncomeDetailStatus").innerHTML = renderOtherIncomeStatus(item.status);
+	document.getElementById("otherIncomeDetailCreatedBy").textContent = item.createdBy || "-";
 
 	// INCOME SUMMARY
 	const totalIncome = Number(item.amount || 0);
@@ -18776,7 +18776,6 @@ async function loadOtherIncomeAssets() {
   }
 }
 
-
 async function submitOtherIncome() {
   const now = new Date();
   const id = "OI-" + now.getTime() + "-" + Math.floor(Math.random() * 10000);
@@ -18808,32 +18807,44 @@ async function submitOtherIncome() {
   };
 
   try {
-    const res = await saveOtherIncomeRPC(data);
-    if (res && res.success === false) {
-      throw new Error(
-        res.message || "Gagal menyimpan Other Income"
-      );
-    }
-
-    document.getElementById("addNewOtherIncomeWrapper")?.remove();
-
-    state.expenseDashboardData = null;
-    state.expenseDashboardFilter = null;
-    state.cashFlowData = null;
-    state.cashFlowFilter = null;
-    state.accountingReportsData = null;
-    state.accountingReportsFilter = null;
-
-    await loadExpenseDashboard();
-
-    showToast("Other Income berhasil disimpan", "success");
-
-  } catch (err) {
-    showToast(
-      err?.message || "Gagal menyimpan Other Income",
-      "error"
-    );
-  }
+	  const sessionId = localStorage.getItem("pos_session_id");
+	  const { data: res, error } = await supabaseClient.rpc(
+	    "save_other_income",
+	    {
+	      p_id: data.id,
+	      p_date: data.date,
+	      p_ref_id: data.refId,
+	      p_description: data.description,
+	      p_category: data.category,
+	      p_amount: data.amount,
+	      p_branch_id: data.branchId,
+	      p_notes: data.notes,
+	      p_asset_id: data.assetId || null,
+	      p_attachment_path: data.attachmentPath || null,
+	      p_session_id: sessionId
+	    }
+	  );
+	
+	  if (error) throw error;
+	  if (res !== true) { throw new Error("Gagal menyimpan Other Income"); }
+	
+	  document.getElementById("addNewOtherIncomeWrapper")?.remove();
+	  state.expenseDashboardData = null;
+	  state.expenseDashboardFilter = null;
+	  state.cashFlowData = null;
+	  state.cashFlowFilter = null;
+	  state.accountingReportsData = null;
+	  state.accountingReportsFilter = null;
+	
+	  await loadExpenseDashboard();
+	
+	  showToast("Other Income berhasil disimpan", "success");
+	
+	} catch (err) {
+	  showToast(
+	    err?.message || "Gagal menyimpan Other Income",
+	    "error"
+	  );
 }
 
 document.addEventListener("click", function (e) {
@@ -22518,7 +22529,6 @@ function showCashFlowPopup(event, type, label, amount) {
   document.getElementById("cash-flow-popup")?.remove();
 
   const bar = event.currentTarget;
-
   const popup = document.createElement("div");
   popup.id = "cash-flow-popup";
   popup.className = `
