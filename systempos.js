@@ -18845,6 +18845,7 @@ async function submitOtherIncome() {
 	    err?.message || "Gagal menyimpan Other Income",
 	    "error"
 	  );
+	}
 }
 
 document.addEventListener("click", function (e) {
