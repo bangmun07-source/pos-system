@@ -17594,10 +17594,10 @@ function renderOtherIncomePaymentHistory() {
 
 	tbody.innerHTML = pageData.map(payment => `
 	  <tr>
+			<td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Payment_ID || "-")} </td>
 	    <td class="px-4 py-3">${formatDate(payment.Payment_Date)}</td>
 	    <td class="px-4 py-3 text-right font-medium"> ${formatRupiah(payment.Amount)} </td>
 	    <td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Payment_Method || "-")} </td>
-	    <td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Payment_ID || "-")} </td>
 	    <td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Created_By || "-")} </td>
 	    <td class="px-4 py-3 text-left max-w-[160px]">
 	      ${payment.Payment_Proof_Path
