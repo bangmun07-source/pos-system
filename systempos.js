@@ -16129,10 +16129,10 @@ async function loadExpensePaymentHistory(expense) {
 
 		historyBody.innerHTML = payments.map(payment => `
 			<tr>
+				<td class="px-4 py-3">${payment.Ref_ID || "-"}</td>
 				<td class="px-4 py-3">${formatDate(payment.Tanggal)}</td>
 				<td class="px-4 py-3 text-right font-medium"> ${formatCurrency(payment.Amount)} </td>
 				<td class="px-4 py-3">${payment.Payment_Method || "-"}</td>
-				<td class="px-4 py-3">${payment.Ref_ID || "-"}</td>
 				<td class="px-4 py-3 max-w-[160px]">
 				  ${ payment.Payment_Proof_Path
 				    ? `<button type="button"
