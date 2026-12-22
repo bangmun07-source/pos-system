@@ -17597,7 +17597,8 @@ function renderOtherIncomePaymentHistory() {
 			<td class="px-4 py-3">${formatDate(payment.Payment_Date)}</td>
 			<td class="px-4 py-3 text-right font-medium">${formatRupiah(payment.Amount)}</td>
 			<td class="px-4 py-3">${escapeOtherIncomeHtml(payment.Payment_Method || "-")}</td>
-			<td class="px-4 py-3 max-w-[160px]">
+			<td class="px-4 py-3 text-left"> ${escapeOtherIncomeHtml(payment.createdBy || "-")} </td>
+			<td class="px-4 py-3 text-left max-w-[160px]">
 				${payment.Payment_Proof_Path
 					? `<button type="button"
 						onclick="viewOtherIncomePaymentProof('${escapeOtherIncomeHtml(payment.Payment_ID)}')"
@@ -17632,7 +17633,7 @@ function renderOtherIncomePaymentHistory() {
 				class="w-8 h-8 flex items-center justify-center rounded-md border border-outline-variant disabled:opacity-40">
 				<span class="material-symbols-outlined text-lg">chevron_left</span>
 			</button>
-			<span class="text-xs text-muted">Page ${otherIncomePaymentHistoryPage} of ${totalPages}</span>
+		
 			<button type="button"
 				onclick="changeOtherIncomePaymentHistoryPage(1)"
 				${otherIncomePaymentHistoryPage >= totalPages ? "disabled" : ""}
