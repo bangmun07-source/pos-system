@@ -17597,7 +17597,7 @@ function renderOtherIncomePaymentHistory() {
 	    <td class="px-4 py-3">${formatDate(payment.Payment_Date)}</td>
 	    <td class="px-4 py-3 text-right font-medium"> ${formatRupiah(payment.Amount)} </td>
 	    <td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Payment_Method || "-")} </td>
-	    <td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Reference_No || "-")} </td>
+	    <td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Other_Income_ID || "-")} </td>
 	    <td class="px-4 py-3"> ${escapeOtherIncomeHtml(payment.Created_By || "-")} </td>
 	    <td class="px-4 py-3 text-left max-w-[160px]">
 	      ${payment.Payment_Proof_Path
