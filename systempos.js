@@ -16073,7 +16073,7 @@ async function showExpenseReceipt(index) {
 	if (historyBody) {
 		historyBody.innerHTML = `
 			<tr>
-				<td colspan="6" class="px-4 py-8 text-center text-muted">
+				<td colspan="7" class="px-4 py-8 text-center text-muted">
 					Loading payment history...
 				</td>
 			</tr>
@@ -16119,7 +16119,7 @@ async function loadExpensePaymentHistory(expense) {
 		if (!payments.length) {
 			historyBody.innerHTML = `
 				<tr>
-					<td colspan="6" class="px-4 py-8 text-center text-muted">
+					<td colspan="7" class="px-4 py-8 text-center text-muted">
 						No payment history
 					</td>
 				</tr>
@@ -16133,6 +16133,7 @@ async function loadExpensePaymentHistory(expense) {
 				<td class="px-4 py-3">${formatDate(payment.Tanggal)}</td>
 				<td class="px-4 py-3 text-right font-medium"> ${formatCurrency(payment.Amount)} </td>
 				<td class="px-4 py-3">${payment.Payment_Method || "-"}</td>
+				<td class="px-4 py-3">${escapeHtml(payment.Created_By || "-")}</td>
 				<td class="px-4 py-3 max-w-[160px]">
 				  ${ payment.Payment_Proof_Path
 				    ? `<button type="button"
@@ -16162,7 +16163,7 @@ async function loadExpensePaymentHistory(expense) {
 
 		historyBody.innerHTML = `
 			<tr>
-				<td colspan="6" class="px-4 py-8 text-center text-red-600">
+				<td colspan="7" class="px-4 py-8 text-center text-red-600">
 					Failed to load payment history
 				</td>
 			</tr>
