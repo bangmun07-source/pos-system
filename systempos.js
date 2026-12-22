@@ -4028,36 +4028,111 @@ function calcGrowth(today, yesterday) {
   return ((today - yesterday) / yesterday) * 100;
 }    
 
+
 function renderRevenueTrend(data) {
   const container = document.getElementById("revenueTrendContainer");
   if (!container) return;
 
   container.innerHTML = "";
-  if (!Array.isArray(data) || data.length === 0) { container.innerHTML = "<p class='text-xs text-muted'>No data</p>"; return; }
 
-	const points = data.map(item => ({
-	  date: item.date || "-",
-	  total: Number(item.total) || 0,
-	  revenue: Number(item.revenue) || 0
-	}));
+  const badge = document.getElementById("revenueTrendChangeBadge");
+  const badgeIcon = document.getElementById("revenueTrendChangeIcon");
+  const badgeValue = document.getElementById("revenueTrendChangeValue");
+
+  if (!Array.isArray(data) || data.length === 0) {
+    container.innerHTML = "<p class='text-xs text-muted'>No data</p>";
+
+    if (badge && badgeIcon && badgeValue) {
+      badge.style.backgroundColor = "#64748b18";
+      badge.style.color = "#64748b";
+      badgeIcon.textContent = "trending_flat";
+      badgeValue.textContent = "N/A";
+    }
+
+    return;
+  }
+
+  const points = data.map(item => ({
+    date: item.date || "-",
+    total: Number(item.total) || 0,
+    revenue: Number(item.revenue) || 0
+  }));
+
+  // ==========================================
+  // TREND PERCENTAGE: START DATE VS LAST DATE
+  // ==========================================
+
+  const firstTotal = points[0].total;
+  const lastTotal = points[points.length - 1].total;
+
+  let changePercent = null;
+
+  if (firstTotal !== 0) {
+    changePercent = ((lastTotal - firstTotal) / firstTotal) * 100;
+  } else if (lastTotal === 0) {
+    changePercent = 0;
+  }
+
+  const isUp = changePercent !== null && changePercent > 0;
+  const isDown = changePercent !== null && changePercent < 0;
+
+  const trendColor = isUp
+    ? "#16a34a"
+    : isDown
+      ? "#dc2626"
+      : "#64748b";
+
+  const trendIcon = isUp
+    ? "trending_up"
+    : isDown
+      ? "trending_down"
+      : "trending_flat";
+
+  const trendText = changePercent === null
+    ? "N/A"
+    : `${changePercent > 0 ? "+" : ""}${changePercent.toFixed(1)}%`;
+
+  // UPDATE PERCENTAGE CARD
+  if (badge && badgeIcon && badgeValue) {
+    badge.style.backgroundColor = `${trendColor}18`;
+    badge.style.color = trendColor;
+
+    badgeIcon.textContent = trendIcon;
+    badgeValue.textContent = trendText;
+  }
+
+  // ==========================================
+  // CHART CONFIGURATION
+  // ==========================================
+
   const width = Math.max(container.clientWidth, 320);
   const height = 280;
+
   const padding = {
     top: 28,
     right: 18,
     bottom: 38,
     left: 88
   };
+
   const chartWidth = width - padding.left - padding.right;
   const chartHeight = height - padding.top - padding.bottom;
+
   const values = points.map(p => p.total);
   const minData = Math.min(...values);
   const maxData = Math.max(...values);
-  const rangePadding = (maxData - minData) * 0.12 || Math.max(maxData * 0.1, 1);
+
+  const rangePadding =
+    (maxData - minData) * 0.12 ||
+    Math.max(maxData * 0.1, 1);
+
   const minValue = Math.max(0, minData - rangePadding);
   const maxValue = maxData + rangePadding;
   const valueRange = maxValue - minValue || 1;
-  const formatCurrency = value => "Rp" + new Intl.NumberFormat("id-ID").format(value);
+
+  const formatCurrency = value =>
+    "Rp" + new Intl.NumberFormat("id-ID").format(value);
+
   const formatAxis = value =>
     "Rp" + new Intl.NumberFormat("id-ID", {
       notation: "compact",
@@ -4068,168 +4143,249 @@ function renderRevenueTrend(data) {
     if (!value || value === "-") return "-";
 
     const date = String(value).slice(0, 10);
+
     if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       const [year, month, day] = date.split("-");
       return `${day}/${month}/${year}`;
     }
+
     return String(value);
   };
+
   const formatShortDate = value => {
     if (!value || value === "-") return "-";
+
     const date = String(value).slice(0, 10);
+
     if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       const [, month, day] = date.split("-");
       return `${day}/${month}`;
     }
+
     return String(value).slice(5, 10);
   };
 
-  const x = index => padding.left + (points.length === 1
-		? chartWidth / 2
-		: (index / (points.length - 1)) * chartWidth);
-  const y = value => padding.top + ((maxValue - value) / valueRange) * chartHeight;
+  const x = index =>
+    padding.left +
+    (points.length === 1
+      ? chartWidth / 2
+      : (index / (points.length - 1)) * chartWidth);
+
+  const y = value =>
+    padding.top +
+    ((maxValue - value) / valueRange) * chartHeight;
 
   points.forEach((point, index) => {
     point.x = x(index);
     point.y = y(point.total);
   });
+
+  // ==========================================
+  // LINE & AREA PATH
+  // ==========================================
+
   const linePath = points
-    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}` )
+    .map((point, index) =>
+      `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
+    )
     .join(" ");
+
   const areaPath =
     `${linePath} ` +
     `L ${points[points.length - 1].x} ${padding.top + chartHeight} ` +
     `L ${points[0].x} ${padding.top + chartHeight} Z`;
 
-	// Y AXIS
-	let gridHTML = "";
-	for (let i = 0; i <= 4; i++) {
-		const value = minValue + (valueRange * i / 4);
-		const posY = y(value);
-	
-		gridHTML += `
-			<line x1="${padding.left}"
-				y1="${posY}"
-				x2="${width - padding.right}"
-				y2="${posY}"
-				stroke="var(--outline-variant)"
-				opacity="1"
-				stroke-dasharray="2 3" />
-			<text x="${padding.left - 10}"
-				y="${posY + 4}"
-				text-anchor="end"
-				fill="var(--on-surface-variant)"
-				opacity="0.65"
-				font-size="11"
-			>${formatAxis(value)}</text>
-		`;
-	}
-	
-	// X AXIS
-	let dateLabels = "";
-	const labelCount = Math.min(points.length, 5);
-	
-	for (let i = 0; i < labelCount; i++) {
-		const index = labelCount === 1
-			? 0
-			: Math.round(i * (points.length - 1) / (labelCount - 1));
-		const point = points[index];
-	
-		dateLabels += `
-			<text x="${point.x}"
-				y="${height - 10}"
-				text-anchor="middle"
-				fill="var(--on-surface-variant)"
-				opacity="0.65"
-				font-size="10"
-			>${formatShortDate(point.date)}</text>
-		`;
-	}
+  // ==========================================
+  // Y AXIS
+  // ==========================================
+
+  let gridHTML = "";
+
+  for (let i = 0; i <= 4; i++) {
+    const value = minValue + (valueRange * i / 4);
+    const posY = y(value);
+
+    gridHTML += `
+      <line
+        x1="${padding.left}"
+        y1="${posY}"
+        x2="${width - padding.right}"
+        y2="${posY}"
+        stroke="var(--outline-variant)"
+        opacity="1"
+        stroke-dasharray="2 3"
+      />
+
+      <text
+        x="${padding.left - 10}"
+        y="${posY + 4}"
+        text-anchor="end"
+        fill="var(--on-surface-variant)"
+        opacity="0.65"
+        font-size="11"
+      >${formatAxis(value)}</text>
+    `;
+  }
+
+  // ==========================================
+  // X AXIS
+  // ==========================================
+
+  let dateLabels = "";
+
+  const labelCount = Math.min(points.length, 5);
+
+  for (let i = 0; i < labelCount; i++) {
+    const index = labelCount === 1
+      ? 0
+      : Math.round(i * (points.length - 1) / (labelCount - 1));
+
+    const point = points[index];
+
+    dateLabels += `
+      <text
+        x="${point.x}"
+        y="${height - 10}"
+        text-anchor="middle"
+        fill="var(--on-surface-variant)"
+        opacity="0.65"
+        font-size="10"
+      >${formatShortDate(point.date)}</text>
+    `;
+  }
+
+  // ==========================================
+  // RENDER CHART
+  // ==========================================
 
   container.innerHTML = `
     <div class="relative w-full h-full select-none">
-      <svg id="revenueTrendSvg"
+
+      <svg
+        id="revenueTrendSvg"
         viewBox="0 0 ${width} ${height}"
         preserveAspectRatio="none"
         class="w-full h-full overflow-visible"
-        style="touch-action:pan-y; cursor:crosshair;" >
+        style="touch-action:pan-y; cursor:crosshair;"
+      >
+
         <defs>
-				  <linearGradient
-				    id="revenueTrendGradient"
-				    x1="0"
-				    y1="0"
-				    x2="0"
-				    y2="1"
-				  >
-				    <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.28"/>
-				    <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.01"/>
-				  </linearGradient>
-				</defs>
-				
-				${gridHTML}
-				
-				<path d="${areaPath}"
-				  fill="url(#revenueTrendGradient)" />
-				
-				<path d="${linePath}"
-				  fill="none"
-				  stroke="var(--primary)"
-				  stroke-width="2.5"
-				  stroke-linecap="round"
-				  stroke-linejoin="round"
-				  vector-effect="non-scaling-stroke" />
-				
-				${dateLabels}
-				
-				<g id="revenueTrendCrosshair" style="display:none">
-				  <line id="revenueTrendVertical"
-				    y1="${padding.top}"
-				    y2="${padding.top + chartHeight}"
-				    stroke="var(--on-surface-variant)"
-				    stroke-width="1"
-				    stroke-dasharray="4 4" />
-				
-				  <line id="revenueTrendHorizontal"
-				    x1="${padding.left}"
-				    x2="${width - padding.right}"
-				    stroke="var(--on-surface-variant)"
-				    stroke-width="1"
-				    stroke-dasharray="4 4" />
-				
-				  <circle id="revenueTrendDot"
-				    r="3"
-				    fill="var(--primary)"
-				    stroke-width="2"
-				  />
-				</g>
+          <linearGradient
+            id="revenueTrendGradient"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <stop
+              offset="0%"
+              stop-color="${trendColor}"
+              stop-opacity="0.28"
+            />
+
+            <stop
+              offset="100%"
+              stop-color="${trendColor}"
+              stop-opacity="0.01"
+            />
+          </linearGradient>
+        </defs>
+
+        ${gridHTML}
+
+        <!-- AREA -->
+        <path
+          d="${areaPath}"
+          fill="url(#revenueTrendGradient)"
+        />
+
+        <!-- LINE -->
+        <path
+          d="${linePath}"
+          fill="none"
+          stroke="${trendColor}"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          vector-effect="non-scaling-stroke"
+        />
+
+        ${dateLabels}
+
+        <!-- CROSSHAIR -->
+        <g id="revenueTrendCrosshair" style="display:none">
+
+          <line
+            id="revenueTrendVertical"
+            y1="${padding.top}"
+            y2="${padding.top + chartHeight}"
+            stroke="var(--on-surface-variant)"
+            stroke-width="1"
+            stroke-dasharray="4 4"
+          />
+
+          <line
+            id="revenueTrendHorizontal"
+            x1="${padding.left}"
+            x2="${width - padding.right}"
+            stroke="var(--on-surface-variant)"
+            stroke-width="1"
+            stroke-dasharray="4 4"
+          />
+
+          <circle
+            id="revenueTrendDot"
+            r="3"
+            fill="${trendColor}"
+            stroke="${trendColor}"
+            stroke-width="2"
+          />
+
+        </g>
       </svg>
 
-      <div id="revenueTrendTooltip"
+      <!-- TOOLTIP -->
+      <div
+        id="revenueTrendTooltip"
         class="hidden absolute z-10 pointer-events-none rounded-md border border-outline-variant bg-background shadow-lg px-3 py-2"
-        style="min-width:145px;" >
-        <div id="revenueTrendTooltipDate"
-          class="text-[10px] text-muted mb-1" >
-				</div>
+        style="min-width:145px;"
+      >
 
-        <div id="revenueTrendTooltipValue"
-          class="text-sm font-bold text-primary whitespace-nowrap" >
-				</div>
-				<div id="revenueTrendTooltipRevenue"
-				  class="text-xs text-muted whitespace-nowrap">
-				</div>
+        <div
+          id="revenueTrendTooltipDate"
+          class="text-[10px] text-muted mb-1"
+        ></div>
+
+        <div
+          id="revenueTrendTooltipValue"
+          class="text-sm font-bold whitespace-nowrap"
+          style="color:${trendColor};"
+        ></div>
+
+        <div
+          id="revenueTrendTooltipRevenue"
+          class="text-xs text-muted whitespace-nowrap"
+        ></div>
+
       </div>
     </div>
   `;
 
+  // ==========================================
+  // CHART INTERACTION
+  // ==========================================
+
   const svg = container.querySelector("#revenueTrendSvg");
   const tooltip = container.querySelector("#revenueTrendTooltip");
   const crosshair = container.querySelector("#revenueTrendCrosshair");
+
   const vertical = container.querySelector("#revenueTrendVertical");
   const horizontal = container.querySelector("#revenueTrendHorizontal");
   const dot = container.querySelector("#revenueTrendDot");
+
   const tooltipDate = container.querySelector("#revenueTrendTooltipDate");
   const tooltipValue = container.querySelector("#revenueTrendTooltipValue");
-	const tooltipRevenue = container.querySelector("#revenueTrendTooltipRevenue");
+  const tooltipRevenue = container.querySelector("#revenueTrendTooltipRevenue");
 
   let dragging = false;
 
@@ -4240,18 +4396,23 @@ function renderRevenueTrend(data) {
 
   function showPoint(event) {
     const rect = svg.getBoundingClientRect();
-    const mouseX = (event.clientX - rect.left) * (width / rect.width);
+
+    const mouseX =
+      (event.clientX - rect.left) * (width / rect.width);
+
     const chartX = Math.max(
       padding.left,
       Math.min(width - padding.right, mouseX)
     );
 
-    // Cari titik tanggal terdekat
+    // CARI TITIK TERDEKAT
     let nearest = points[0];
 
     for (const point of points) {
-      if (Math.abs(point.x - chartX) <
-          Math.abs(nearest.x - chartX)) {
+      if (
+        Math.abs(point.x - chartX) <
+        Math.abs(nearest.x - chartX)
+      ) {
         nearest = point;
       }
     }
@@ -4268,10 +4429,15 @@ function renderRevenueTrend(data) {
     crosshair.style.display = "block";
 
     tooltipDate.textContent = formatDate(nearest.date);
-    tooltipValue.textContent = formatCurrency(nearest.total);
-		tooltipRevenue.textContent = "Revenue: " + formatCurrency(nearest.revenue);
-		
+
+    tooltipValue.textContent =
+      "Grand Total: " + formatCurrency(nearest.total);
+
+    tooltipRevenue.textContent =
+      "Revenue: " + formatCurrency(nearest.revenue);
+
     const tooltipWidth = tooltip.offsetWidth || 145;
+
     const tooltipLeft = Math.max(
       4,
       Math.min(
@@ -4282,25 +4448,30 @@ function renderRevenueTrend(data) {
 
     tooltip.style.left = `${tooltipLeft / width * 100}%`;
     tooltip.style.top = "4px";
+
     tooltip.classList.remove("hidden");
   }
-  // MOUSE: cukup masuk dan geser, tanpa klik
+
+  // MOUSE: HOVER TANPA KLIK
   svg.addEventListener("pointerenter", event => {
     if (event.pointerType === "mouse") {
       showPoint(event);
     }
   });
+
   svg.addEventListener("pointermove", event => {
     if (event.pointerType === "mouse" || dragging) {
       showPoint(event);
     }
   });
+
   svg.addEventListener("pointerleave", event => {
     if (event.pointerType === "mouse" && !dragging) {
       hideTooltip();
     }
   });
-  // TOUCH: sentuh lalu geser
+
+  // TOUCH: SENTUH DAN GESER
   svg.addEventListener("pointerdown", event => {
     if (event.pointerType !== "mouse") {
       dragging = true;
@@ -4308,12 +4479,14 @@ function renderRevenueTrend(data) {
       showPoint(event);
     }
   });
+
   svg.addEventListener("pointerup", event => {
     if (event.pointerType !== "mouse") {
       dragging = false;
       hideTooltip();
     }
   });
+
   svg.addEventListener("pointercancel", () => {
     dragging = false;
     hideTooltip();
