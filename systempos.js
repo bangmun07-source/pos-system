@@ -18086,30 +18086,33 @@ async function saveOtherIncomeStatus() {
   if (!status) { showToast( "Status tidak dipilih", "warning" ); return; }
 
   try {
-    const res =
-      await updateOtherIncomeStatusRPC(
-        selectedOtherIncome.refId,
-        status
-      );
+  const sessionId = localStorage.getItem("pos_session_id");
+  const { data: res, error } = await supabaseClient.rpc(
+    "update_other_income_status",
+    {
+      p_refid: selectedOtherIncome.refId,
+      p_status: status,
+      p_session_id: sessionId
+    }
+  );
 
-    if ( res && res.success === false
-    ) { throw new Error(  res.message || "Gagal mengubah status" ); }
+  if (error) throw error;
+  if (res && res.success === false) { throw new Error(res.message || "Gagal mengubah status"); }
 
-    showToast( "Status berhasil diubah", "success" );
+  showToast("Status berhasil diubah", "success");
 
-    // CLEAR CASH FLOW CACHE
-    state.cashFlowData = null;
-    state.cashFlowFilter = null;
-    closeOtherIncomeStatusModal();
-    state.expenseDashboardData = null;
-    state.expenseDashboardFilter = null;
-		state.accountingReportsData = null;
-		state.accountingReportsFilter = null;
-    await loadExpenseDashboard();
-  }
-  catch (err) {
-    showToast( err.message || "Gagal mengubah status", "error" );
-  }
+  // CLEAR CASH FLOW CACHE
+  state.cashFlowData = null;
+  state.cashFlowFilter = null;
+  closeOtherIncomeStatusModal();
+  state.expenseDashboardData = null;
+  state.expenseDashboardFilter = null;
+  state.accountingReportsData = null;
+  state.accountingReportsFilter = null;
+
+  await loadExpenseDashboard();
+} catch (err) {
+  showToast(err.message || "Gagal mengubah status", "error");
 }
 
 function changeOtherIncomePage(direction) {
