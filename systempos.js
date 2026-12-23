@@ -10028,9 +10028,9 @@ function renderUsageLog(data) {
           </span>
         </td>
         <td class="py-4 px-4 text-muted font-mono text-sm"> ${escapeUsageHTML(log.notes || "-")} </td>
-        <td class="py-4 px-4 text-sm text-foreground"> ${escapeUsageHTML(createdBy)} </td>
         <td class="py-4 px-4 text-right font-bold ${qtyColor}"> ${qtyText} </td>
         <td class="py-4 px-4 text-right font-medium text-foreground"> ${escapeUsageHTML(log.after)} </td>
+				<td class="py-4 px-4 text-sm text-foreground"> ${escapeUsageHTML(createdBy)} </td>
       </tr>
     `;
   });
@@ -10039,7 +10039,6 @@ function renderUsageLog(data) {
 // PAGINATION
 function renderUsagePagination(totalEntries, totalPages) {
   const infoEl = document.getElementById("usageLogPaginationInfo");
-  const pageEl = document.getElementById("usageLogPageInfo");
   const prevBtn = document.getElementById("usageLogPrevPage");
   const nextBtn = document.getElementById("usageLogNextPage");
 
