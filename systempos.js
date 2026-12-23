@@ -8028,7 +8028,7 @@ async function loadIngredientPurchases(branchId, start = null, end = null) {
   if (!tbody) return;
   tbody.innerHTML = `
     <tr>
-      <td colspan="9" class="text-center text-muted py-6">
+      <td colspan="8" class="text-center text-muted py-6">
         Loading...
       </td>
     </tr>
@@ -8058,7 +8058,7 @@ async function loadIngredientPurchases(branchId, start = null, end = null) {
   } catch (error) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="9" class="text-center text-error py-6">
+        <td colspan="8" class="text-center text-error py-6">
           Failed to load purchase data
         </td>
       </tr>
@@ -8100,7 +8100,7 @@ function renderIngredientPurchases(purchases) {
   if (!purchases.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="9" class="text-center text-muted py-6">
+        <td colspan="8" class="text-center text-muted py-6">
           No purchase data
         </td>
       </tr>
@@ -8118,7 +8118,6 @@ function renderIngredientPurchases(purchases) {
         <td class="px-5 py-4 text-sm whitespace-nowrap"> ${escapeHtml(purchase.Ingredient || "-")} </td>
         <td class="px-5 py-4 text-sm"> ${Number(purchase.Qty || 0).toLocaleString("id-ID")} </td>
         <td class="px-5 py-4 text-sm font-semibold whitespace-nowrap"> Rp ${Number(purchase.Total_Price || 0).toLocaleString("id-ID")} </td>
-        <td class="px-5 py-4 text-sm text-center"> ${escapeHtml(purchase.Payment_Method || "-")} </td>
         <td class="px-5 py-4 text-sm text-center"> ${renderPurchaseStatus(status)} </td>
         <td class="px-5 py-4 text-right">
           <button onclick="openPurchaseAction('${escapeHtml(purchase.ID)}')"
