@@ -7796,25 +7796,6 @@ function openTable(mejaId) {
   loadBilling(mejaId);
 }
 
-function updateStockPreview() {
-  const qty = Number(document.getElementById("stockQty")?.value) || 0;
-  const price = Number(document.getElementById("purchasePrice")?.value.replace(/\D/g,'')) || 0;
-  const costEl = document.getElementById("totalCostPreview");
-  if (costEl) {
-    costEl.innerText = "Rp " + price.toLocaleString("id-ID");
-  }
-  const current = window.currentIngredientStock || 0;
-  const stockEl = document.getElementById("newStockPreview");
-  if (stockEl) {
-    stockEl.innerText = (current + qty).toLocaleString("id-ID") + "g,ml,pcs";
-  }
-}
-
-document.addEventListener("input", function(e) {
-  if (e.target.id === "stockQty" || e.target.id === "purchasePrice") {
-    updateStockPreview();
-  }
-});
 
 function openAddTableModal() {
   const template = document.getElementById("addTableModalTemplate");
@@ -7859,11 +7840,41 @@ async function saveNewTable() {
 // ==================================
 // INVENTORY
 // ==================================	
+function updateStockPreview() {
+  const modal = document.querySelector(".stock-modal");
+  if (!modal) return;
+
+  const qty = Number(modal.querySelector("#stockQty")?.value) || 0;
+  const priceValue = modal.querySelector("#purchasePrice")?.value || "";
+  const price = Number(priceValue.replace(/\D/g, "")) || 0;
+  const costEl = modal.querySelector("#totalCostPreview");
+  if (costEl) { costEl.innerText = "Rp " + price.toLocaleString("id-ID"); }
+
+  const current = Number(window.currentIngredientStock) || 0;
+  const stockEl = modal.querySelector("#newStockPreview");
+  const ingredientName = modal.querySelector("#ingredientName")?.value;
+  const ingredient = state.stockInIngredients?.find(item => String(item.name) === String(ingredientName));
+  const unit = ingredient?.unit || "";
+
+  if (stockEl) {
+    stockEl.innerText = (current + qty).toLocaleString("id-ID") + (unit ? ` ${unit}` : "");
+  }
+}
+
+document.addEventListener("input", function(e) {
+  if (e.target.id === "stockQty" || e.target.id === "purchasePrice") {
+    updateStockPreview();
+  }
+});
+
+document.addEventListener("change", function(e) {
+  if (e.target.id === "ingredientName") {
+    updateStockPreview();
+  }
+});
 
 async function loadInventoryPage(branchId) {
-  if (
-    state.inventoryData &&
-    state.inventoryBranchId === branchId
+  if ( state.inventoryData && state.inventoryBranchId === branchId
   ) { renderInventoryPage( state.inventoryData ); return; }
 
   try {
@@ -7966,8 +7977,7 @@ async function loadIngredients(branchId) {
   const cacheKey = `ingredients_${branchId}`;
 
   // CACHE
-  if ( state.ingredients && state.ingredientsCacheKey === cacheKey ) {
-    renderIngredients( state.ingredients ); return; }
+  if ( state.ingredients && state.ingredientsCacheKey === cacheKey ) { renderIngredients( state.ingredients ); return; }
 
   try {
     const sessionId = localStorage.getItem("pos_session_id");
@@ -8164,23 +8174,6 @@ function renderPurchasePagination(totalPages) {
 	      ‹
 	    </button>
 	  `;
-
-  for (
-    let i = 1;
-    i <= totalPages;
-    i++
-  ) {
-    html += `
-      <button onclick="changePurchasePage(${i})"
-        class="px-3 py-1 text-xs ${
-          i === purchaseCurrentPage
-            ? "bg-surface-container-high font-bold"
-            : ""
-        }">
-        ${i}
-      </button>
-    `;
-  }
   // Next
   html += `
     <button onclick="changePurchasePage(${purchaseCurrentPage + 1})"
@@ -8388,12 +8381,8 @@ function openInventoryPage() {
 }
 
 async function loadSuppliers() {
-  if (
-    state.supplierData &&
-    state.supplierBranchId === state.branchId
-  ) {
-    allSupplierData =
-      state.supplierData;
+  if ( state.supplierData && state.supplierBranchId === state.branchId
+  ) { allSupplierData = state.supplierData;
     renderSuppliers();
     return;
   }
@@ -8469,41 +8458,21 @@ function renderSuppliers() {
               ? "bg-background/10"
               : ""
           } hover:bg-outline-variant transition-colors group">
-
             <!-- SUPPLIER NAME -->
             <td class="px-5 py-4 whitespace-nowrap">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-md bg-outline-variant flex items-center justify-center text-on-surface font-bold">
                   ${initials}
                 </div>
-
                 <span class="font-bold text-sm">
                   ${item.name || "-"}
                 </span>
               </div>
             </td>
-
-            <!-- CATEGORY -->
-            <td class="px-5 py-4 text-sm text-muted">
-              ${item.category || "-"}
-            </td>
-
-            <!-- CONTACT -->
-            <td class="px-5 py-4 text-sm font-medium">
-              ${item.contact || "-"}
-            </td>
-
-            <!-- PHONE -->
-            <td class="px-5 py-4 text-sm text-muted">
-              ${item.phone || "-"}
-            </td>
-
-            <!-- TOTAL SPEND -->
-            <td class="px-5 py-4 whitespace-nowrap text-sm font-semibold">
-              Rp ${totalSpend.toLocaleString("id-ID")}
-            </td>
-
-            <!-- HUTANG -->
+            <td class="px-5 py-4 text-sm text-muted"> ${item.category || "-"} </td>
+            <td class="px-5 py-4 text-sm font-medium"> ${item.contact || "-"} </td>
+            <td class="px-5 py-4 text-sm text-muted"> ${item.phone || "-"} </td>
+            <td class="px-5 py-4 whitespace-nowrap text-sm font-semibold"> Rp ${totalSpend.toLocaleString("id-ID")} </td>
             <td class="px-5 py-4 whitespace-nowrap text-sm font-semibold ${
               totalDebt > 0
                 ? "text-red-800"
@@ -8511,7 +8480,6 @@ function renderSuppliers() {
             }">
               Rp ${totalDebt.toLocaleString("id-ID")}
             </td>
-
             <!-- STATUS -->
             <td class="px-5 py-4 text-center">
               ${ isActive
@@ -8527,7 +8495,6 @@ function renderSuppliers() {
                 `
               }
             </td>
-
             <!-- ACTIONS -->
             <td class="px-5 py-4 text-right">
               <div class="flex items-center justify-end gap-1" >
@@ -8548,10 +8515,7 @@ function renderSuppliers() {
 	
 let currentSupplierData = null;
 function openEditSupplierModal(supplierId) {
-  const supplier =
-    allSupplierData.find(
-      x => String(x.id) === String(supplierId)
-    );
+  const supplier = allSupplierData.find(x => String(x.id) === String(supplierId));
 
   if (!supplier) return;
   currentSupplierData = supplier;
@@ -8619,8 +8583,8 @@ async function saveeditSupplier() {
           p_contact: payload.contactPerson,
           p_phone: payload.phone,
           p_status: payload.status
-              ? "Active"
-              : "INACTIVE",
+						? "Active"
+						: "INACTIVE",
           p_notes: payload.notes,
 					p_session_id: sessionId
         }
@@ -8679,19 +8643,6 @@ function renderSupplierPagination() {
         </span>
       </button>
   `;
-
-  for (let i = 1; i <= totalPages; i++) {
-    html += `
-      <button onclick="changeSupplierPage(${i})"
-        class=" w-8 h-8 rounded-md text-xs font-bold transition-colors
-          ${supplierCurrentPage === i
-            ? "text-on-surface"
-            : "text-on-surface-variant hover:bg-outline-variant"}">
-        ${i}
-      </button>
-    `;
-  }
-
   html += `
       <button onclick="changeSupplierPage(${supplierCurrentPage + 1})"
         ${supplierCurrentPage === totalPages ? "disabled" : ""}
@@ -8780,25 +8731,12 @@ function renderRecipes() {
   const paginatedData = filteredData.slice(start, end);
   tbody.innerHTML = paginatedData.map((item, index) => {
     return `
-    <tr class="
-      ${index % 2 === 0 ? 'bg-background/10' : ''}
-      hover:bg-outline-variant transition-colors ">
-
-      <td class="px-5 py-4 font-bold whitespace-nowrap">
-        ${item.productName || item.Product_Name || item.Nama_Produk || item.name || "-"}
-      </td>
-      <td class="px-5 py-4 text-sm text-on-surface-variant">
-        ${item.ingredientsLabel || item.ingredients?.map(i => `${i.name} (${i.qty})`).join(", ")}
-      </td>
-      <td class="px-5 py-4 whitespace-nowrap">
-        Rp ${(item.cost || 0).toLocaleString("id-ID")}
-      </td>
-      <td class="px-5 py-4 whitespace-nowrap">
-        Rp ${(item.selling || 0).toLocaleString("id-ID")}
-      </td>
-      <td class="px-5 py-4 whitespace-nowrap">
-        Rp ${(item.net || 0).toLocaleString("id-ID")}
-      </td>
+    <tr class=" ${index % 2 === 0 ? 'bg-background/10' : ''} hover:bg-outline-variant transition-colors ">
+      <td class="px-5 py-4 font-bold whitespace-nowrap"> ${item.productName || item.Product_Name || item.Nama_Produk || item.name || "-"} </td>
+      <td class="px-5 py-4 text-sm text-on-surface-variant"> ${item.ingredientsLabel || item.ingredients?.map(i => `${i.name} (${i.qty})`).join(", ")} </td>
+      <td class="px-5 py-4 whitespace-nowrap"> Rp ${(item.cost || 0).toLocaleString("id-ID")} </td>
+      <td class="px-5 py-4 whitespace-nowrap"> Rp ${(item.selling || 0).toLocaleString("id-ID")} </td>
+      <td class="px-5 py-4 whitespace-nowrap"> Rp ${(item.net || 0).toLocaleString("id-ID")} </td>
       <td class="text-center">
         <div class="flex flex-col items-center gap-1">
           <span class="text-xs font-bold">
@@ -8859,9 +8797,7 @@ async function openRecipeModal(recipeId) {
     `${margin.toFixed(1)}
     <span class="text-xl ml-0.5"> % </span>`;
   document.getElementById( "recipeProfitValue" ).innerText = "Rp " + (item.net - item.cost).toLocaleString("id-ID");
-
   // PRICE HISTORY
-
   try {
 		const sessionId = localStorage.getItem("pos_session_id");
     const { data, error
@@ -8999,18 +8935,10 @@ function renderRecipePriceHistory(data) {
   }
   tbody.innerHTML = data.map(row => `
     <tr class="hover:bg-outline-variant">
-      <td class="px-6 py-4">
-        ${row.date}
-      </td>
-      <td class="px-6 py-4">
-        Rp ${row.oldNet.toLocaleString("id-ID")}
-      </td>
-      <td class="px-6 py-4 text-on-surface font-bold">
-        Rp ${row.newNet.toLocaleString("id-ID")}
-      </td>
-      <td class="px-6 py-4">
-        ${row.updatedBy}
-      </td>
+      <td class="px-6 py-4"> ${row.date} </td>
+      <td class="px-6 py-4"> Rp ${row.oldNet.toLocaleString("id-ID")} </td>
+      <td class="px-6 py-4 text-on-surface font-bold"> Rp ${row.newNet.toLocaleString("id-ID")} </td>
+      <td class="px-6 py-4"> ${row.updatedBy} </td>
     </tr>
   `).join("");
 }
@@ -9562,18 +9490,6 @@ function renderRecipePagination() {
       </span>
     </button>
   `;
-  // PAGE NUMBER
-  for (let i = 1; i <= totalPages; i++) {
-    buttons += `
-      <button onclick="changeRecipePage(${i})"
-        class="w-8 h-8 rounded-md text-xs font-bold transition-colors
-          ${recipeCurrentPage === i
-            ? 'text-on-surface'
-            : 'text-muted  hover:bg-outline-variant'}">
-        ${i}
-      </button>
-    `;
-  }
   // RIGHT
   buttons += `
     <button onclick="changeRecipePage(${recipeCurrentPage + 1})"
@@ -9631,10 +9547,7 @@ function renderIngredients(data) {
     const isLow = item.qty <= item.min;
 
     return `
-      <tr class="
-        ${index % 2 === 0 ? 'bg-background/10' : ''}
-        hover:bg-outline-variant transition-colors group">
-
+      <tr class=" ${index % 2 === 0 ? 'bg-background/10' : ''} hover:bg-outline-variant transition-colors group">
         <!-- INGREDIENT -->
         <td class="px-5 py-4">
           <div class="flex items-center gap-3">
@@ -9644,33 +9557,11 @@ function renderIngredients(data) {
             <span class="font-bold text-sm whitespace-nowrap">${item.name}</span>
           </div>
         </td>
-
-        <!-- VALUE -->
-        <td class="px-5 py-4 text-sm font-medium whitespace-nowrap">
-          ${formatIDR(value)}
-        </td>
-
-        <!-- QTY -->
-        <td class="px-5 py-4 font-headline font-bold text-lg ${isLow ? 'text-error' : 'text-on-surface'}">
-          ${item.qty}
-        </td>
-
-        <!-- UNIT -->
-        <td class="px-5 py-4 text-sm text-muted">
-          ${item.unit}
-        </td>
-
-        <!-- MIN -->
-        <td class="px-5 py-4 text-sm text-muted">
-          ${item.min}
-        </td>
-
-        <!-- COST -->
-        <td class="px-5 py-4 text-sm font-medium whitespace-nowrap">
-          ${formatIDR(item.costPerUnit)}
-        </td>
-
-        <!-- STATUS -->
+        <td class="px-5 py-4 text-sm font-medium whitespace-nowrap"> ${formatIDR(value)} </td> 
+        <td class="px-5 py-4 font-headline font-bold text-lg ${isLow ? 'text-error' : 'text-on-surface'}"> ${item.qty} </td> 
+        <td class="px-5 py-4 text-sm text-muted"> ${item.unit} </td> 
+        <td class="px-5 py-4 text-sm text-muted"> ${item.min} </td>
+        <td class="px-5 py-4 text-sm font-medium whitespace-nowrap"> ${formatIDR(item.costPerUnit)} </td>
         <td class="px-5 py-4 text-center">
           ${ isCritical
 						? `<span class="px-3 py-1 bg-red-600/20 text-red-700 text-[10px] font-black rounded-md uppercase">Critical</span>`
@@ -9679,7 +9570,6 @@ function renderIngredients(data) {
 							: `<span class="px-3 py-1 bg-green-600/20 text-green-700 text-[10px] font-black rounded-md uppercase">Optimal</span>`
           }
         </td>
-
         <!-- ACTION -->
         <td class="px-5 py-4 text-right flex items-center justify-end gap-1">
           <button onclick='openIngredientModal(${JSON.stringify(itemWithBranch)})' class="p-2 hover:text-on-surface text-on-surface-variant">
@@ -10066,26 +9956,17 @@ function renderUsageLog(data) {
       <tr class="hover:bg-outline-variant transition-colors">
         <td class="py-5 px-6">
           <div class="flex flex-col">
-            <span class="text-on-surface font-medium">
-              ${date}
-            </span>
-
-            <span class="text-xs text-on-surface-variant opacity-60">
-              ${time}
-            </span>
+            <span class="text-on-surface font-medium"> ${date} </span>
+            <span class="text-xs text-on-surface-variant opacity-60"> ${time} </span>
           </div>
         </td>
-		
         <td class="py-5 px-6">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-outline-variant text-xs font-semibold ${badgeColor}">
             <span class="w-1.5 h-1.5 rounded-md bg-current"></span>
             ${badgeName}
           </span>
         </td>
-
-        <td class="py-5 px-6 text-on-surface-variant font-mono text-sm">
-          ${log.notes || "-"}
-        </td>
+        <td class="py-5 px-6 text-on-surface-variant font-mono text-sm"> ${log.notes || "-"} </td>
         <td class="py-5 px-6 text-right font-display font-bold ${qtyColor}"> ${qtyText} </td>
         <td class="py-5 px-6 text-right font-display font-medium text-on-surface"> ${log.after} </td>
       </tr>
@@ -10095,9 +9976,7 @@ function renderUsageLog(data) {
 
 function closeUsageLogModal() {
   document
-    .getElementById(
-      "inventoryUsageLogWrapper"
-    )
+    .getElementById( "inventoryUsageLogWrapper" )
     ?.remove();
 }
 
@@ -10118,21 +9997,9 @@ function renderInventoryPagination() {
           chevron_left
         </span>
       </button>
-  `;
+  	`;
 
-  for (let i = 1; i <= totalPages; i++) {
-    html += `
-      <button onclick="changeInventoryPage(${i})"
-        class="w-8 h-8 rounded-md text-xs font-bold transition-colors
-          ${inventoryCurrentPage === i
-            ? "text-on-surface"
-            : "text-muted hover:bg-outline-variant"}">
-        ${i}
-      </button>
-    `;
-  }
-
-  html += `
+  	html += `
       <button onclick="changeInventoryPage(${inventoryCurrentPage + 1})"
         ${inventoryCurrentPage === totalPages ? "disabled" : ""}
         class="p-2 rounded-md
@@ -10215,55 +10082,28 @@ function showToast(msg, type = "success") {
   toast.textContent = msg;
   container.appendChild(toast);
   setTimeout(() => {
-
-    toast.classList.add(
-      "opacity-0"
-    );
-    setTimeout(()=>{
-      toast.remove();
-    },300);
+    toast.classList.add( "opacity-0" );
+    setTimeout(()=>{ toast.remove(); ,300);
   },3000);
 }	
 
 async function saveRecipe() {
-  const productId =
-    document.getElementById(
-      "recipeProductSelect"
-    ).value;
+  const productId = document.getElementById( "recipeProductSelect" ).value;
 
   if (!productId) {
-    alert(
-      "Pilih produk dulu"
-    );
+    alert( "Pilih produk dulu" );
     return;
   }
 
   const ingredients = [];
   document
-    .querySelectorAll(
-      ".ingredient-row"
-    )
+    .querySelectorAll( ".ingredient-row" )
     .forEach(row => {
-      const ingredientId =
-        row.querySelector(
-          ".ingredient-select"
-        ).value;
-
-      const qty =
-        row.querySelector(
-          ".ingredient-qty"
-        ).value;
-
-      const unit =
-        row.querySelector(
-          ".ingredient-unit"
-        ).value;
-      if (
-        ingredientId &&
-        qty
-      ) {
-
-        ingredients.push({
+      const ingredientId = row.querySelector( ".ingredient-select" ).value;
+      const qty = row.querySelector( ".ingredient-qty" ).value;
+      const unit = row.querySelector( ".ingredient-unit" ).value;
+      if ( ingredientId && qty
+      ) { ingredients.push({
           ingredientId,
           qty: Number(qty),
           unit
@@ -10272,9 +10112,7 @@ async function saveRecipe() {
     });
 
   if (!ingredients.length) {
-    alert(
-      "Tambahkan ingredient dulu"
-    );
+    alert( "Tambahkan ingredient dulu" );
     return;
   }
 
@@ -10285,12 +10123,8 @@ async function saveRecipe() {
   };
 
   try {
-
-    const sessionId =
-      localStorage.getItem("pos_session_id");
-    const {
-      data,
-      error
+    const sessionId = localStorage.getItem("pos_session_id");
+    const { data, error
     } = await supabaseClient.rpc(
       "save_recipe",
       {
@@ -10299,9 +10133,8 @@ async function saveRecipe() {
       }
     );
 
-    if (error) {
-      throw error;
-    }
+    if (error) { throw error; }
+		
     state.inventoryData = null;
     state.inventoryBranchId = null;
     state.recipeData = null;
@@ -10309,9 +10142,7 @@ async function saveRecipe() {
     state.recipes = null;
     await loadInventoryPage(state.branchId);
     await loadRecipes();
-    alert(
-      "Recipe berhasil disimpan"
-    );
+    alert( "Recipe berhasil disimpan" );
   }
   catch (err) {
     alert(
@@ -10322,26 +10153,14 @@ async function saveRecipe() {
 }
 	
 async function loadIngredientsByBranch(branchId) {
-  const modal =
-    document.querySelector(
-      ".stock-modal"
-    );
-
+  const modal = document.querySelector( ".stock-modal" );
   if (!modal) return;
-  const select =
-    modal.querySelector(
-      "#ingredientName"
-    );
-
+	
+  const select = modal.querySelector( "#ingredientName" );
   if (!select) return;
-
   // CACHE
-  if (
-    state.ingredientSelectData &&
-    state.ingredientSelectBranchId ===
-      branchId
-  ) {
-    renderIngredientOptions(select, state.ingredientSelectData);
+  if ( state.ingredientSelectData && state.ingredientSelectBranchId === branchId
+  ) { renderIngredientOptions(select, state.ingredientSelectData);
     return;
   }
 
@@ -10349,12 +10168,8 @@ async function loadIngredientsByBranch(branchId) {
     `<option>Loading...</option>`;
 
   try {
-
-    const sessionId =
-      localStorage.getItem("pos_session_id");
-    const {
-      data,
-      error
+    const sessionId = localStorage.getItem("pos_session_id");
+    const { data, error
     } = await supabaseClient.rpc(
       "get_ingredients",
       {
@@ -10363,9 +10178,7 @@ async function loadIngredientsByBranch(branchId) {
       }
     );
 
-    if (error) {
-      throw error;
-    }
+    if (error) { throw error; }
 
     const ingredients = data || [];
     // CACHE
@@ -10430,28 +10243,20 @@ function onSelectRecipeProduct(e) {
 async function loadRecipeItems(recipeId) {
   if (!recipeId) return;
   // CACHE
-  if (
-    state.recipeItemsData &&
-    state.recipeItemsRecipeId ===
-      recipeId
-  ) {
-    currentIngredients =
-      state.recipeItemsData.map(i => ({
-        ingredientId: i.ingredientId,
-        qty: i.qty,
-        unit: i.unit
-      }));
+  if ( state.recipeItemsData && state.recipeItemsRecipeId === recipeId
+  ) { currentIngredients =
+		state.recipeItemsData.map(i => ({
+			ingredientId: i.ingredientId,
+			qty: i.qty,
+			unit: i.unit
+		}));
     renderRecipeBuilder(currentIngredients);
     return;
   }
 
   try {
-
-    const sessionId =
-      localStorage.getItem("pos_session_id");
-    const {
-      data,
-      error
+    const sessionId = localStorage.getItem("pos_session_id");
+    const { data, error
     } = await supabaseClient.rpc(
       "get_recipe_items",
       {
@@ -10460,9 +10265,7 @@ async function loadRecipeItems(recipeId) {
       }
     );
 
-    if (error) {
-      throw error;
-    }
+    if (error) { throw error; }
     const items = data || [];
 
     // CACHE
@@ -10550,8 +10353,6 @@ function renderRecipeBuilder(data = []) {
     container.appendChild(row);
   });
 }
-
-
 
 function renderRecipeProducts(recipes) {
   const select =
@@ -10646,9 +10447,7 @@ function updateIngredient(index, value) {
 }
 	
 function removeIngredient(index) {
-  if (!Array.isArray(currentIngredients)) {
-    currentIngredients = [];
-  }
+  if (!Array.isArray(currentIngredients)) { currentIngredients = []; }
   currentIngredients.splice(index, 1);
   renderRecipeBuilder(currentIngredients); 
 }
@@ -10656,21 +10455,11 @@ function removeIngredient(index) {
 async function saveRecipeConfig() {
   if (!selectedRecipeId) return;
   try {
-		const sessionId =
-      localStorage.getItem("pos_session_id");
-    // PRODUCT ID
-    const productId =
-      currentRecipeData?.productId ||
-      allRecipesData.find(
-        x =>
-          String(x.id) ===
-          String(selectedRecipeId)
-      )?.productId;
+		const sessionId = localStorage.getItem("pos_session_id");
+    const productId = currentRecipeData?.productId || allRecipesData.find(x => String(x.id) === String(selectedRecipeId))?.productId;
 
     if (!productId) {
-      throw new Error(
-        "Product ID recipe tidak ditemukan."
-      );
+      throw new Error( "Product ID recipe tidak ditemukan." );
     }
 	
     // PAYLOAD
@@ -10686,9 +10475,7 @@ async function saveRecipeConfig() {
     };
 
     // SUPABASE RPC
-    const {
-      data,
-      error
+    const { data, error
     } = await supabaseClient.rpc(
       "save_recipe",
       {
@@ -10730,7 +10517,6 @@ async function saveRecipeConfig() {
 window.loadIngredientSummary = async function(name) {
   if (!name) return;
   const branchId = document.getElementById( "branchSelect" )?.value || state.branchId;
-
   if (!branchId) return;
 
   try {
@@ -10746,35 +10532,14 @@ window.loadIngredientSummary = async function(name) {
     );
 
     if (error) { throw error; }
-
     // RESULT
     const res = data || {};
-    const totalCost =
-      Number(
-        res.totalCost ??
-        res.total_cost ??
-        0
-      );
-
-    const totalQty =
-      Number(
-        res.totalQty ??
-        res.total_qty ??
-        0
-      );
-
-    // RENDER
+    const totalCost = Number( res.totalCost ?? res.total_cost ?? 0 );
+    const totalQty = Number( res.totalQty ?? res.total_qty ?? 0 );
     const costEl = document.getElementById( "totalCostPreview" );
     const stockEl = document.getElementById( "newStockPreview" );
-
-    if (costEl) {
-      costEl.innerText =
-        "Rp " +
-        totalCost.toLocaleString(
-          "id-ID"
-        );
-    }
-
+		
+    if (costEl) { costEl.innerText = "Rp " + totalCost.toLocaleString( "id-ID" ); }
     if (stockEl) { stockEl.innerText = totalQty.toLocaleString( "id-ID" ); }
   }
   catch (err) { }
@@ -10793,14 +10558,15 @@ window.openStockInModal = function () {
   document.body.style.overflow = "hidden";
   loadStockInData();
   const dateInput = document.getElementById("arrivalDate");
-  if (dateInput) {
-    const today = new Date();
-    dateInput.value = today.toLocaleDateString("id-ID", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric"
-    });
-  }
+	if (dateInput) {
+	  const today = new Date();
+	  dateInput.value = new Intl.DateTimeFormat("sv-SE", {
+	    timeZone: "Asia/Jakarta",
+	    year: "numeric",
+	    month: "2-digit",
+	    day: "2-digit"
+	  }).format(today);
+	}
 };	
 
 function renderStockInIngredientOptions(select, data){
@@ -10814,8 +10580,11 @@ function renderStockInIngredientOptions(select, data){
 }
 
 function renderSupplierOptions(select, data) {
-  select.innerHTML = "";
-  data.forEach(item => {
+  select.innerHTML = ` <option value="">Select Supplier</option> `;
+
+  const activeSuppliers = data.filter(item => String(item.status || "").trim().toUpperCase() === "ACTIVE");
+
+  activeSuppliers.forEach(item => {
     const opt = document.createElement("option");
     opt.value = item.name;
     opt.textContent = item.name;
@@ -10825,10 +10594,7 @@ function renderSupplierOptions(select, data) {
 }
 
 window.loadStockInData = async function () {
-  const modal =
-    document.querySelector(
-      ".stock-modal"
-    );
+  const modal = document.querySelector( ".stock-modal" );
   if (!modal) return;
   // BRANCH + INGREDIENT
   const branchId = state.branchId;
@@ -10870,22 +10636,13 @@ async function loadStockInIngredients( modal, branchId ) {
 
   const select = modal.querySelector( "#ingredientName" );
   if (!select) return;
-
   // CACHE
-  if (
-    state.stockInIngredients &&
-    state.stockInIngredientsBranchId ===
-      branchId
-  ) {
-    renderStockInIngredientOptions(
-      select,
-      state.stockInIngredients
-    );
+  if ( state.stockInIngredients && state.stockInIngredientsBranchId === branchId
+  ) { renderStockInIngredientOptions( select, state.stockInIngredients );
     return;
   }
 
   select.innerHTML = `<option>Loading...</option>`;
-
   try {
     const sessionId = localStorage.getItem("pos_session_id");
     const { data, error
@@ -10897,9 +10654,7 @@ async function loadStockInIngredients( modal, branchId ) {
       }
     );
 
-    if (error) {
-      throw error;
-    }
+    if (error) { throw error; }
 
     const ingredients =data || [];
     // CACHE
@@ -10909,12 +10664,8 @@ async function loadStockInIngredients( modal, branchId ) {
     // RENDER
     renderStockInIngredientOptions(select, ingredients);
     // LOAD SUMMARY
-    const first =
-      ingredients[0]?.name;
-    if (first) {
-      loadIngredientSummary(
-        first
-      );
+    const first = ingredients[0]?.name;
+    if (first) { loadIngredientSummary( first );
     }
   }
   catch (err) {
@@ -10939,7 +10690,6 @@ window.saveStockIn = async function () {
 		?.options[ supplierSelect.selectedIndex ]
 		?.dataset.id || null;
   const note = modal.querySelector( "textarea" )?.value;
-  const paymentMethod = modal.querySelector( "#purchasePaymentMethod" )?.value || "CASH";
   const status = modal.querySelector("#purchasePaymentStatus")?.value || "DRAFT";
   const branchSelect = modal.querySelector( "#branchSelect" );
   const branchId = state.branchId;
@@ -10962,10 +10712,7 @@ window.saveStockIn = async function () {
       }
     )
     .format(new Date())
-    .replace(
-      " ",
-      "T"
-    );
+    .replace( " ", "T" );
 
   try {
     const totalPrice = Number(price) || 0;
@@ -10984,13 +10731,12 @@ window.saveStockIn = async function () {
         p_note: note || "",
         p_branch_id: branchId,
         p_outlet: outletName || "",
-        p_payment_method: paymentMethod || "CASH",
         p_status: status || "DRAFT"
       }
     );
 
     if (error) { throw error; }
-
+		
     // CLEAR CACHE
     state.inventoryData = null;
     state.inventoryBranchId = null;
@@ -11012,7 +10758,7 @@ window.saveStockIn = async function () {
   } catch (error) {
     const err = error?.message || error?.details || "";
     let message = "Gagal menyimpan purchase";
-    if ( rr.includes( "Saldo Cash tidak mencukupi" ) ) { message = "Saldo Cash tidak mencukupi"; }
+    if ( err.includes( "Saldo Cash tidak mencukupi" ) ) { message = "Saldo Cash tidak mencukupi"; }
     else if ( err.includes( "Saldo Bank tidak mencukupi" ) ) { message = "Saldo Bank tidak mencukupi"; }
     else { message = err || "Gagal menyimpan purchase"; }
     alert(message);
@@ -11034,11 +10780,8 @@ document.addEventListener("change", function(e) {
 
 async function loadBranchDropdown() {
   try {
-    const sessionId =
-      localStorage.getItem("pos_session_id");
-    const {
-      data,
-      error
+    const sessionId = localStorage.getItem("pos_session_id");
+    const { data, error
     } = await supabaseClient.rpc(
       "get_expense_branches",
 			{
@@ -11046,9 +10789,7 @@ async function loadBranchDropdown() {
 			}
     );
 
-    if (error) {
-      throw error;
-    }
+    if (error) { throw error; }
 
     const branches = data || [];
     const materialSelect = document.getElementById( "material_branch" );
@@ -11093,11 +10834,7 @@ async function loadBranchDropdown() {
     }
   }
   catch (err) {
-    showToast(
-      err?.message ||
-      "Gagal memuat branch.",
-      "error"
-    );
+    showToast( err?.message || "Gagal memuat branch.", "error" );
   }
 }
 
