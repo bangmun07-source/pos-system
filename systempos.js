@@ -9937,11 +9937,28 @@ function renderUsageSummary(data, currentStock) {
 
   if (!currentStockEl || !totalOutEl || !avgDailyEl) return;
 
+  // TOTAL STOCK OUT
   const totalOut = data
     .filter(r => String(r.action).toUpperCase() === "OUT")
     .reduce((sum, r) => sum + Math.abs(Number(r.qtyChange) || 0), 0);
-  const uniqueDays = new Set(data.map(r => String(r.timestamp || "").substring(0, 10)) .filter(Boolean)).size || 1;
+  // DATE FILTER
+  const startDate = document.getElementById("usageStartDate")?.value;
+  const endDate = document.getElementById("usageEndDate")?.value;
+  // CALCULATE DAYS
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  const uniqueDays = startDate && endDate
+    ? Math.max(1, Math.round(
+        (Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()) -
+         Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) /
+        (24 * 60 * 60 * 1000)
+      ) + 1)
+    : 1;
+
+  // AVERAGE DAILY DEDUCTION
   const avgDaily = totalOut / uniqueDays;
+
+  // REMAINING SUPPLY
   const remainingDays = avgDaily > 0
     ? currentStock / avgDaily
     : 0;
