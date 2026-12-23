@@ -3910,7 +3910,6 @@
 </template>
 
 <!-- INVENTORY --> 
-
 <template id="inventoryPage" >
 	<aside id="sidebar"
 	  class="fixed left-0 top-20 bottom-0 z-50 w-16 hover:w-72 bg-background border-r border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden transition-[width] duration-200 ease-out group">
@@ -4666,7 +4665,6 @@
 
 
 <!-- POPPUP Material INVENTORY -->
-
 <template id="ingredientinventoryModal">
 	<div class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-background backdrop-blur-md">
 	  <div onclick="event.stopPropagation()"
@@ -4780,182 +4778,176 @@
 <!-- POPUP ADJUST STOCK INVENTORY -->
 
 <template id="inventoryModal">
-<div class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-background backdrop-blur-md">
-  <div class="bg-background w-full max-w-xl rounded-md overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-    <!-- HEADER -->
-    <div class="p-8 pb-4">
-      <div class="flex justify-between items-start mb-6">
-        <h2 id="adjustItemName"
-            class="font-headline text-2xl font-extrabold text-on-surface">
-          Adjust Stock Level
-        </h2>
-
-        <div class="bg-outline-variant px-4 py-2 rounded-md flex items-center gap-2">
-          <span class="material-symbols-outlined text-on-surface text-sm">inventory</span>
-          <span class="uppercase text-[10px] font-bold text-on-surface">
-            CURRENT STOCK:
-            <span id="adjustCurrentStock" class="text-on-surface-variant"></span>
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <!-- CONTENT -->
-    <div class="px-8 py-6 space-y-8">
-      <!-- TYPE -->
-      <div>
-        <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
-          Adjustment Type
-        </label>
-
-        <div class="mt-2 flex p-1 rounded-md bg-background border border-outline-variant">
-          <button id="btnAdd"
-            class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
-            Add (+)
-          </button>
-
-          <button id="btnSubtract"
-            class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
-            Subtract (-)
-          </button>
-
-          <button id="btnSet"
-            class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
-            Set New (=)
-          </button>
-        </div>
-      </div>
-
-      <!-- INPUT + RESULT -->
-      <div class="grid grid-cols-2 gap-6">
-        <div>
-          <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
-            Adjustment Quantity
-          </label>
-
-          <input id="modalQty"
-            type="number"
-            class="mt-2 w-full bg-background p-4 rounded-md text-2xl font-bold text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary/30"
-            value="0">
-        </div>
-
-        <div>
-          <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
-            Projected New Level
-          </label>
-
-          <div class="mt-2 h-full bg-background rounded-md flex items-center justify-between px-4 border border-outline-variant">
-            <span class="material-symbols-outlined text-on-surface">trending_up</span>
-            <p id="projectedStock" class="text-on-surface font-bold text-xl">
-              450
-            </p>
-          </div>
-        </div>
-      </div>
-      <!-- REASON -->
-      <div>
-        <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
-          Reason for Adjustment
-        </label>
-
-        <textarea id="modalReason"
-          rows="2"
-          class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary/30"
-          placeholder="e.g., Waste, Recount, Spillage..."></textarea>
-      </div>
-    </div>
-
-    <!-- ACTION -->
-    <div class="p-8 flex gap-4 bg-background border border-outline-variant">
-      <button onclick="closeAdjustStockModal()"
-        class="flex-1 py-3 rounded-md text-on-surface-variant hover:text-on-surface">
-        Cancel
-      </button>
-
-      <button onclick="submitAdjust()"
-        class="flex-[2] py-3 rounded-md bottom-theme font-headline font-bold uppercase tracking-[0.20em] text-foreground">
-        Confirm Adjustment
-      </button>
-    </div>
-  </div>
-</div>
-</template>
-
-
-<!-- POPUP MIN THRESHOLD INVENTORY -->
-
-<template id="inventorythersholdModal">
-<div class="fixed inset-0 z-[9999] flex items-center justify-center p-6">
-  <div class="absolute inset-0 bg-background backdrop-blur-md"></div>
-	  <div class="relative w-full max-w-[540px]">
-	    <div class="bg-background rounded-md overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-
-	      <!-- HEADER -->
-	      <div class="flex items-center justify-between px-6 py-5 border border-outline-variant">
-	        <div class="flex items-center gap-3">
-	          <span <span class="main-icon-box material-symbols-outlined text-3xl"
-		            style="font-variation-settings:'FILL' 1;">inventory_2</span>
-	          <h1 class="text-lg font-bold text-on-surface">
-	            Minimum Threshold
-	          </h1>
-	        </div>
+	<div class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-background backdrop-blur-md">
+	  <div class="bg-background w-full max-w-xl rounded-md overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+	    <!-- HEADER -->
+	    <div class="p-8 pb-4">
+	      <div class="flex justify-between items-start mb-6">
+	        <h2 id="adjustItemName"
+	            class="font-headline text-2xl font-extrabold text-on-surface">
+	          Adjust Stock Level
+	        </h2>
 	
-	        <button onclick="closeThresholdModal()"
-	          class="text-on-surface-variant hover:text-on-surface">
-	          ✕
-	        </button>
+	        <div class="bg-outline-variant px-4 py-2 rounded-md flex items-center gap-2">
+	          <span class="material-symbols-outlined text-on-surface text-sm">inventory</span>
+	          <span class="uppercase text-[10px] font-bold text-on-surface">
+	            CURRENT STOCK:
+	            <span id="adjustCurrentStock" class="text-on-surface-variant"></span>
+	          </span>
+	        </div>
+	      </div>
+	    </div>
+	
+	    <!-- CONTENT -->
+	    <div class="px-8 py-6 space-y-8">
+	      <!-- TYPE -->
+	      <div>
+	        <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
+	          Adjustment Type
+	        </label>
+	
+	        <div class="mt-2 flex p-1 rounded-md bg-background border border-outline-variant">
+	          <button id="btnAdd"
+	            class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
+	            Add (+)
+	          </button>
+	
+	          <button id="btnSubtract"
+	            class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
+	            Subtract (-)
+	          </button>
+	
+	          <button id="btnSet"
+	            class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
+	            Set New (=)
+	          </button>
+	        </div>
 	      </div>
 	
-	      <!-- CONTENT -->
-	      <div class="p-6 space-y-6">
+	      <!-- INPUT + RESULT -->
+	      <div class="grid grid-cols-2 gap-6">
 	        <div>
-	          <h2 id="thresholdItemName" class="text-xl font-bold text-on-surface">
-	            Espresso Roast - Arabica
-	          </h2>
-	
-	          <p class="text-xs lg:text-sm text-on-surface-variant mt-1">
-	            Current Stock:
-	            <span class="text-on-surface">4,500g</span>
-	          </p>
-	        </div>
-	
-	        <div>
-	          <label class="text-[10px] uppercase text-on-surface-variant">
-	            Threshold (Grams)
+	          <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
+	            Adjustment Quantity
 	          </label>
 	
-	          <input id="thresholdValue"
-	            class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary"
-	            type="text"
-	            value="500">
+	          <input id="modalQty"
+	            type="number"
+	            class="mt-2 w-full bg-background p-4 rounded-md text-2xl font-bold text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary/30"
+	            value="0">
 	        </div>
 	
-	        <div class="p-4 rounded-md bg-outline-variant border border-outline-variant flex gap-3">
-	          <span class="material-symbols-outlined text-on-surface-variant">info</span>
-	          <p class="text-xs text-on-surface-variant">
-	            Restock alerts trigger automatically when stock falls below this level.
-	          </p>
+	        <div>
+	          <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
+	            Projected New Level
+	          </label>
+	
+	          <div class="mt-2 h-full bg-background rounded-md flex items-center justify-between px-4 border border-outline-variant">
+	            <span class="material-symbols-outlined text-on-surface">trending_up</span>
+	            <p id="projectedStock" class="text-on-surface font-bold text-xl">
+	              450
+	            </p>
+	          </div>
 	        </div>
 	      </div>
+	      <!-- REASON -->
+	      <div>
+	        <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
+	          Reason for Adjustment
+	        </label>
 	
-	      <!-- FOOTER -->
-	      <div class="px-6 py-5 flex justify-end gap-3 bg-background">
-	        <button onclick="closeThresholdModal()"
-	          class="text-on-surface-variant hover:text-on-surface">
-	          Cancel
-	        </button>
-	
-	        <button onclick="submitThreshold()"
-	          class="py-3 px-3 rounded-md bottom-theme font-headline font-bold uppercase tracking-[0.20em] text-foreground border border-outline-variant">
-	          Update 
-	        </button>
+	        <textarea id="modalReason"
+	          rows="2"
+	          class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary/30"
+	          placeholder="e.g., Waste, Recount, Spillage..."></textarea>
 	      </div>
+	    </div>
+	
+	    <!-- ACTION -->
+	    <div class="p-8 flex gap-4 bg-background border border-outline-variant">
+	      <button onclick="closeAdjustStockModal()"
+	        class="flex-1 py-3 rounded-md text-on-surface-variant hover:text-on-surface">
+	        Cancel
+	      </button>
+	
+	      <button onclick="submitAdjust()"
+	        class="flex-[2] py-3 rounded-md bottom-theme font-headline font-bold uppercase tracking-[0.20em] text-foreground">
+	        Confirm Adjustment
+	      </button>
 	    </div>
 	  </div>
 	</div>
 </template>
 
-<!-- POPUP Material PURCHASE -->
+<!-- POPUP MIN THRESHOLD INVENTORY -->
+<template id="inventorythersholdModal">
+	<div class="fixed inset-0 z-[9999] flex items-center justify-center p-6">
+	  <div class="absolute inset-0 bg-background backdrop-blur-md"></div>
+		  <div class="relative w-full max-w-[540px]">
+		    <div class="bg-background rounded-md overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+		      <!-- HEADER -->
+		      <div class="flex items-center justify-between px-6 py-5 border border-outline-variant">
+		        <div class="flex items-center gap-3">
+		          <span <span class="main-icon-box material-symbols-outlined text-3xl"
+			            style="font-variation-settings:'FILL' 1;">inventory_2</span>
+		          <h1 class="text-lg font-bold text-on-surface">
+		            Minimum Threshold
+		          </h1>
+		        </div>
+		
+		        <button onclick="closeThresholdModal()"
+		          class="text-on-surface-variant hover:text-on-surface">
+		          ✕
+		        </button>
+		      </div>
+		      <!-- CONTENT -->
+		      <div class="p-6 space-y-6">
+		        <div>
+		          <h2 id="thresholdItemName" class="text-xl font-bold text-on-surface">
+		            Espresso Roast - Arabica
+		          </h2>
+		
+		          <p class="text-xs lg:text-sm text-on-surface-variant mt-1">
+		            Current Stock:
+		            <span class="text-on-surface">4,500g</span>
+		          </p>
+		        </div>
+		
+		        <div>
+		          <label class="text-[10px] uppercase text-on-surface-variant">
+		            Threshold (Grams)
+		          </label>
+		
+		          <input id="thresholdValue"
+		            class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary"
+		            type="text"
+		            value="500">
+		        </div>
+		
+		        <div class="p-4 rounded-md bg-outline-variant border border-outline-variant flex gap-3">
+		          <span class="material-symbols-outlined text-on-surface-variant">info</span>
+		          <p class="text-xs text-on-surface-variant">
+		            Restock alerts trigger automatically when stock falls below this level.
+		          </p>
+		        </div>
+		      </div>
+		      <!-- FOOTER -->
+		      <div class="px-6 py-5 flex justify-end gap-3 bg-background">
+		        <button onclick="closeThresholdModal()"
+		          class="text-on-surface-variant hover:text-on-surface">
+		          Cancel
+		        </button>
+		
+		        <button onclick="submitThreshold()"
+		          class="py-3 px-3 rounded-md bottom-theme font-headline font-bold uppercase tracking-[0.20em] text-foreground border border-outline-variant">
+		          Update 
+		        </button>
+		      </div>
+		    </div>
+		  </div>
+		</div>
+</template>
+
 
 <!-- INGREDIENT PURCHASE DETAIL MODAL -->
 <template id="ingredientPurchaseActionModal">
@@ -5571,20 +5563,16 @@
 	    </div>
 	    <!-- PRODUCT IMAGE -->
 	    <div class="space-y-3 pt-8 px-8">
-	      <label
-	        class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+	      <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
 	        Product Image
 	      </label>
 	      <div class="flex items-center gap-5">
 	        <!-- Preview -->
-	        <div
-	          class="relative w-28 h-28 rounded-2xl overflow-hidden bg-background border border-outline-variant">
-	          <img
-	            id="recipeImagePreview"
+	        <div class="relative w-28 h-28 rounded-2xl overflow-hidden bg-background border border-outline-variant">
+	          <img id="recipeImagePreview"
 	            src="https://placehold.co/300x300?text=No+Image"
 	            class="w-full h-full object-cover">
-	          <button
-	            type="button"
+	          <button type="button"
 	            onclick="removeRecipeImage()"
 	            class="absolute top-2 right-2 w-7 h-7 rounded-md bg-background text-white flex items-center justify-center">
 	            <span class="material-symbols-outlined text-sm">
@@ -5594,19 +5582,16 @@
 	        </div>
 	        <!-- Upload Area -->
 	        <div class="flex-1">
-	          <label
-	            for="recipeImageInput"
+	          <label for="recipeImageInput"
 	            class="flex flex-col items-center justify-center gap-2 p-6 rounded-md border border-dashed border-outline-variant cursor-pointer hover:border-on-surface hover:bg-outline-variant transition">
 	            <span
 	              class="material-symbols-outlined text-on-surface text-3xl">
 	              add_photo_alternate
 	            </span>
 	
-	            <span
-	              class="text-xs lg:text-sm text-on-surface-variant text-center">
+	            <span class="text-xs lg:text-sm text-on-surface-variant text-center">
 	              Click to upload image
 	            </span>
-	
 	          </label>
 	
 	          <input
@@ -5745,7 +5730,6 @@
 
 
 <!-- POPPUP NOTIFICATIONS INGREDIENT -->
-
 <template id="ingredientStockAlertTemplate">
 	<div id="ingredientStockAlertModal"
 			class="fixed inset-0 z-[9999] hidden flex items-center justify-center p-6 bg-background backdrop-blur-md">
@@ -16244,197 +16228,153 @@
   </div>
 </template>
 
-
 <!-- POPPUP STOCK IN -->
-
 <template id="stockInModalTemplate">
-<!-- MODAL BACKDROP -->
-<div class="fixed inset-0 z-[9999] flex items-center justify-center p-6">
-  <div class="absolute inset-0 bg-background backdrop-blur-md"></div>
-	  <div class="relative w-full max-w-2xl">
-	    <div class="bg-background rounded-md overflow-hidden overflow-hidden border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-	      <!-- HEADER -->
-	      <div class="flex items-center justify-between px-6 py-5 border border-outline-variant">
-	        <div class="flex items-center gap-3">
-	          <div class="w-10 h-10 rounded-md flex items-center justify-center">
-	            <span class="material-symbols-outlined text-on-surface"
-	              style="font-variation-settings:'FILL' 1;">
-	              add_shopping_cart
-	            </span>
-	          </div>
+  <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background px-4">
+    <div class="w-full max-w-2xl max-h-[90vh] flex flex-col bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+      <!-- HEADER -->
+      <div class="p-5 border-b border-outline-variant flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold font-headline text-foreground">
+            Stock In
+          </h2>
+          <p class="text-xs text-muted mt-1">
+            Update inventory procurement levels
+          </p>
+        </div>
 
-	          <div>
-	            <h2 class="text-lg font-bold text-on-surface">
-	              Stock In
-	            </h2>
-	
-	            <p class="text-xs text-on-surface-variant mt-1">
-	              Update inventory procurement levels
-	            </p>
-	          </div>
-        	</div>
+        <button type="button"
+          onclick="closeModal()"
+          class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground rounded-md">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <!-- CONTENT -->
+      <div class="p-5 space-y-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+        <!-- BRANCH -->
+        <div>
+          <label class="block text-xs text-muted mb-2">
+            Branch Selection
+          </label>
+          <select id="branchSelect"
+            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+          </select>
+        </div>
+        <!-- INGREDIENT -->
+        <div>
+          <label class="block text-xs text-muted mb-2">
+            Ingredient Selection
+          </label>
+          <select id="ingredientName"
+            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+          </select>
+        </div>
+        <!-- QUANTITY & PURCHASE PRICE -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-muted mb-2">
+              Quantity
+            </label>
+            <input id="stockQty"
+              type="number"
+              placeholder="1000"
+              value=""
+              class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none">
+          </div>
 
-	        <button onclick="closeModal()"
-	          class="text-on-surface-variant hover:text-on-surface">
-	          ✕
-	        </button>
-     	 	</div>
-	      <!-- CONTENT -->
-	      <div class="p-6 space-y-6">
-        	<!-- Branch -->
-	        <div class="space-y-2">
-	          <label class="text-[10px] uppercase text-on-surface-variant">
-	            Branch Selection
-	          </label>
-	
-	          <select id="branchSelect"
-	            class="w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary">
-	          </select>
-	        </div>
-	        <!-- Ingredient -->
-	        <div class="space-y-2">
-	          <label class="text-[10px] uppercase text-on-surface-variant">
-	            Ingredient Selection
-	          </label>
-	
-	          <select id="ingredientName"
-	            class="w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary">
-	          </select>
-	        </div>
-	        <!-- GRID -->
-	        <div class="grid grid-cols-2 gap-6">
-	          <div>
-	            <label class="text-[10px] uppercase text-on-surface-variant">
-	              Quantity
-	            </label>
-	
-	            <div class="mt-2 flex items-center bg-background rounded-md border border-outline-variant">
-	              <input id="stockQty"
-	                class="flex-1 bg-transparent p-4 rounded-md text-on-surface font-bold"
-	                type="number"
-	                placeholder="1000"
-	                value="">
-	
-	              <div class="px-4 text-xs text-on-surface-variant">
-	              </div>
-	            </div>
-	          </div>
-	
-	          <div>
-	            <label class="text-[10px] uppercase text-on-surface-variant">
-	              Purchase Price
-	            </label>
-							
-	            <div class="mt-2 flex items-center bg-background rounded-md border border-outline-variant">
-	              <span class="px-4 text-on-surface font-bold">
-	                Rp
-	              </span>
-	              <input id="purchasePrice"
-	                class="flex-1 bg-transparent rounded-md p-4 text-on-surface font-bold"
-	                type="text"
-	                placeholder="2000000"
-	                value="">
-	            </div>
-	          </div>
-	        </div>
-	        <!-- SUMMARY -->
-	        <div class="p-4 rounded-md bg-outline-variant border border-outline-variant">
-	          <div class="flex justify-between items-center">
-	            <div>
-	              <p class="text-xs text-on-surface-variant">
-	                Total Procurement Cost
-	              </p>
-	
-	              <div id="totalCostPreview"
-	                class="text-xl font-bold text-on-surface">
-	              </div>
-	            </div>
+          <div>
+            <label class="block text-xs text-muted mb-2">
+              Purchase Price
+            </label>
+            <div class="flex items-center gap-2 h-10 px-3 rounded-md bg-background border border-outline-variant">
+              <span class="text-sm font-semibold text-foreground">Rp</span>
+              <input id="purchasePrice"
+                type="text"
+                placeholder="2000000"
+                value=""
+                class="w-full bg-transparent border-none text-sm text-foreground placeholder:text-muted outline-none focus:ring-0">
+            </div>
+          </div>
+        </div>
+        <!-- SUMMARY -->
+        <div class="border border-outline-variant rounded-md p-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <p class="text-xs text-muted">
+                Total Procurement Cost
+              </p>
+              <div id="totalCostPreview"
+                class="text-xl font-bold text-foreground mt-1">
+              </div>
+            </div>
 
-	            <div class="text-right">
-	              <p class="text-xs text-on-surface-variant">
-	                New Inventory Level
-	              </p>
-	
-	              <div id="newStockPreview"
-	                class="text-xl font-bold text-tertiary">
-	              </div>
-	            </div>
-	          </div>
-	        </div>
-	        <!-- META -->
-	        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-	          <!-- Supplier -->
-	          <div>
-	            <label class="text-[10px] uppercase text-on-surface-variant">
-	              Supplier
-	            </label>
-	
-	            <select id="supplierSelect"
-	              class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant">
-	            </select>
-	          </div>
-	          <!-- Payment Method -->
-	          <div>
-	            <label class="text-[10px] uppercase text-on-surface-variant">
-	              Payment Method
-	            </label>
-	            <select id="purchasePaymentMethod"
-	              class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant">
-	              <option value="CASH">Cash</option>
-	              <option value="QRIS">QRIS</option>
-	              <option value="BANK">Bank Transfer</option>
-	            </select>
-	          </div>
-						<!-- Purchase Status -->
-						<div>
-						  <label class="text-[10px] uppercase text-on-surface-variant">
-						    Purchase Status
-						  </label>
-						
-						  <select id="purchasePaymentStatus"
-						    class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant">
-						    <option value="DRAFT" selected>Draft</option>
-						  </select>
-						</div>
-	          <!-- Arrival Date -->
-	          <div>
-	            <label class="text-[10px] uppercase text-on-surface-variant">
-	              Arrival Date
-	            </label>
-	
-	            <input id="arrivalDate"
-	              class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant"
-	              type="date">
-	          </div>
-	        </div>
+            <div>
+              <p class="text-xs text-muted">
+                New Inventory Level
+              </p>
+              <div id="newStockPreview"
+                class="text-xl font-bold text-foreground mt-1">
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- META -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- SUPPLIER -->
+          <div>
+            <label class="block text-xs text-muted mb-2">
+              Supplier
+            </label>
+            <select id="supplierSelect"
+              class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+            </select>
+          </div>
+          <!-- PURCHASE STATUS -->
+          <div>
+            <label class="block text-xs text-muted mb-2">
+              Purchase Status
+            </label>
+            <select id="purchasePaymentStatus"
+              class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+              <option value="DRAFT" selected>Draft</option>
+            </select>
+          </div>
+          <!-- ARRIVAL DATE -->
+          <div>
+            <label class="block text-xs text-muted mb-2">
+              Arrival Date
+            </label>
+            <input id="arrivalDate"
+              type="date"
+              class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+          </div>
+        </div>
+        <!-- NOTES -->
+        <div>
+          <label class="block text-xs text-muted mb-2">
+            Internal Notes
+          </label>
+          <textarea
+            class="w-full px-3 py-3 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none resize-none"
+            rows="2">Stock for peak season</textarea>
+        </div>
+      </div>
+      <!-- FOOTER -->
+      <div class="p-5 border-t border-outline-variant flex justify-end gap-3">
+        <button type="button"
+          onclick="closeModal()"
+          class="h-10 px-4 text-muted hover:text-foreground text-sm font-medium">
+          Cancel
+        </button>
 
-	        <!-- NOTES -->
-	        <div>
-	          <label class="text-[10px] uppercase text-on-surface-variant">
-	            Internal Notes
-	          </label>
-	
-	          <textarea
-	            class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant resize-none"
-	            rows="2">Stock for peak season</textarea>
-	        </div>
-	      </div>
-
-	      <!-- FOOTER -->
-	      <div class="px-6 py-5 flex justify-end gap-3 border-t border-outline-variant">
-	        <button onclick="closeModal()"
-	          class="text-on-surface-variant hover:text-on-surface">
-	          Cancel
-	        </button>
-	
-	        <button onclick="saveStockIn()"
-	          class="bottom-theme uppercase tracking-widest font-bold tracking-[0.20em] text-on-surface px-6 py-3 rounded-md">
-	          Confirm Stock In
-	        </button>
-	      </div>
-	    </div>
-	  </div>
-	</div>
+        <button type="button"
+          onclick="saveStockIn()"
+          class="h-10 px-4 rounded-md bottom-theme text-sm font-medium">
+          Confirm Stock In
+        </button>
+      </div>
+    </div>
+  </div>
 </template>
 
 
