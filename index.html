@@ -5190,66 +5190,61 @@
           />
         </div>
       </div>
-     	<!-- TABLE -->
-			<div class="flex-1 min-h-0 px-5 overflow-y-auto custom-scrollbar">
-			  <div class="bg-background rounded-md border border-outline-variant overflow-hidden">
-			    <table class="w-full text-left">
-			      <thead class="sticky top-0 bg-background">
-			        <tr>
-			          <th class="p-4 text-xs uppercase text-muted">Timestamp</th>
-			          <th class="p-4 text-xs uppercase text-muted">Type</th>
-			          <th class="p-4 text-xs uppercase text-muted">Order ID</th>
-			          <th class="p-4 text-xs uppercase text-muted text-right">Qty</th>
-			          <th class="p-4 text-xs uppercase text-muted text-right">Stock</th>
-								<th class="p-4 text-xs uppercase text-muted">Created By</th>
-			        </tr>
-			      </thead>
+			<!-- TABLE + PAGINATION -->
+			<div class="flex-1 min-h-0 px-5 flex flex-col overflow-hidden">
+			  <!-- TABLE -->
+			  <div class="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+			    <div class="bg-background rounded-md border border-outline-variant overflow-hidden">
+			      <table class="w-full text-left">
+			        <thead class="sticky top-0 bg-background">
+			          <tr>
+			            <th class="p-4 text-xs uppercase text-muted">Timestamp</th>
+			            <th class="p-4 text-xs uppercase text-muted">Type</th>
+			            <th class="p-4 text-xs uppercase text-muted">Order ID</th>
+			            <th class="p-4 text-xs uppercase text-muted">Created By</th>
+			            <th class="p-4 text-xs uppercase text-muted text-right">Qty</th>
+			            <th class="p-4 text-xs uppercase text-muted text-right">Stock</th>
+			          </tr>
+			        </thead>
 			
-			      <tbody id="usageLogTableBody"
-			        class="divide-y divide-outline-variant text-foreground">
-			      </tbody>
-			    </table>
+			        <tbody id="usageLogTableBody"
+			          class="divide-y divide-outline-variant text-foreground">
+			        </tbody>
+			      </table>
+			    </div>
 			  </div>
+			
+			  <!-- PAGINATION -->
+				<div id="usageLogPagination"
+				  class="py-4 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0"> 
+				  <span id="usageLogPaginationInfo" class="text-xs text-muted">
+				    Showing 0 entries
+				  </span>
+				
+				  <div class="flex items-center gap-2"> 
+				    <button id="usageLogPrevPage"
+				      type="button"
+				      class="w-9 h-9 flex items-center justify-center rounded-md border border-outline-variant text-muted hover:text-foreground transition disabled:opacity-40"
+				      disabled>
+				      <span class="material-symbols-outlined text-xl">chevron_left</span>
+				    </button>
+				
+				    <button id="usageLogNextPage"
+				      type="button"
+				      class="w-9 h-9 flex items-center justify-center rounded-md border border-outline-variant text-muted hover:text-foreground transition disabled:opacity-40"
+				      disabled>
+				      <span class="material-symbols-outlined text-xl">chevron_right</span>
+				    </button> 
+				  </div>
+				</div>
 			</div>
-
-        <!-- PAGINATION -->
-        <div id="usageLogPagination"
-          class="py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span id="usageLogPaginationInfo" class="text-xs text-muted">
-            Showing 0 entries
-          </span>
-
-          <div class="flex items-center gap-2">
-            <button
-              id="usageLogPrevPage"
-              type="button"
-              class="h-9 px-3 rounded-md border border-outline-variant text-sm text-muted hover:text-foreground transition disabled:opacity-40"
-              disabled>
-              Previous
-            </button>
-
-            <span id="usageLogPageInfo"
-              class="text-xs text-foreground px-2">
-              Page 1
-            </span>
-
-            <button
-              id="usageLogNextPage"
-              type="button"
-              class="h-9 px-3 rounded-md border border-outline-variant text-sm text-muted hover:text-foreground transition disabled:opacity-40"
-              disabled>
-              Next
-            </button>
-          </div>
-        </div>
-      </div>
-      <!-- FOOTER -->
-      <footer class="p-5 border-t border-outline-variant flex justify-end shrink-0">
-        <button onclick="closeUsageLogModal()"
-          class="px-5 py-2.5 rounded-md text-sm text-muted hover:text-foreground transition">
-          Close Log
-        </button>
-      </footer>
+			<!-- FOOTER -->
+			<footer class="p-5 border-t border-outline-variant flex justify-end shrink-0">
+			  <button onclick="closeUsageLogModal()"
+			    class="px-5 py-2.5 rounded-md text-sm text-muted hover:text-foreground transition">
+			    Close Log
+			  </button>
+			</footer>
     </main>
   </div>
 </template>
