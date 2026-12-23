@@ -22378,12 +22378,9 @@ async function saveTransfer() {
   }
 }
 
-function closeTransferModal(){
-  const modal = document.querySelector( "#transferFundModalTemplate" );
-  const fixed = document.querySelector( ".fixed.inset-0.z-\\[9999\\]" );
-  if(fixed){
-    fixed.remove();
-  }
+function closeTransferModal() {
+  const modal = document.querySelector(".fixed.inset-0.z-\\[100\\]");
+  if (modal) { modal.remove(); }
 }
 
 function renderOwnerSummary(data){
