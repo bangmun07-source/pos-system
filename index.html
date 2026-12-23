@@ -4663,291 +4663,279 @@
   </div>
 </template>
 
-
 <!-- POPPUP Material INVENTORY -->
 <template id="ingredientinventoryModal">
-	<div class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-background backdrop-blur-md">
-	  <div onclick="event.stopPropagation()"
-	    class="w-full max-w-md bg-background rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden animate-in fade-in zoom-in duration-300">
-	    <!-- HEADER -->
-	    <div class="p-6 border border-outline-variant flex items-center justify-between">
-	      <div class="flex items-center gap-4">
-	        <div class="relative">
-			      <span class="text-on-surface material-symbols-outlined text-2xl"
-			            style="font-variation-settings:'FILL' 1;">
-	            inventory_2
-	          </span>
-	        </div>
-	
-	        <div>
-	          <h2 id="modalItemName"
-	            class="text-xl font-headline font-bold text-on-surface">
-	            Espresso Roast - Arabica
-	          </h2>
-	
-	          <div class="flex items-center gap-2 mt-1">
-	            <span class="w-2 h-2 rounded-md bg-on-surface"></span>
-	            <span class="text-xs uppercase tracking-wider text-on-surface-variant">
-	              Current Stock:
-	              <span id="modalStockText" class="text-on-surface-variant font-semibold"></span>
-	            </span>
-	          </div>
-	        </div>
-	      </div>
-	
-	      <button onclick="closeIngredientModal()"
-	        class="w-10 h-10 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface transition">
-	        <span class="material-symbols-outlined">close</span>
-	      </button>
-	    </div>
-	
-	    <!-- ACTION LIST -->
-	    <div class="p-2 space-y-1">
-	      <!-- 1 -->
-	      <button onclick="openAdjustFromIngredient()"
-	        class="w-full flex items-center justify-between p-4 rounded-md hover:bg-background transition group">
-	        <div class="flex items-center gap-4">
-	         <div class="w-10 h-10 flex items-center justify-center text-on-surface">
-			      <span class="material-symbols-outlined text-lg"
-			            style="font-variation-settings:'FILL' 1;">edit</span>
-	          </div>
-	
-	          <div class="text-left">
-	            <p class="text-xs lg:text-sm text-on-surface font-medium">Adjust Stock Level</p>
-	            <p class="text-xs text-on-surface-variant">Manual inventory corrections</p>
-	          </div>
-	        </div>
-	
-	        <span class="material-symbols-outlined text-outline/50 group-hover:text-on-surface">
-	          chevron_right
-	        </span>
-	      </button>
-	
-	      <!-- 2 -->
-	      <button onclick="openUsageLogFromIngredient()"
-	        class="w-full flex items-center justify-between p-4 rounded-md hover:bg-background transition group">
-	        <div class="flex items-center gap-4">
-	          <div class="w-10 h-10 flex items-center justify-center text-on-surface">
-				      <span class="material-symbols-outlined text-lg"
-				            style="font-variation-settings:'FILL' 1;">history_edu</span>
-	          </div>
-	
-	          <div class="text-left">
-	            <p class="text-xs lg:text-sm text-on-surface font-medium">View Stock Movement Log</p>
-	            <p class="text-xs text-on-surface-variant">Historical usage tracking</p>
-	          </div>
-	        </div>
-	
-	        <span class="material-symbols-outlined text-outline/50 group-hover:text-on-surface">
-	          chevron_right
-	        </span>
-	      </button>
-	
-	      <!-- 3 -->
-	      <button onclick="openThresholdFromIngredient()"
-	        class="w-full flex items-center justify-between p-4 rounded-md hover:bg-background transition group">
-	        <div class="flex items-center gap-4">
-	          <div class="w-10 h-10 flex items-center justify-center text-on-surface">
-				      <span class="material-symbols-outlined text-lg"
-				            style="font-variation-settings:'FILL' 1;">low_priority</span>
-	          </div>
-	
-	          <div class="text-left">
-	            <p class="text-xs lg:text-sm text-on-surface font-medium">Set Minimum Threshold</p>
-	            <p class="text-xs text-on-surface-variant">Restock alert configuration</p>
-	          </div>
-	        </div>
-					
-	        <span class="material-symbols-outlined text-outline/50 group-hover:text-on-surface">
-	          chevron_right
-	        </span>
-	      </button>
-	    </div>
-	    <!-- FOOTER -->
-	    <div class="p-4">
-	      <button onclick="closeIngredientModal()"
-	        class="w-full h-11 rounded-md bg-background-high text-on-surface hover:bg-background transition active:scale-95">
-	        Close Menu
-	      </button>
-	    </div>
-	  </div>
-	</div>
+  <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background px-4">
+    <div onclick="event.stopPropagation()"
+      class="w-full max-w-md max-h-[90vh] flex flex-col bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden">
+      <!-- HEADER -->
+      <div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-4">
+          <div class="relative">
+            <span class="text-foreground material-symbols-outlined text-2xl"
+              style="font-variation-settings:'FILL' 1;">
+              inventory_2
+            </span>
+          </div>
+
+          <div>
+            <h2 id="modalItemName"
+              class="text-xl font-headline font-bold text-foreground">
+              Espresso Roast - Arabica
+            </h2>
+
+            <div class="flex items-center gap-2 mt-1">
+              <span class="w-2 h-2 rounded-md bg-foreground"></span>
+              <span class="text-xs uppercase tracking-wider text-muted">
+                Current Stock:
+                <span id="modalStockText" class="text-muted font-semibold"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="closeIngredientModal()"
+          class="w-10 h-10 rounded-md flex items-center justify-center text-muted hover:text-foreground transition">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <!-- ACTION LIST -->
+      <div class="p-2 space-y-1 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+        <!-- 1 -->
+        <button onclick="openAdjustFromIngredient()"
+          class="w-full flex items-center justify-between p-4 rounded-md hover:bg-background transition group">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center text-foreground">
+              <span class="material-symbols-outlined text-lg"
+                style="font-variation-settings:'FILL' 1;">edit</span>
+            </div>
+
+            <div class="text-left">
+              <p class="text-xs lg:text-sm text-foreground font-medium">Adjust Stock Level</p>
+              <p class="text-xs text-muted">Manual inventory corrections</p>
+            </div>
+          </div>
+
+          <span class="material-symbols-outlined text-muted group-hover:text-foreground">
+            chevron_right
+          </span>
+        </button>
+        <!-- 2 -->
+        <button onclick="openUsageLogFromIngredient()"
+          class="w-full flex items-center justify-between p-4 rounded-md hover:bg-background transition group">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center text-foreground">
+              <span class="material-symbols-outlined text-lg"
+                style="font-variation-settings:'FILL' 1;">history_edu</span>
+            </div>
+
+            <div class="text-left">
+              <p class="text-xs lg:text-sm text-foreground font-medium">View Stock Movement Log</p>
+              <p class="text-xs text-muted">Historical usage tracking</p>
+            </div>
+          </div>
+
+          <span class="material-symbols-outlined text-muted group-hover:text-foreground">
+            chevron_right
+          </span>
+        </button>
+        <!-- 3 -->
+        <button onclick="openThresholdFromIngredient()"
+          class="w-full flex items-center justify-between p-4 rounded-md hover:bg-background transition group">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 flex items-center justify-center text-foreground">
+              <span class="material-symbols-outlined text-lg"
+                style="font-variation-settings:'FILL' 1;">low_priority</span>
+            </div>
+
+            <div class="text-left">
+              <p class="text-xs lg:text-sm text-foreground font-medium">Set Minimum Threshold</p>
+              <p class="text-xs text-muted">Restock alert configuration</p>
+            </div>
+          </div>
+
+          <span class="material-symbols-outlined text-muted group-hover:text-foreground">
+            chevron_right
+          </span>
+        </button>
+      </div>
+      <!-- FOOTER -->
+      <div class="p-5 border-t border-outline-variant shrink-0">
+        <button onclick="closeIngredientModal()"
+          class="w-full h-10 rounded-md bottom-theme text-sm font-medium transition active:scale-95">
+          Close Menu
+        </button>
+      </div>
+    </div>
+  </div>
 </template>
 
-
 <!-- POPUP ADJUST STOCK INVENTORY -->
-
 <template id="inventoryModal">
-	<div class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-background backdrop-blur-md">
-	  <div class="bg-background w-full max-w-xl rounded-md overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-	    <!-- HEADER -->
-	    <div class="p-8 pb-4">
-	      <div class="flex justify-between items-start mb-6">
-	        <h2 id="adjustItemName"
-	            class="font-headline text-2xl font-extrabold text-on-surface">
-	          Adjust Stock Level
-	        </h2>
-	
-	        <div class="bg-outline-variant px-4 py-2 rounded-md flex items-center gap-2">
-	          <span class="material-symbols-outlined text-on-surface text-sm">inventory</span>
-	          <span class="uppercase text-[10px] font-bold text-on-surface">
-	            CURRENT STOCK:
-	            <span id="adjustCurrentStock" class="text-on-surface-variant"></span>
-	          </span>
-	        </div>
-	      </div>
-	    </div>
-	
-	    <!-- CONTENT -->
-	    <div class="px-8 py-6 space-y-8">
-	      <!-- TYPE -->
-	      <div>
-	        <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
-	          Adjustment Type
-	        </label>
-	
-	        <div class="mt-2 flex p-1 rounded-md bg-background border border-outline-variant">
-	          <button id="btnAdd"
-	            class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
-	            Add (+)
-	          </button>
-	
-	          <button id="btnSubtract"
-	            class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
-	            Subtract (-)
-	          </button>
-	
-	          <button id="btnSet"
-	            class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
-	            Set New (=)
-	          </button>
-	        </div>
-	      </div>
-	
-	      <!-- INPUT + RESULT -->
-	      <div class="grid grid-cols-2 gap-6">
-	        <div>
-	          <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
-	            Adjustment Quantity
-	          </label>
-	
-	          <input id="modalQty"
-	            type="number"
-	            class="mt-2 w-full bg-background p-4 rounded-md text-2xl font-bold text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary/30"
-	            value="0">
-	        </div>
-	
-	        <div>
-	          <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
-	            Projected New Level
-	          </label>
-	
-	          <div class="mt-2 h-full bg-background rounded-md flex items-center justify-between px-4 border border-outline-variant">
-	            <span class="material-symbols-outlined text-on-surface">trending_up</span>
-	            <p id="projectedStock" class="text-on-surface font-bold text-xl">
-	              450
-	            </p>
-	          </div>
-	        </div>
-	      </div>
-	      <!-- REASON -->
-	      <div>
-	        <label class="text-[10px] uppercase tracking-widest text-on-surface-variant">
-	          Reason for Adjustment
-	        </label>
-	
-	        <textarea id="modalReason"
-	          rows="2"
-	          class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary/30"
-	          placeholder="e.g., Waste, Recount, Spillage..."></textarea>
-	      </div>
-	    </div>
-	
-	    <!-- ACTION -->
-	    <div class="p-8 flex gap-4 bg-background border border-outline-variant">
-	      <button onclick="closeAdjustStockModal()"
-	        class="flex-1 py-3 rounded-md text-on-surface-variant hover:text-on-surface">
-	        Cancel
-	      </button>
-	
-	      <button onclick="submitAdjust()"
-	        class="flex-[2] py-3 rounded-md bottom-theme font-headline font-bold uppercase tracking-[0.20em] text-foreground">
-	        Confirm Adjustment
-	      </button>
-	    </div>
-	  </div>
-	</div>
+  <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background px-4">
+    <div class="bg-background w-full max-w-xl max-h-[90vh] flex flex-col border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden">
+      <!-- HEADER -->
+      <div class="p-5 border-b border-outline-variant shrink-0">
+        <div class="flex justify-between items-start gap-4">
+          <h2 id="adjustItemName"
+            class="font-headline text-2xl font-extrabold text-foreground">
+            Adjust Stock Level
+          </h2>
+
+          <div class="bg-background px-4 py-2 rounded-md flex items-center gap-2 border border-outline-variant">
+            <span class="material-symbols-outlined text-foreground text-sm">inventory</span>
+            <span class="uppercase text-[10px] font-bold text-foreground">
+              CURRENT STOCK:
+              <span id="adjustCurrentStock" class="text-muted"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <!-- CONTENT -->
+      <div class="p-5 space-y-6 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+        <!-- TYPE -->
+        <div>
+          <label class="text-[10px] uppercase tracking-widest text-muted">
+            Adjustment Type
+          </label>
+
+          <div class="mt-2 flex p-1 rounded-md bg-background border border-outline-variant">
+            <button id="btnAdd"
+              class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
+              Add (+)
+            </button>
+
+            <button id="btnSubtract"
+              class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
+              Subtract (-)
+            </button>
+
+            <button id="btnSet"
+              class="flex-1 py-2 rounded-md text-xs font-bold btn-inactive">
+              Set New (=)
+            </button>
+          </div>
+        </div>
+        <!-- INPUT + RESULT -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-[10px] uppercase tracking-widest text-muted">
+              Adjustment Quantity
+            </label>
+
+            <input id="modalQty"
+              type="number"
+              class="mt-2 w-full h-12 bg-background px-4 rounded-md text-2xl font-bold text-foreground border border-outline-variant outline-none"
+              value="0">
+          </div>
+
+          <div>
+            <label class="text-[10px] uppercase tracking-widest text-muted">
+              Projected New Level
+            </label>
+
+            <div class="mt-2 h-12 bg-background rounded-md flex items-center justify-between px-4 border border-outline-variant">
+              <span class="material-symbols-outlined text-foreground">trending_up</span>
+              <p id="projectedStock" class="text-foreground font-bold text-xl">
+                450
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- REASON -->
+        <div>
+          <label class="text-[10px] uppercase tracking-widest text-muted">
+            Reason for Adjustment
+          </label>
+
+          <textarea id="modalReason"
+            rows="2"
+            class="mt-2 w-full bg-background p-4 rounded-md text-foreground border border-outline-variant outline-none placeholder:text-muted"
+            placeholder="e.g., Waste, Recount, Spillage..."></textarea>
+        </div>
+      </div>
+      <!-- ACTION -->
+      <div class="p-5 flex gap-3 border-t border-outline-variant shrink-0">
+        <button onclick="closeAdjustStockModal()"
+          class="flex-1 h-10 rounded-md text-muted hover:text-foreground transition">
+          Cancel
+        </button>
+
+        <button onclick="submitAdjust()"
+          class="flex-[2] h-10 rounded-md bottom-theme font-headline font-bold uppercase tracking-[0.20em] text-sm transition">
+          Confirm Adjustment
+        </button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <!-- POPUP MIN THRESHOLD INVENTORY -->
 <template id="inventorythersholdModal">
-	<div class="fixed inset-0 z-[9999] flex items-center justify-center p-6">
-	  <div class="absolute inset-0 bg-background backdrop-blur-md"></div>
-		  <div class="relative w-full max-w-[540px]">
-		    <div class="bg-background rounded-md overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-		      <!-- HEADER -->
-		      <div class="flex items-center justify-between px-6 py-5 border border-outline-variant">
-		        <div class="flex items-center gap-3">
-		          <span <span class="main-icon-box material-symbols-outlined text-3xl"
-			            style="font-variation-settings:'FILL' 1;">inventory_2</span>
-		          <h1 class="text-lg font-bold text-on-surface">
-		            Minimum Threshold
-		          </h1>
-		        </div>
-		
-		        <button onclick="closeThresholdModal()"
-		          class="text-on-surface-variant hover:text-on-surface">
-		          ✕
-		        </button>
-		      </div>
-		      <!-- CONTENT -->
-		      <div class="p-6 space-y-6">
-		        <div>
-		          <h2 id="thresholdItemName" class="text-xl font-bold text-on-surface">
-		            Espresso Roast - Arabica
-		          </h2>
-		
-		          <p class="text-xs lg:text-sm text-on-surface-variant mt-1">
-		            Current Stock:
-		            <span class="text-on-surface">4,500g</span>
-		          </p>
-		        </div>
-		
-		        <div>
-		          <label class="text-[10px] uppercase text-on-surface-variant">
-		            Threshold (Grams)
-		          </label>
-		
-		          <input id="thresholdValue"
-		            class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary"
-		            type="text"
-		            value="500">
-		        </div>
-		
-		        <div class="p-4 rounded-md bg-outline-variant border border-outline-variant flex gap-3">
-		          <span class="material-symbols-outlined text-on-surface-variant">info</span>
-		          <p class="text-xs text-on-surface-variant">
-		            Restock alerts trigger automatically when stock falls below this level.
-		          </p>
-		        </div>
-		      </div>
-		      <!-- FOOTER -->
-		      <div class="px-6 py-5 flex justify-end gap-3 bg-background">
-		        <button onclick="closeThresholdModal()"
-		          class="text-on-surface-variant hover:text-on-surface">
-		          Cancel
-		        </button>
-		
-		        <button onclick="submitThreshold()"
-		          class="py-3 px-3 rounded-md bottom-theme font-headline font-bold uppercase tracking-[0.20em] text-foreground border border-outline-variant">
-		          Update 
-		        </button>
-		      </div>
-		    </div>
-		  </div>
-		</div>
-</template>
+  <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background px-4">
+    <div class="w-full max-w-[540px] max-h-[90vh] flex flex-col bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden">
+      <!-- HEADER -->
+      <div class="flex items-center justify-between p-5 border-b border-outline-variant shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="main-icon-box material-symbols-outlined text-3xl"
+            style="font-variation-settings:'FILL' 1;">inventory_2</span>
 
+          <h1 class="text-lg font-bold text-foreground">
+            Minimum Threshold
+          </h1>
+        </div>
+
+        <button onclick="closeThresholdModal()"
+          class="text-muted hover:text-foreground transition">
+          ✕
+        </button>
+      </div>
+      <!-- CONTENT -->
+      <div class="p-5 space-y-6 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+        <div>
+          <h2 id="thresholdItemName" class="text-xl font-bold text-foreground">
+            Espresso Roast - Arabica
+          </h2>
+
+          <p class="text-xs lg:text-sm text-muted mt-1">
+            Current Stock:
+            <span class="text-foreground">4,500g</span>
+          </p>
+        </div>
+
+        <div>
+          <label class="text-[10px] uppercase text-muted">
+            Threshold (Grams)
+          </label>
+
+          <input id="thresholdValue"
+            class="mt-2 w-full h-10 bg-background px-4 rounded-md text-foreground text-sm border border-outline-variant outline-none placeholder:text-muted"
+            type="text"
+            value="500">
+        </div>
+
+        <div class="p-4 rounded-md bg-background border border-outline-variant flex gap-3">
+          <span class="material-symbols-outlined text-muted">info</span>
+          <p class="text-xs text-muted">
+            Restock alerts trigger automatically when stock falls below this level.
+          </p>
+        </div>
+      </div>
+      <!-- FOOTER -->
+      <div class="p-5 flex justify-end gap-3 border-t border-outline-variant shrink-0">
+        <button onclick="closeThresholdModal()"
+          class="h-10 px-4 rounded-md text-muted hover:text-foreground transition">
+          Cancel
+        </button>
+
+        <button onclick="submitThreshold()"
+          class="h-10 px-5 rounded-md bottom-theme font-headline font-bold uppercase tracking-[0.20em] text-sm transition">
+          Update
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
 
 <!-- INGREDIENT PURCHASE DETAIL MODAL -->
 <template id="ingredientPurchaseActionModal">
@@ -5113,62 +5101,6 @@
     </div>
   </div>
 </template>
-
-<!-- POPUP Material PURCHASE NOTE -->
-<template id="purchaseNoteModal">
-  <div class="fixed inset-0 z-[70] flex items-center justify-center p-6 bg-background backdrop-blur-md">
-    <div onclick="event.stopPropagation()"
-      class="w-full max-w-md bg-background rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden animate-in fade-in zoom-in duration-300">
-
-      <!-- HEADER -->
-      <div class="p-6 border border-outline-variant flex items-center justify-between">
-        <div class="flex items-center gap-4">
-          <span
-            class="material-symbols-outlined text-2xl text-on-surface"
-            style="font-variation-settings:'FILL' 1;">
-            notes
-          </span>
-
-          <div>
-            <h2 class="text-xl font-headline font-bold text-on-surface">
-              Purchase Note
-            </h2>
-
-            <p class="text-xs text-on-surface-variant mt-1">
-              Additional purchase information
-            </p>
-          </div>
-        </div>
-		  
-        <button onclick="closePurchaseNote()"
-          class="w-10 h-10 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface transition">
-          <span class="material-symbols-outlined">
-            close
-          </span>
-        </button>
-      </div>
-
-      <!-- NOTE -->
-      <div class="p-6">
-        <div class="min-h-[120px] p-4 rounded-md border border-outline-variant bg-background-high">
-          <p id="purchaseNoteText"
-            class="text-sm text-on-surface whitespace-pre-wrap break-words">
-            -
-          </p>
-        </div>
-      </div>
-
-      <!-- FOOTER -->
-      <div class="p-4">
-        <button onclick="closePurchaseNote()"
-          class="w-full h-11 rounded-md text-on-surface-variant hover:text-on-surface transition">
-          Close
-        </button>
-      </div>
-    </div>
-  </div>
-</template>
-	
 
 <!-- POPUP DETAIL USAGE INVENTORY -->
 <template id="inventorydetailusageModal">
