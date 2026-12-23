@@ -5104,102 +5104,154 @@
 
 <!-- POPUP DETAIL USAGE INVENTORY -->
 <template id="inventorydetailusageModal">
-	<div class="fixed inset-0 bg-background z-[100] flex items-center justify-center p-4 md:p-8 backdrop-blur-md">
-	  <main class="w-full max-w-5xl bg-background rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] flex flex-col max-h-[90vh] overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-	    <!-- HEADER -->
-	    <header class="p-8 pb-4 flex items-center justify-between">
-	      <div class="flex items-center gap-4">
-	        <div class="main-icon-box">
-		      	<span class="material-symbols-outlined text-3xl"
-		            style="font-variation-settings:'FILL' 1;">history_edu</span>
-	        </div>
-	
-	        <div>
-	          <h1 class="font-headline font-extrabold text-2xl text-on-surface">
-	            Stock Movement Log
-	          </h1>
-	
-	          <p id="usageLogItemName"
-	            class="text-xs lg:text-sm text-on-surface-variant font-medium">
-	            <span class="mx-2 text-on-surface/40">|</span> SKU: ER-ARB-001
-	          </p>
-	        </div>
-	      </div>
-	
-	      <button onclick="closeUsageLogModal()"
-	        class="w-10 h-10 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface transition">
-	        <span class="material-symbols-outlined">close</span>
-	      </button>
-	    </header>
-	
-	    <!-- SUMMARY -->
-	    <div class="px-8 grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-	      <!-- 1 -->
-	      <div class="bg-background p-6 rounded-md border border-outline-variant relative overflow-hidden">
-	        <span class="text-xs uppercase tracking-wider text-on-surface-variant">
-	          Total QTY
-	        </span>
-	
-	        <div class="mt-2 flex items-end gap-2">
-	          <span id="usageCurrentStock" class="text-4xl font-bold text-on-surface">
-	            12.4
-	          </span>
-	        </div>
-	      </div>
-	      <!-- 2 -->
-	      <div class="bg-background p-6 rounded-md border border-outline-variant relative overflow-hidden">
-	        <span class="text-xs uppercase tracking-wider text-on-surface-variant">
-	          Average Daily Deduction
-	        </span>
-	
-	        <div class="mt-2 text-3xl font-bold text-on-surface">
-	          <span id="usageTotalOut">1,770</span>
-	        </div>
-	      </div>
-	      <!-- 3 -->
-	      <div class="bg-background p-6 rounded-md border border-outline-variant relative overflow-hidden">
-	        <span class="text-xs uppercase tracking-wider text-on-surface-variant">
-	          Remaining Supply
-	        </span>
-	
-	        <div class="mt-2 flex items-end gap-2">
-	          <span id="usageAvgDaily" class="text-3xl font-bold text-on-surface">
-	            4.2
-	          </span>
-	          <span class="text-xs lg:text-sm text-on-surface-variant">days</span>
-	        </div>
-	      </div>
-	    </div>
-	
-	    <!-- TABLE -->
-	    <div class="flex-1 px-8 overflow-y-auto custom-scrollbar">
-	      <div class="bg-background rounded-md overflow-hidden border-b border-outline-variant">
-	        <table class="w-full text-left">
-	          <thead class="sticky top-0 bg-background">
-	            <tr>
-	              <th class="p-5 text-xs uppercase text-on-surface-variant">Timestamp</th>
-	              <th class="p-5 text-xs uppercase text-on-surface-variant">Type</th>
-	              <th class="p-5 text-xs uppercase text-on-surface-variant">Order ID</th>
-	              <th class="p-5 text-xs uppercase text-on-surface-variant text-right">Qty</th>
-	              <th class="p-5 text-xs uppercase text-on-surface-variant text-right">Stock</th>
-	            </tr>
-	          </thead>
-	
-	          <tbody id="usageLogTableBody"
-	            class="divide-y divide-white/5 text-on-surface">
-	          </tbody>
-	        </table>
-	      </div>
-	    </div>
-	    <!-- FOOTER -->
-	    <footer class="p-10 flex justify-between items-center bg-background border border-outline-variant relative overflow-hidden">
-	      <button onclick="closeUsageLogModal()"
-	        class="px-6 py-3 rounded-md text-on-surface-variant hover:text-on-surface transition">
-	        Close Log
-	      </button>
-	    </footer>
-	  </main>
-	</div>
+  <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background px-4">
+    <main class="w-full max-w-5xl max-h-[90vh] flex flex-col bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden">
+      <!-- HEADER -->
+      <header class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-4">
+          <div class="main-icon-box">
+            <span class="material-symbols-outlined text-3xl"
+              style="font-variation-settings:'FILL' 1;">history_edu</span>
+          </div>
+
+          <div>
+            <h1 class="font-headline font-extrabold text-xl text-foreground">
+              Stock Movement Log
+            </h1>
+
+            <p id="usageLogItemName"
+              class="text-xs lg:text-sm text-muted font-medium">
+              <span class="mx-2">|</span> SKU: ER-ARB-001
+            </p>
+          </div>
+        </div>
+
+        <button onclick="closeUsageLogModal()"
+          class="w-10 h-10 rounded-md flex items-center justify-center text-muted hover:text-foreground transition">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+      <!-- SUMMARY -->
+      <div class="p-5 grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0">
+        <div class="bg-background p-5 rounded-md border border-outline-variant">
+          <span class="text-xs uppercase tracking-wider text-muted">
+            Total QTY
+          </span>
+
+          <div class="mt-2">
+            <span id="usageCurrentStock" class="text-3xl font-bold text-foreground">
+              12.4
+            </span>
+          </div>
+        </div>
+
+        <div class="bg-background p-5 rounded-md border border-outline-variant">
+          <span class="text-xs uppercase tracking-wider text-muted">
+            Average Daily Deduction
+          </span>
+
+          <div class="mt-2 text-3xl font-bold text-foreground">
+            <span id="usageTotalOut">1,770</span>
+          </div>
+        </div>
+				
+        <div class="bg-background p-5 rounded-md border border-outline-variant">
+          <span class="text-xs uppercase tracking-wider text-muted">
+            Remaining Supply
+          </span>
+
+          <div class="mt-2 flex items-end gap-2">
+            <span id="usageAvgDaily" class="text-3xl font-bold text-foreground">
+              4.2
+            </span>
+            <span class="text-xs text-muted">days</span>
+          </div>
+        </div>
+      </div>
+      <!-- DATE FILTER -->
+      <div class="px-5 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-4 shrink-0">
+        <div>
+          <label for="usageStartDate" class="block text-xs font-semibold text-muted mb-2">
+            Start Date
+          </label>
+          <input type="date"
+            id="usageStartDate"
+            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none focus:border-foreground"
+          />
+        </div>
+
+        <div>
+          <label for="usageEndDate" class="block text-xs font-semibold text-muted mb-2">
+            End Date
+          </label>
+          <input type="date"
+            id="usageEndDate"
+            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none focus:border-foreground"
+          />
+        </div>
+      </div>
+     	<!-- TABLE -->
+			<div class="flex-1 min-h-0 px-5 overflow-y-auto custom-scrollbar">
+			  <div class="bg-background rounded-md border border-outline-variant overflow-hidden">
+			    <table class="w-full text-left">
+			      <thead class="sticky top-0 bg-background">
+			        <tr>
+			          <th class="p-4 text-xs uppercase text-muted">Timestamp</th>
+			          <th class="p-4 text-xs uppercase text-muted">Type</th>
+			          <th class="p-4 text-xs uppercase text-muted">Order ID</th>
+			          <th class="p-4 text-xs uppercase text-muted text-right">Qty</th>
+			          <th class="p-4 text-xs uppercase text-muted text-right">Stock</th>
+								<th class="p-4 text-xs uppercase text-muted">Created By</th>
+			        </tr>
+			      </thead>
+			
+			      <tbody id="usageLogTableBody"
+			        class="divide-y divide-outline-variant text-foreground">
+			      </tbody>
+			    </table>
+			  </div>
+			</div>
+
+        <!-- PAGINATION -->
+        <div id="usageLogPagination"
+          class="py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span id="usageLogPaginationInfo" class="text-xs text-muted">
+            Showing 0 entries
+          </span>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="usageLogPrevPage"
+              type="button"
+              class="h-9 px-3 rounded-md border border-outline-variant text-sm text-muted hover:text-foreground transition disabled:opacity-40"
+              disabled>
+              Previous
+            </button>
+
+            <span id="usageLogPageInfo"
+              class="text-xs text-foreground px-2">
+              Page 1
+            </span>
+
+            <button
+              id="usageLogNextPage"
+              type="button"
+              class="h-9 px-3 rounded-md border border-outline-variant text-sm text-muted hover:text-foreground transition disabled:opacity-40"
+              disabled>
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- FOOTER -->
+      <footer class="p-5 border-t border-outline-variant flex justify-end shrink-0">
+        <button onclick="closeUsageLogModal()"
+          class="px-5 py-2.5 rounded-md text-sm text-muted hover:text-foreground transition">
+          Close Log
+        </button>
+      </footer>
+    </main>
+  </div>
 </template>
 
 <!-- POPUP CHANGE PURCHASE STATUS -->
