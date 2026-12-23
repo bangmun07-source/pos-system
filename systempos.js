@@ -10042,7 +10042,7 @@ function renderUsagePagination(totalEntries, totalPages) {
   const prevBtn = document.getElementById("usageLogPrevPage");
   const nextBtn = document.getElementById("usageLogNextPage");
 
-  if (!infoEl || !pageEl || !prevBtn || !nextBtn) return;
+  if (!infoEl || !prevBtn || !nextBtn) return;
 
   const start = totalEntries === 0
     ? 0
@@ -10053,7 +10053,6 @@ function renderUsagePagination(totalEntries, totalPages) {
   );
 
   infoEl.innerText = `Showing ${start}-${end} of ${totalEntries} entries`;
-  pageEl.innerText = `Page ${usageLogCurrentPage} of ${totalPages}`;
   prevBtn.disabled = usageLogCurrentPage <= 1;
   nextBtn.disabled = usageLogCurrentPage >= totalPages;
 }
