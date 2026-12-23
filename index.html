@@ -4980,192 +4980,174 @@
 	</div>
 </template>
 
+<!-- POPUP Material PURCHASE -->
 
-	<!-- POPUP Material PURCHASE -->
-
+<!-- INGREDIENT PURCHASE DETAIL MODAL -->
 <template id="ingredientPurchaseActionModal">
-  <div class="fixed inset-0 z-[60] flex items-center justify-center p-6 bg-background backdrop-blur-md">
+  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-background p-4 overflow-y-auto">
     <div onclick="event.stopPropagation()"
-      class="w-full max-w-md bg-background rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden animate-in fade-in zoom-in duration-300">
+      class="w-full max-w-3xl max-h-[90vh] bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col">
       <!-- HEADER -->
-      <div class="p-6 border border-outline-variant flex items-center justify-between">
-        <div class="flex items-center gap-4">
-          <div class="relative">
-            <span
-              class="text-on-surface material-symbols-outlined text-2xl"
-              style="font-variation-settings:'FILL' 1;">
-              receipt_long
-            </span>
+      <div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="main-icon-box">
+            <span class="material-symbols-outlined text-3xl">receipt_long</span>
           </div>
 
           <div>
-            <h2 id="purchaseModalIngredient"
-              class="text-xl font-headline font-bold text-on-surface">
-              Ingredient
+            <h2 class="text-lg font-bold font-headline text-foreground">
+              Purchase Detail
             </h2>
-
-            <div class="flex items-center gap-2 mt-1">
-              <span class="w-2 h-2 rounded-md bg-on-surface"></span>
-              <span class="text-xs uppercase tracking-wider text-on-surface-variant">
-                Purchase:
-                <span
-                  id="purchaseModalId"
-                  class="text-on-surface-variant font-semibold">
-                </span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <button onclick="closePurchaseAction()"
-          class="w-10 h-10 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface transition">
-          <span class="material-symbols-outlined">
-            close
-          </span>
-        </button>
-      </div>
-
-      <!-- PURCHASE INFO -->
-      <div class="px-6 py-4 border-b border-outline-variant">
-        <div class="grid grid-cols-2 gap-y-3 text-sm">
-          <div>
-            <p class="text-xs text-on-surface-variant">
-              Date
-            </p>
-
-            <p id="purchaseModalDate"
-              class="font-semibold text-on-surface">
-              -
-            </p>
-          </div>
-
-          <div>
-            <p class="text-xs text-on-surface-variant">
-              Supplier
-            </p>
-
-            <p id="purchaseModalSupplier"
-              class="font-semibold text-on-surface">
-              -
-            </p>
-          </div>
-
-          <div>
-            <p class="text-xs text-on-surface-variant">
-              Quantity
-            </p>
-
-            <p id="purchaseModalQty"
-              class="font-semibold text-on-surface">
-              -
-            </p>
-          </div>
-
-          <div>
-            <p class="text-xs text-on-surface-variant">
-              Total Price
-            </p>
-
-            <p id="purchaseModalTotal"
-              class="font-semibold text-on-surface">
-              -
-            </p>
-          </div>
-
-          <div>
-            <p class="text-xs text-on-surface-variant">
-              Payment
-            </p>
-
-            <p id="purchaseModalPayment"
-              class="font-semibold text-on-surface">
-              -
-            </p>
-          </div>
-					
-          <div>
-            <p class="text-xs text-on-surface-variant">
-              Status
-            </p>
-
-            <p id="purchaseModalStatus"
-              class="font-semibold text-on-surface">
-              -
+            <p class="text-xs text-muted mt-1">
+              Ingredient purchase information
             </p>
           </div>
         </div>
+
+        <button type="button"
+          onclick="closePurchaseAction()"
+          class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground transition">
+          <span class="material-symbols-outlined">close</span>
+        </button>
       </div>
 
-      <!-- ACTION LIST -->
-      <div class="p-2 space-y-1">
-        <button onclick="openPurchaseStatusAction()"
-          class="w-full flex items-center justify-between p-4 rounded-md hover:bg-background transition group">
-          <div class="flex items-center gap-4">
-            <div class="w-10 h-10 flex items-center justify-center text-on-surface">
-              <span class="material-symbols-outlined text-lg"
-                style="font-variation-settings:'FILL' 1;">
-                sync
-              </span>
-            </div>
-
-            <div class="text-left">
-              <p class="text-xs lg:text-sm text-on-surface font-medium">
-                Change Purchase Status
-              </p>
-
-              <p class="text-xs text-on-surface-variant">
-                Update payment or purchase status
-              </p>
-            </div>
+      <!-- CONTENT -->
+      <div class="p-5 space-y-5 overflow-y-auto custom-scrollbar">
+        <section>
+          <div class="pb-3 border-b border-outline-variant mb-4">
+            <h3 class="text-sm font-semibold text-foreground">
+              Purchase Information
+            </h3>
+            <p class="text-xs text-muted mt-1">
+              Purchase identity and transaction details
+            </p>
           </div>
 
-          <span class="material-symbols-outlined text-on-surface-variant hover:text-on-surface">
-            chevron_right
-          </span>
-        </button>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-        <!-- VIEW NOTE -->
-        <button onclick="viewPurchaseNote()"
-          class="w-full flex items-center justify-between p-4 rounded-md hover:bg-background transition group">
-          <div class="flex items-center gap-4">
-            <div class="w-10 h-10 flex items-center justify-center text-on-surface">
-              <span class="material-symbols-outlined text-lg"
-                style="font-variation-settings:'FILL' 1;">
-                notes
-              </span>
+            <div class="md:col-span-2">
+              <label class="block text-xs text-muted mb-2">Purchase ID</label>
+              <div id="purchaseModalId"
+                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground break-all">
+                -
+              </div>
             </div>
 
-            <div class="text-left">
-              <p class="text-xs lg:text-sm text-on-surface font-medium">
-                View Purchase Note
-              </p>
+            <div>
+              <label class="block text-xs text-muted mb-2">Ingredient</label>
+              <div id="purchaseModalIngredient"
+                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold text-foreground">
+                -
+              </div>
+            </div>
 
-              <p class="text-xs text-on-surface-variant">
-                View additional purchase information
-              </p>
+            <div>
+              <label class="block text-xs text-muted mb-2">Purchase Date</label>
+              <div id="purchaseModalDate"
+                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+                -
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-muted mb-2">Supplier</label>
+              <div id="purchaseModalSupplier"
+                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+                -
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-muted mb-2">Quantity</label>
+              <div id="purchaseModalQty"
+                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+                -
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-muted mb-2">Total Price</label>
+              <div id="purchaseModalTotal"
+                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold text-foreground">
+                -
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-muted mb-2">Status</label>
+              <div id="purchaseModalStatus"
+                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+                -
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs text-muted mb-2">Created By</label>
+              <div id="purchaseModalCreatedBy"
+                class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground">
+                -
+              </div>
             </div>
           </div>
+        </section>
 
-          <span class="material-symbols-outlined text-on-surface-variant hover:text-on-surface">
-            chevron_right
-          </span>
-        </button>
+        <!-- PURCHASE NOTE -->
+        <section>
+          <div class="pb-3 border-b border-outline-variant mb-4">
+            <h3 class="text-sm font-semibold text-foreground">
+              Purchase Note
+            </h3>
+            <p class="text-xs text-muted mt-1">
+              Additional purchase information
+            </p>
+          </div>
+
+          <div id="purchaseNoteText"
+            class="min-h-[100px] px-3 py-3 bg-background border border-outline-variant rounded-md text-sm text-foreground whitespace-pre-wrap break-words">
+            -
+          </div>
+        </section>
+
+        <!-- PURCHASE ACTIONS -->
+        <section>
+          <div class="pb-3 border-b border-outline-variant mb-3">
+            <h3 class="text-sm font-semibold text-foreground">
+              Purchase Actions
+            </h3>
+          </div>
+
+          <button type="button"
+            onclick="openPurchaseStatusAction()"
+            class="w-full flex items-center justify-between p-4 border border-outline-variant rounded-md hover:bg-background-high transition">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-foreground">sync</span>
+              <div class="text-left">
+                <p class="text-sm font-medium text-foreground">
+                  Change Purchase Status
+                </p>
+                <p class="text-xs text-muted mt-1">
+                  Update purchase status
+                </p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-muted">chevron_right</span>
+          </button>
+        </section>
       </div>
 
       <!-- FOOTER -->
-      <div class="p-4">
-        <button onclick="closePurchaseAction()"
-          class="w-full h-11 rounded-md bg-background text-on-surface-variant hover:text-on-surface transition">
-          Close Menu
+      <div class="p-5 border-t border-outline-variant flex justify-end shrink-0">
+        <button type="button"
+          onclick="closePurchaseAction()"
+          class="h-10 px-4 text-sm font-medium text-muted hover:text-foreground transition">
+          Close
         </button>
       </div>
     </div>
   </div>
 </template>
 
-
-	<!-- POPUP Material PURCHASE NOTE -->
-	
+<!-- POPUP Material PURCHASE NOTE -->
 <template id="purchaseNoteModal">
   <div class="fixed inset-0 z-[70] flex items-center justify-center p-6 bg-background backdrop-blur-md">
     <div onclick="event.stopPropagation()"
@@ -5222,7 +5204,6 @@
 	
 
 <!-- POPUP DETAIL USAGE INVENTORY -->
-
 <template id="inventorydetailusageModal">
 	<div class="fixed inset-0 bg-background z-[100] flex items-center justify-center p-4 md:p-8 backdrop-blur-md">
 	  <main class="w-full max-w-5xl bg-background rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] flex flex-col max-h-[90vh] overflow-hidden shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
