@@ -16378,25 +16378,22 @@
   </div>
 </template>
 
-
 <!-- POPPUP ADD MATERIAL -->
-
 <template id="addmaterialModalTemplate">
-<div class="fixed inset-0 z-[9999] flex items-center justify-center p-6">
-  <!-- BACKDROP -->
-  <div class="absolute inset-0 bg-background backdrop-blur-md"></div>
-  <!-- MODAL -->
+	<div class="fixed inset-0 z-[9999] flex items-center justify-center p-6">
+	  <div class="absolute inset-0 bg-background backdrop-blur-sm"></div>
+	  <!-- MODAL -->
 	  <div class="relative w-full max-w-2xl">
-	    <div class="bg-background rounded-md overflow-hidden">
+	    <div class="bg-background rounded-md border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden">
 	      <!-- HEADER -->
-	      <div class="flex items-center justify-between px-6 py-5 border border-outline-variant">
+	      <div class="flex items-center justify-between px-6 py-5 border-b border-outline-variant">
 	        <div class="flex items-center gap-3">
 	          <span class="material-symbols-outlined text-on-surface">
 	            inventory
 	          </span>
 	
 	          <div>
-	            <p class="text-[10px] uppercase tracking-widest text-on-surface font-bold">
+	            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-semibold">
 	              New Registration
 	            </p>
 	
@@ -16405,97 +16402,96 @@
 	            </h2>
 	          </div>
 	        </div>
-
+	
 	        <button
 	          onclick="closeAddMaterialModal()"
-	          class="text-on-surface-variant hover:text-on-surface">
+	          class="text-on-surface-variant hover:text-on-surface transition-colors">
 	          ✕
 	        </button>
-     		</div>
+	      </div>
 	      <!-- CONTENT -->
-	      <div class="p-6 space-y-6">
+	      <div class="p-6 space-y-5">
 	        <!-- Branch -->
 	        <div>
-	          <label class="text-[10px] uppercase text-on-surface-variant">
+	          <label class="block text-xs font-semibold text-on-surface-variant mb-2">
 	            Select Branch
 	          </label>
-						
-	          <div class="relative mt-2">
-	            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface text-sm">
+	
+	          <div class="relative">
+	            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">
 	              store
 	            </span>
+	
 	            <select id="material_branch"
-	              class="w-full bg-background p-4 pl-12 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary">
+	              class="w-full bg-background p-3.5 pl-11 rounded-md text-sm text-on-surface border border-outline-variant focus:outline-none focus:ring-1 focus:ring-primary">
 	            </select>
 	          </div>
 	        </div>
 	        <!-- Material Name -->
 	        <div>
-	          <label
-	            class="text-[10px] uppercase text-on-surface-variant">
+	          <label class="block text-xs font-semibold text-on-surface-variant mb-2">
 	            Material Name
 	          </label>
+	
 	          <input id="material_name"
-	            class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary"
+	            class="w-full bg-background p-3.5 rounded-md text-sm text-on-surface border border-outline-variant focus:outline-none focus:ring-1 focus:ring-primary"
 	            placeholder="e.g. Single Origin Arabica Beans"
 	            type="text">
 	        </div>
 	        <!-- GRID -->
-	        <div class="grid grid-cols-2 gap-6">
+	        <div class="grid grid-cols-2 gap-4">
 	          <!-- Minimum Stock -->
 	          <div>
-	            <label class="text-[10px] uppercase text-on-surface-variant">
+	            <label class="block text-xs font-semibold text-on-surface-variant mb-2">
 	              Minimum Stock Threshold
 	            </label>
 	
-	            <div class="relative mt-2">
-	              <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface text-sm">
+	            <div class="relative">
+	              <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">
 	                warning
 	              </span>
 	
 	              <input id="material_min"
-	                class="w-full bg-background p-4 pl-12 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary"
+	                class="w-full bg-background p-3.5 pl-11 rounded-md text-sm text-on-surface border border-outline-variant focus:outline-none focus:ring-1 focus:ring-primary"
 	                placeholder="Low stock alert point"
 	                type="number">
 	            </div>
 	          </div>
-
 	          <!-- Unit -->
 	          <div>
-	            <label class="text-[10px] uppercase text-on-surface-variant">
+	            <label class="block text-xs font-semibold text-on-surface-variant mb-2">
 	              Unit
 	            </label>
 	
 	            <select id="material_unit"
-	              class="mt-2 w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary">
+	              class="w-full bg-background p-3.5 rounded-md text-sm text-on-surface border border-outline-variant focus:outline-none focus:ring-1 focus:ring-primary">
 	              <option>gram</option>
 	              <option>ml</option>
 	              <option>pcs</option>
 	            </select>
 	          </div>
-       	 	</div>
-
+	        </div>
 	        <!-- INFO BOX -->
-	        <div class="p-4 rounded-md bg-outline-variant border border-outline-variant flex gap-3">
-	          <span class="material-symbols-outlined text-on-surface">
+	        <div class="p-4 rounded-md bg-surface border border-outline-variant flex gap-3">
+	          <span class="material-symbols-outlined text-on-surface-variant">
 	            info
 	          </span>
 	
-	          <p class="text-xs text-on-surface-variant">
+	          <p class="text-xs leading-relaxed text-on-surface-variant">
 	            Materials added here will be available for stock tracking,
 	            procurement, and recipe management across selected branches.
 	          </p>
 	        </div>
 	      </div>
 	      <!-- FOOTER -->
-	      <div class="px-6 py-5 flex justify-end gap-3 bg-background border border-outline-variant" >
+	      <div class="px-6 py-4 flex justify-end gap-3 bg-background border-t border-outline-variant">
 	        <button onclick="closeAddMaterialModal()"
-	          class="text-on-surface-variant hover:text-on-surface">
+	          class="px-5 py-2.5 rounded-md text-sm font-semibold text-on-surface-variant hover:bg-outline-variant transition-colors">
 	          Cancel
 	        </button>
-	
+
 	        <button onclick="saveMaterial()"
-	          class="bottom-theme uppercase tracking-widest font-bold tracking-[0.20em] text-on-surface px-6 py-3 rounded-md">
+	          class="bottom-theme uppercase tracking-widest font-bold text-sm text-on-surface px-6 py-2.5 rounded-md">
 	          Register Material
 	        </button>
 	      </div>
@@ -16505,178 +16501,165 @@
 </template>
 
 
+
 <!-- POPPUP ADD SUPPLIER -->
 
 <template id="addsupplierModalTemplate">
-	<div data-modal="supplier">
-	  <!-- BACKDROP -->
-	  <div class="fixed inset-0 z-[9999] flex items-center justify-center p-6">
-	    <div class="absolute inset-0 bg-background backdrop-blur-md"></div>
-		    <div class="relative w-full max-w-2xl">
-		      <div class="bg-background rounded-md overflow-hidden border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-		        <!-- HEADER -->
-		        <div class="flex items-center justify-between px-6 py-5 border border-outline-variant">
-		          <div class="flex items-center gap-3">
-		            <span class="material-symbols-outlined text-on-surface">
-		              local_shipping
-		            </span>
-								
-		            <div>
-		              <p class="text-[10px] uppercase tracking-widest text-on-surface font-bold">
-		                New Registration
-		              </p>
-		
-		              <h2 class="text-lg font-bold text-on-surface">
-		                Register New Supplier
-		              </h2>
-		            </div>
-	          	</div>
+  <div data-modal="supplier">
+    <div class="fixed inset-0 z-[9999] flex items-center justify-center p-6">
+      <!-- BACKDROP -->
+      <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+      <!-- MODAL -->
+      <div class="relative w-full max-w-2xl">
+        <div class="bg-background rounded-md overflow-hidden border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+          <!-- HEADER -->
+          <div class="flex items-center justify-between px-6 py-5 border-b border-outline-variant">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-on-surface">
+                local_shipping
+              </span>
 
-							<button onclick="closeSupplierModal()"
-								class="text-on-surface-variant hover:text-on-surface">
-								✕
-							</button>
-        		</div>
-		        <!-- CONTENT -->
-		        <form onsubmit="event.preventDefault(); saveSupplier();"
-		          class="p-6 space-y-6">
-		          <!-- Branch -->
-		          <div>
-		            <label class="text-[10px] uppercase text-on-surface-variant">
-		              Select Branch
-		            </label>
-		
-		            <div class="relative mt-2">
-		              <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface text-sm">
-		                store
-		              </span>
-		
-		              <select id="supplier_branch"
-		                class="w-full bg-background border border-outline-variant rounded-md p-4 pl-12 text-on-surface focus:ring-1 focus:ring-primary">
-		                <option>Pusat</option>
-		                <option>Outlet 1</option>
-		                <option>Outlet 2</option>
-		                <option>Outlet 3</option>
-		              </select>
-		            </div>
-		          </div>
-		          <!-- GRID -->
-		          <div class="grid grid-cols-2 gap-6">
-		            <!-- Supplier Name -->
-		            <div>
-		              <label class="text-[10px] uppercase text-on-surface-variant">
-		                Supplier Name
-		              </label>
-		              <input id="supplier_name"
-		                class="mt-2 w-full bg-background border border-outline-variant rounded-md p-4 text-on-surface focus:ring-1 focus:ring-primary"
-		                placeholder="e.g. Arabica Origins Ltd."
-		                type="text">
-		            </div>
-		            <!-- Category -->
-					<div>
-					  <label class="text-[10px] uppercase text-on-surface-variant">
-					    Category
-					  </label>
-					
-					  <input id="supplier_category"
-					    type="text"
-					    placeholder="Enter supplier category..."
-					    class="mt-2 w-full bg-background border border-outline-variant rounded-md p-4 text-on-surface focus:ring-1 focus:ring-primary outline-none">
-					</div>
+              <div>
+                <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-semibold">
+                  New Registration
+                </p>
 
-		            <!-- Contact -->
-		            <div>
-		              <label class="text-[10px] uppercase text-on-surface-variant">
-		                Contact Person
-		              </label>
-		
-		              <input id="supplier_contact"
-		                class="mt-2 w-full bg-background border border-outline-variant rounded-md p-4 text-on-surface focus:ring-1 focus:ring-primary"
-		                type="text">
-		            </div>
-	            <!-- Phone -->
-	            <div>
-	              <label class="text-[10px] uppercase text-on-surface-variant">
-	                Phone Number
-	              </label>
+                <h2 class="text-lg font-bold text-on-surface">
+                  Register New Supplier
+                </h2>
+              </div>
+            </div>
 
-		              <div class="mt-2 flex rounded-md overflow-hidden border border-outline-variant">
-		                <span class="px-4 flex items-center bg-background text-on-surface font-bold">
-		                  +62
-		                </span>
-		
-		                <input id="supplier_phone"
-		                  class="flex-1 bg-background p-4 text-on-surface"
-		                  type="tel">
-		              </div>
-           		 	</div>
-							</div>
+            <button onclick="closeSupplierModal()"
+              class="text-on-surface-variant hover:text-on-surface transition-colors">
+              ✕
+            </button>
+          </div>
+          <!-- CONTENT -->
+          <form onsubmit="event.preventDefault(); saveSupplier();"
+            class="p-6 space-y-5">
+            <!-- Branch -->
+            <div>
+              <label class="block text-xs font-semibold text-on-surface-variant mb-2">
+                Select Branch
+              </label>
 
-							<!-- ADDRESS -->
-							<div>
-								<label class="text-[10px] uppercase text-on-surface-variant">
-									Supplier Address
-								</label>
-		
-								<textarea id="supplier_address"
-									rows="3"
-									class="mt-2 w-full bg-background border border-outline-variant rounded-md p-4 text-on-surface resize-none focus:ring-1 focus:ring-primary"></textarea>
-							</div>
-		          <!-- STATUS BOX -->
-		          <div class="p-4 rounded-md border border-outline-variant flex justify-between items-center">
-		            <div>
-		              <p class="font-medium text-on-surface">
-		                Active Status
-		              </p>
-		
-		              <p class="text-xs text-on-surface-variant">
-		                Supplier can be used for procurement and purchasing.
-		              </p>
-		            </div>
-	
-			            <label class="relative inline-flex items-center cursor-pointer">
-			              <input id="supplier_status"
-			                checked
-			                class="sr-only peer"
-			                type="checkbox">
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">
+                  store
+                </span>
 
-			              <div class="cursor-pointer w-11 h-6
-										  bg-on-surface-variant
-										  rounded-md relative
-										  border border-outline-variant
-										  peer
-										  peer-checked:bg-foreground
-										  after:content-['']
-										  after:absolute
-										  after:top-[2px]
-										  after:left-[2px]
-										  after:h-5
-										  after:w-5
-										  after:rounded-md
-										  after:bg-background
-										  after:transition-all
-										  peer-checked:after:translate-x-full">
-									</div>
-		            </label>
-		          </div>
-		        </form>
-		        <!-- FOOTER -->
-		        <div class="px-6 py-5 flex justify-end gap-3 bg-background border-t border-outline-variant">
-		          <button onclick="closeSupplierModal()"
-		            class="text-on-surface-variant hover:text-on-surface">
-		           	 Cancel
-		          </button>
+                <select id="supplier_branch"
+                  class="w-full bg-background border border-outline-variant rounded-md p-3.5 pl-11 text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary">
+                  <option>Pusat</option>
+                  <option>Outlet 1</option>
+                  <option>Outlet 2</option>
+                  <option>Outlet 3</option>
+                </select>
+              </div>
+            </div>
+            <!-- GRID -->
+            <div class="grid grid-cols-2 gap-4">
+              <!-- Supplier Name -->
+              <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-2">
+                  Supplier Name
+                </label>
+
+                <input id="supplier_name"
+                  class="w-full bg-background border border-outline-variant rounded-md p-3.5 text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="e.g. Arabica Origins Ltd."
+                  type="text">
+              </div>
+              <!-- Category -->
+              <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-2">
+                  Category
+                </label>
+
+                <input id="supplier_category"
+                  type="text"
+                  placeholder="Enter supplier category..."
+                  class="w-full bg-background border border-outline-variant rounded-md p-3.5 text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary">
+              </div>
+              <!-- Contact -->
+              <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-2">
+                  Contact Person
+                </label>
+
+                <input id="supplier_contact"
+                  class="w-full bg-background border border-outline-variant rounded-md p-3.5 text-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
+                  type="text">
+              </div>
+              <!-- Phone -->
+              <div>
+                <label class="block text-xs font-semibold text-on-surface-variant mb-2">
+                  Phone Number
+                </label>
+
+                <div class="flex rounded-md overflow-hidden border border-outline-variant">
+                  <span class="px-4 flex items-center bg-surface text-on-surface-variant text-sm font-semibold border-r border-outline-variant">
+                    +62
+                  </span>
+
+                  <input id="supplier_phone"
+                    class="flex-1 min-w-0 bg-background p-3.5 text-sm text-on-surface focus:outline-none"
+                    type="tel">
+                </div>
+              </div>
+            </div>
+            <!-- ADDRESS -->
+            <div>
+              <label class="block text-xs font-semibold text-on-surface-variant mb-2">
+                Supplier Address
+              </label>
+
+              <textarea id="supplier_address"
+                rows="3"
+                class="w-full bg-background border border-outline-variant rounded-md p-3.5 text-sm text-on-surface resize-none focus:outline-none focus:ring-1 focus:ring-primary"></textarea>
+            </div>
+            <!-- STATUS BOX -->
+            <div class="p-4 rounded-md bg-surface border border-outline-variant flex justify-between items-center">
+              <div>
+                <p class="text-sm font-semibold text-on-surface">
+                  Active Status
+                </p>
+
+                <p class="text-xs text-on-surface-variant mt-1">
+                  Supplier can be used for procurement and purchasing.
+                </p>
+              </div>
 							
-		          <button onclick="saveSupplier()"
-		            class="bottom-theme px-6 py-3 rounded-md font-bold text-on-surface">
-		            Register Supplier
-		          </button>
-		        </div>
-		      </div>
-		    </div>
-		  </div>
-		</div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input id="supplier_status"
+                  checked
+                  class="sr-only peer"
+                  type="checkbox">
+
+                <div class="w-11 h-6 bg-on-surface-variant rounded-md relative border border-outline-variant peer-checked:bg-foreground after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-md after:bg-background after:transition-all peer-checked:after:translate-x-full">
+                </div>
+              </label>
+            </div>
+          </form>
+          <!-- FOOTER -->
+          <div class="px-6 py-4 flex justify-end gap-3 bg-background border-t border-outline-variant">
+            <button onclick="closeSupplierModal()"
+              class="px-5 py-2.5 rounded-md text-sm font-semibold text-on-surface-variant hover:bg-outline-variant transition-colors">
+              Cancel
+            </button>
+
+            <button onclick="saveSupplier()"
+              class="bottom-theme px-6 py-2.5 rounded-md font-bold text-sm text-on-surface">
+              Register Supplier
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
+
 
 
 <!-- POPPUP ADD MEMBER -->
