@@ -10050,41 +10050,25 @@ function toggleLoading(show) {
 
 function showToast(msg, type = "success") {
   const container = document.getElementById("toast-container");
-  if (!container) {
-    return;
-  }
+  if (!container) return;
+
   const toast = document.createElement("div");
-  toast.className = `
-    w-[200px]
-    h-[50px]
-    px-3
-    break-words
-    bg-background
-    border border-outline-variant group
-    shadow-[0_2px_10px_rgba(0,0,0,0.15)]
-    relative
-    px-6 pt-4
-    rounded-md
-    text-[12px]
-    items-center
-    justify-center
-    text-center
-    font-semibold
-    animate-in fade-in zoom-in
-    pointer-events-auto
-    ${
-      type === "error"
-      ? "text-red-700"
-      : "text-emerald-700"
+  toast.className = `w-[200px] h-[50px] px-3 break-words bg-background border border-outline-variant group shadow-[0_2px_10px_rgba(0,0,0,0.15)] relative px-6 pt-4 rounded-md text-[12px] items-center justify-center text-center font-semibold animate-in fade-in zoom-in pointer-events-auto
+    ${ type === "error"
+			? "text-red-700"
+			: "text-emerald-700"
     }
   `;
 
   toast.textContent = msg;
   container.appendChild(toast);
+
   setTimeout(() => {
-    toast.classList.add( "opacity-0" );
-    setTimeout(()=>{ toast.remove(); ,300);
-  },3000);
+    toast.classList.add("opacity-0");
+    setTimeout(() => {
+      toast.remove();
+    }, 300);
+  }, 3000);
 }	
 
 async function saveRecipe() {
