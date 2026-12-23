@@ -8215,22 +8215,21 @@ function renderPurchaseStatus(status) {
 }
 
 window.openPurchaseAction = function (purchaseId) {
-  const purchase = purchaseData.find( item => String(item.ID) === String(purchaseId) );
-  if (!purchase) { return; }
-	
-	window.currentPurchaseAction = purchase;
-	
-  const template = document.getElementById( "ingredientPurchaseActionModal" );
-  if (!template) { return; }
+  const purchase = purchaseData.find(item => String(item.ID) === String(purchaseId));
+  if (!purchase) return;
+
+  window.currentPurchaseAction = purchase;
+
+  const template = document.getElementById("ingredientPurchaseActionModal");
+  if (!template) return;
+
   // Hapus popup lama
-  document
-    .querySelectorAll(".purchase-action-modal")
-    .forEach(el => el.remove());
+  document.querySelectorAll(".purchase-action-modal") .forEach(el => el.remove());
 
   // Clone template
   const clone = template.content.cloneNode(true);
   const wrapper = document.createElement("div");
-	
+
   wrapper.className = "purchase-action-modal";
   wrapper.appendChild(clone);
   document.body.appendChild(wrapper);
@@ -8240,23 +8239,24 @@ window.openPurchaseAction = function (purchaseId) {
   // ISI DATA
   const setText = (id, value) => {
     const el = wrapper.querySelector("#" + id);
-    if (el) { el.textContent = value ?? "-"; }
+    if (el) el.textContent = value ?? "-";
   };
 
-  setText( "purchaseModalIngredient", purchase.Ingredient );
-  setText( "purchaseModalId", purchase.ID );
-  setText( "purchaseModalDate", purchase.Date );
-  setText( "purchaseModalSupplier", purchase.Name_Supplier );
-  setText( "purchaseModalQty", purchase.Qty );
-  setText( "purchaseModalTotal",
+  setText("purchaseModalIngredient", purchase.Ingredient);
+  setText("purchaseModalId", purchase.ID);
+  setText("purchaseModalDate", purchase.Date);
+  setText("purchaseModalSupplier", purchase.Name_Supplier);
+  setText("purchaseModalQty", purchase.Qty);
+  setText("purchaseModalTotal",
     new Intl.NumberFormat("id-ID", {
       style: "currency",
       currency: "IDR",
       maximumFractionDigits: 0
     }).format(Number(purchase.Total_Price || 0))
   );
-  setText( "purchaseModalPayment", purchase.Payment_Method );
-  setText( "purchaseModalStatus", purchase.Status );
+  setText("purchaseModalStatus", purchase.Status);
+  setText("purchaseModalCreatedBy", purchase.Created_By);
+  setText("purchaseNoteText", purchase.Note || "Tidak ada catatan.");
 };
 
 window.closePurchaseAction = function () {
@@ -8266,39 +8266,6 @@ window.closePurchaseAction = function () {
   }
   document.body.style.overflow = "";
 };
-
-window.viewPurchaseNote = function () {
-  const purchase = window.currentPurchaseAction;
-  if (!purchase) { return; }
-	
-  const template = document.getElementById("purchaseNoteModal");
-  if (!template) { return; }
-	
-  document
-    .querySelectorAll(".purchase-note-modal")
-    .forEach(el => el.remove());
-	
-  const clone = template.content.cloneNode(true);
-  const wrapper = document.createElement("div");
-	
-  wrapper.className = "purchase-note-modal";
-  wrapper.appendChild(clone);
-  document.body.appendChild(wrapper);
-  window.purchaseNoteModalEl = wrapper;
-  document.body.style.overflow = "hidden";
-	
-  const note = wrapper.querySelector("#purchaseNoteText");
-  if (note) { note.textContent = purchase.Note || "Tidak ada catatan."; }
-};
-
-window.closePurchaseNote = function () {
-  if (window.purchaseNoteModalEl) {
-    window.purchaseNoteModalEl.remove();
-    window.purchaseNoteModalEl = null;
-  }
-  document.body.style.overflow = "";
-};
-
 
 window.openPurchaseStatusAction = function () {
   const purchase = window.currentPurchaseAction;
