@@ -5391,342 +5391,356 @@
   </div>
 </template>
 
-
 <!-- POPUP EDIT SUPPLIER -->
 <template id="editsupplierModal">
-<div class="fixed inset-0 z-[9999] flex items-center justify-center p-6 bg-background backdrop-blur-md">
-  <div class="bg-background w-full max-w-lg rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden border border-outline-variant flex flex-col shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-    <!-- HEADER -->
-    <div class="px-8 py-6 flex justify-between items-center border border-outline-variant">
-      <div>
-        <h2 class="font-headline font-bold text-2xl tracking-tight text-on-surface">
-          Edit Supplier Information
-        </h2>
-
-        <p class="text-on-surface-variant text-xs uppercase tracking-widest mt-1">
-          MUNO • Digital Concierge
-        </p>
-      </div>
-
-      <button onclick="closeEditSupplierModal()"
-        class="w-10 h-10 flex items-center justify-center rounded-md hover:text-on-surface transition-colors">
-        <span class="material-symbols-outlined text-on-surface-variant">close</span>
-      </button>
-    </div>
-
-    <!-- BODY -->
-    <div class="p-8 space-y-6">
-      <!-- Supplier Name -->
-      <div class="space-y-2">
-        <label class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1">
-          Supplier Name
-        </label>
-
-        <input id="supplierNameInput"
-          class="w-full bg-background p-3.5 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary-container outline-none transition-all"
-          type="text" value="-">
-      </div>
-
-      <!-- Category + Contact -->
-      <div class="grid grid-cols-2 gap-4">
-        <div class="space-y-2">
-		  <label class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1">
-		    Category
-		  </label>
-		
-		  <input id="supplierCategoryInput"
-		    class="w-full bg-background p-3.5 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary-container outline-none transition-all"
-		    type="text"
-		    placeholder="Enter supplier category...">
-		</div>
-
-        <div class="space-y-2">
-          <label class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1">
-            Contact Person
-          </label>
-
-          <input id="supplierContactInput"
-            class="w-full bg-background p-3.5 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary-container outline-none"
-            type="text" value="-">
-        </div>
-      </div>
-
-      <!-- Phone -->
-      <div class="space-y-2">
-        <label class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1">
-          Phone Number
-        </label>
-
-        <div class="flex rounded-md overflow-hidden border border-outline-variant">
-          <div class="bg-background px-4 py-3.5 text-on-surface-variant font-medium">
-            +62
-          </div>
-
-          <input id="supplierPhoneInput"
-            class="flex-1 bg-background px-4 py-3.5 text-on-surface focus:ring-1 focus:ring-primary-container outline-none transition-all"
-            type="tel" value="-">
-        </div>
-      </div>
-
-      <!-- Address -->
-      <div class="space-y-2">
-        <label class="text-xs font-bold text-on-surface-variant uppercase tracking-wider px-1">
-          Supplier Address
-        </label>
-
-        <textarea id="supplierAddressInput"
-          class="w-full bg-background p-3.5 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary-container outline-none resize-none min-h-[100px]"
-          placeholder="Enter full supplier address..."></textarea>
-      </div>
-
-      <!-- STATUS -->
-      <div class="flex items-center justify-between p-4 bg-background rounded-md border border-outline-variant">
+  <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background px-4">
+    <div class="w-full max-w-lg max-h-[90vh] flex flex-col bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden">
+      <div class="p-5 border-b border-outline-variant flex justify-between items-center shrink-0">
         <div>
-          <p class="font-bold text-on-surface">Supplier Status</p>
-          <p class="text-xs text-on-surface-variant">
-            Active suppliers are visible in purchase orders
+          <h2 class="font-headline font-bold text-lg text-foreground">
+            Edit Supplier
+          </h2>
+
+          <p class="text-muted text-xs uppercase tracking-widest mt-1">
+            MUNO • Digital Concierge
           </p>
         </div>
 
-        <input id="supplierStatusInput" type="checkbox" class="sr-only peer" checked />
-        	<label for="supplierStatusInput"
-						class="cursor-pointer w-14 h-7
-							 bg-on-surface-variant
-							 rounded-md block relative
-							 border border-outline-variant
-							 peer-checked:bg-foreground
-							 after:content-['']
-							 after:absolute
-							 after:top-[4px]
-							 after:left-[4px]
-							 after:h-5
-							 after:w-6
-							 after:rounded-md
-							 after:bg-background
-							 after:transition-all	
-							 peer-checked:after:translate-x-full">
-				</label>
+        <button type="button"
+          onclick="closeEditSupplierModal()"
+          class="w-9 h-9 flex items-center justify-center rounded-md text-muted hover:text-foreground">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <!-- BODY -->
+      <div class="p-5 space-y-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+        <!-- SUPPLIER NAME -->
+        <div>
+          <label class="block text-xs text-muted mb-2">
+            Supplier Name
+          </label>
+
+          <input id="supplierNameInput"
+            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none"
+            type="text"
+            value="-">
+        </div>
+        <!-- CATEGORY + CONTACT -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-muted mb-2">
+              Category
+            </label>
+
+            <input id="supplierCategoryInput"
+              class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none"
+              type="text"
+              placeholder="Enter supplier category...">
+          </div>
+
+          <div>
+            <label class="block text-xs text-muted mb-2">
+              Contact Person
+            </label>
+
+            <input id="supplierContactInput"
+              class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none"
+              type="text"
+              value="-">
+          </div>
+        </div>
+        <!-- PHONE -->
+        <div>
+          <label class="block text-xs text-muted mb-2">
+            Phone Number
+          </label>
+
+          <div class="flex h-10 rounded-md overflow-hidden border border-outline-variant">
+            <div class="bg-surface px-4 flex items-center text-muted text-sm font-medium border-r border-outline-variant">
+              +62
+            </div>
+
+            <input id="supplierPhoneInput"
+              class="flex-1 min-w-0 bg-background px-3 text-sm text-foreground outline-none"
+              type="tel"
+              value="-">
+          </div>
+        </div>
+        <!-- ADDRESS -->
+        <div>
+          <label class="block text-xs text-muted mb-2">
+            Supplier Address
+          </label>
+
+          <textarea id="supplierAddressInput"
+            class="w-full px-3 py-3 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none resize-none min-h-[100px]"
+            placeholder="Enter full supplier address..."></textarea>
+        </div>
+        <!-- STATUS -->
+        <div class="flex items-center justify-between p-4 bg-surface rounded-md border border-outline-variant">
+          <div>
+            <p class="text-sm font-semibold text-foreground">
+              Supplier Status
+            </p>
+
+            <p class="text-xs text-muted mt-1">
+              Active suppliers are visible in purchase orders
+            </p>
+          </div>
+
+          <input id="supplierStatusInput"
+            type="checkbox"
+            class="sr-only peer"
+            checked />
+
+          <label for="supplierStatusInput"
+            class="cursor-pointer w-11 h-6 bg-muted rounded-md block relative border border-outline-variant peer-checked:bg-foreground
+            after:content-['']
+            after:absolute
+            after:top-[2px]
+            after:left-[2px]
+            after:h-5
+            after:w-5
+            after:rounded-md
+            after:bg-background
+            after:transition-all
+            peer-checked:after:translate-x-full">
+          </label>
+        </div>
+      </div>
+      <!-- FOOTER -->
+      <div class="p-5 border-t border-outline-variant flex justify-end gap-3 shrink-0">
+        <button type="button"
+          onclick="closeEditSupplierModal()"
+          class="h-10 px-4 text-muted hover:text-foreground text-sm font-medium">
+          Cancel
+        </button>
+
+        <button type="button"
+          onclick="saveeditSupplier()"
+          class="h-10 px-4 rounded-md bottom-theme text-sm font-medium">
+          Save Changes
+        </button>
       </div>
     </div>
-
-    <!-- FOOTER -->
-    <div class="px-6 py-5 flex justify-end gap-3 bg-background border-t border-outline-variant">
-      <button onclick="closeEditSupplierModal()"
-        class="px-6 py-3 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-outline-variant transition-all">
-        Cancel
-      </button>
-
-      <button onclick="saveeditSupplier()"
-        class="px-8 py-3 bottom-theme uppercase tracking-widest font-bold text-on-surface-variant tracking-[0.20em]">
-        Save Changes
-      </button>
-    </div>
   </div>
-</div>
 </template>
 
-<!-- POPPUP RECIPE MASTER INVENTORY -->
+
+<!-- POPUP RECIPE MASTER INVENTORY -->
 <template id="recipemasterledgerModal">
-	<!-- Modal Backdrop -->
-	<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background backdrop-blur-md">
-	  <main class="relative w-full max-w-2xl bg-background rounded-md overflow-hidden flex flex-col border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
-	    <header class="px-8 pt-8 pb-6 flex flex-col gap-1 border border-outline-variant">
-	      <div class="flex justify-between items-start">
-	        <span class="text-xs font-bold uppercase tracking-[0.2em] text-on-surface-variant">
-	          Product Detail Management
-	        </span>
-	
-	        <button onclick="closeRecipeMasterModal()"
-	          class="p-1 text-on-surface-variant hover:text-on-surface transition-colors">
-	          <span class="material-symbols-outlined">close</span>
-	        </button>
-	      </div>
-	
-	      <h1 id="recipeTitle"
-	        class="text-xk md:text-3xl font-headline font-semibold text-on-surface uppercase tracking-[0.10em]">
-	        #PRD-4021 - Signature Wagyu Ribs
-	      </h1>
-	    </header>
-	    <!-- TAB -->
-	    <div class="px-8 flex gap-8 border border-outline-variant">
-	      <button id="tab-overview"
-	        class="pb-4 text-sm font-semibold border-b-2 border-white text-on-surface"
-	        onclick="switchTab('overview')">
-	        Overview
-	      </button>
-	
-	      <button id="tab-history"
-	        class="pb-4 text-sm font-semibold border-b-2 border-transparent text-on-surface-variant hover:text-on-surface transition-all"
-	        onclick="switchTab('history')">
-	        Price History
-	      </button>
-	    </div>
-	    <!-- PRODUCT IMAGE -->
-	    <div class="space-y-3 pt-8 px-8">
-	      <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-	        Product Image
-	      </label>
-	      <div class="flex items-center gap-5">
-	        <!-- Preview -->
-	        <div class="relative w-28 h-28 rounded-2xl overflow-hidden bg-background border border-outline-variant">
-	          <img id="recipeImagePreview"
-	            src="https://placehold.co/300x300?text=No+Image"
-	            class="w-full h-full object-cover">
-	          <button type="button"
-	            onclick="removeRecipeImage()"
-	            class="absolute top-2 right-2 w-7 h-7 rounded-md bg-background text-white flex items-center justify-center">
-	            <span class="material-symbols-outlined text-sm">
-	              close
-	            </span>
-	          </button>
-	        </div>
-	        <!-- Upload Area -->
-	        <div class="flex-1">
-	          <label for="recipeImageInput"
-	            class="flex flex-col items-center justify-center gap-2 p-6 rounded-md border border-dashed border-outline-variant cursor-pointer hover:border-on-surface hover:bg-outline-variant transition">
-	            <span
-	              class="material-symbols-outlined text-on-surface text-3xl">
-	              add_photo_alternate
-	            </span>
-	
-	            <span class="text-xs lg:text-sm text-on-surface-variant text-center">
-	              Click to upload image
-	            </span>
-	          </label>
-	
-	          <input
-	            id="recipeImageInput"
-	            type="file"
-	            accept="image/*"
-	            class="hidden"
-	            onchange="previewRecipeImage(event)">
-	        </div>
-	      </div>
-	    </div>
-	    <!-- CONTENT -->
-	    <div class="p-8 min-h-[420px]">
-	      <section id="content-overview" class="space-y-8">
-	        <!-- PRODUCT NAME -->
-	        <div class="space-y-2">
-	          <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-	            Product Name
-	          </label>
-	
-	          <div class="relative">
-	            <input id="recipeNameInput"
-	              class="w-full bg-background p-4 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary-container outline-none transition-all"
-	              type="text">
-	
-	            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant">
-	              <span class="material-symbols-outlined">edit</span>
-	            </span>
-	          </div>
-	        </div>
-	        <!-- PRICE -->
-	        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-	          <div class="space-y-2">
-	            <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-	              Selling Price (IDR)
-	            </label>
-	
-	            <div class="relative">
-	              <div class="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-on-surface-variant pointer-events-none">
-	                Rp
-	              </div>
-	
-	              <input id="recipeSellingPrice"
-	                class="w-full bg-background p-4 pl-12 rounded-md text-on-surface font-bold border border-outline-variant focus:ring-1 focus:ring-primary-container "
-	                type="text">
-	            </div>
-	          </div>
-	
-	          <div class="space-y-2">
-	            <label class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-	              Net Price (IDR)
-	            </label>
-	
-	            <div class="relative">
-	              <div class="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-on-surface-variant pointer-events-none">
-	                Rp
-	              </div>
-	
-	              <input id="recipeNetPrice"
-	                class="w-full bg-background p-4 pl-12 rounded-md text-on-surface border border-outline-variant focus:ring-1 focus:ring-primary-container "
-	                type="text">
-	            </div>
-	          </div>
-	        </div>
-	        <!-- MARGIN CARD -->
-	        <div class="relative overflow-hidden p-6 rounded-md bg-background border border-outline-variant">
-	          <div class="flex justify-between items-center">
-	            <div class="flex items-center gap-4">
-	              <div class="main-icon-box">
-						      <span class="main-icon-box material-symbols-outlined text-3xl"
-						            style="font-variation-settings:'FILL' 1;">insights</span>
-	              </div>
-	
-	              <div>
-	                <h4 class="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
-	                  Margin Intelligence
-	                </h4>
-	                <p class="text-xs lg:text-sm text-on-surface-variant">
-	                  Profit per unit sold
-	                </p>
-	              </div>
-	            </div>
-	
-	            <div class="text-right">
-	              <div id="recipeMarginPercent"
-	                class="text-3xl font-headline font-black text-on-surface">
-	                0%
-	              </div>
-	
-	              <p id="recipeProfitValue"
-	                class="text-xs lg:text-sm text-on-surface-variant">
-	                Rp 0
-	              </p>
-	            </div>
-	          </div>
-	        </div>
-	      </section>
-	      <!-- HISTORY -->
-	      <section id="content-history" class="hidden">
-	        <div class="rounded-md overflow-hidden border border-outline-variant bg-background">
-	          <div class="max-h-[350px] overflow-y-auto custom-scrollbar">
-	            <table class="w-full text-left">
-	              <thead class="bg-background border border-outline-variant">
-	                <tr class="text-xs uppercase text-on-surface-variant">
-	                  <th class="px-6 py-4">Date</th>
-	                  <th class="px-6 py-4">Old Net Price</th>
-	                  <th class="px-6 py-4">New Net Price</th>
-	                  <th class="px-6 py-4">Authorized By</th>
-	                </tr>
-	              </thead>
-	
-	              <tbody id="recipePriceHistoryTable"
-	                class="divide-y divide-outline-variant">
-	              </tbody>
-	            </table>
-	          </div>
-	        </div>
-	      </section>
-	    </div>
-	    <!-- FOOTER -->
-	    <footer class="px-8 py-6 flex gap-4 bg-background border-t border-outline-variant">
-	      <button onclick="closeRecipeMasterModal()"
-	        class="flex-1 py-3 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-outline-variant transition-all">
-	        Discard Changes
-	      </button>
-	
-	      <button onclick="saveRecipeMaster()"
-	        class="flex-[1.5] py-3 bottom-theme uppercase tracking-widest font-bold text-on-surface-variant tracking-[0.20em] flex items-center justify-center gap-2">
-	        <span class="material-symbols-outlined text-sm lg:text-base">save</span>
-	        Update Product Details
-	      </button>
-	    </footer>
-	  </main>
-	</div>
+  <div class="fixed inset-0 z-[100] flex items-center justify-center bg-background px-4">
+    <main class="relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-background rounded-md overflow-hidden border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+      <!-- HEADER -->
+      <header class="p-5 border-b border-outline-variant shrink-0">
+        <div class="flex justify-between items-start">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-muted">
+            Product Detail Management
+          </span>
+
+          <button type="button"
+            onclick="closeRecipeMasterModal()"
+            class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground rounded-md">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <h1 id="recipeTitle"
+          class="text-xl md:text-2xl font-headline font-semibold text-foreground uppercase tracking-[0.10em] mt-2">
+          #PRD-4021 - Signature Wagyu Ribs
+        </h1>
+      </header>
+
+      <!-- TAB -->
+      <div class="px-5 flex gap-8 border-b border-outline-variant shrink-0">
+        <button id="tab-overview"
+          class="pb-3 pt-3 text-sm font-semibold border-b-2 border-foreground text-foreground"
+          onclick="switchTab('overview')">
+          Overview
+        </button>
+
+        <button id="tab-history"
+          class="pb-3 pt-3 text-sm font-semibold border-b-2 border-transparent text-muted hover:text-foreground transition-all"
+          onclick="switchTab('history')">
+          Price History
+        </button>
+      </div>
+      <!-- SCROLLABLE CONTENT -->
+      <div class="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+        <!-- PRODUCT IMAGE -->
+        <div class="p-5 space-y-3">
+          <label class="block text-xs font-bold uppercase tracking-widest text-muted">
+            Product Image
+          </label>
+
+          <div class="flex items-center gap-5">
+            <!-- PREVIEW -->
+            <div class="relative w-28 h-28 rounded-md overflow-hidden bg-background border border-outline-variant shrink-0">
+              <img id="recipeImagePreview"
+                src="https://placehold.co/300x300?text=No+Image"
+                class="w-full h-full object-cover">
+
+              <button type="button"
+                onclick="removeRecipeImage()"
+                class="absolute top-2 right-2 w-7 h-7 rounded-md bg-background text-foreground flex items-center justify-center">
+                <span class="material-symbols-outlined text-sm">
+                  close
+                </span>
+              </button>
+            </div>
+            <!-- UPLOAD AREA -->
+            <div class="flex-1 min-w-0">
+              <label for="recipeImageInput"
+                class="flex flex-col items-center justify-center gap-2 p-6 rounded-md border border-dashed border-outline-variant cursor-pointer hover:border-foreground hover:bg-surface transition">
+                <span class="material-symbols-outlined text-foreground text-3xl">
+                  add_photo_alternate
+                </span>
+
+                <span class="text-xs text-muted text-center">
+                  Click to upload image
+                </span>
+              </label>
+
+              <input id="recipeImageInput"
+                type="file"
+                accept="image/*"
+                class="hidden"
+                onchange="previewRecipeImage(event)">
+            </div>
+          </div>
+        </div>
+        <!-- CONTENT -->
+        <div class="p-5 min-h-[420px]">
+          <section id="content-overview" class="space-y-6">
+            <!-- PRODUCT NAME -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                Product Name
+              </label>
+
+              <div class="relative">
+                <input id="recipeNameInput"
+                  class="w-full h-10 px-3 pr-10 rounded-md bg-background text-foreground border border-outline-variant text-sm outline-none"
+                  type="text">
+
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-muted">
+                  <span class="material-symbols-outlined">edit</span>
+                </span>
+              </div>
+            </div>
+            <!-- PRICE -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- SELLING PRICE -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                  Selling Price (IDR)
+                </label>
+
+                <div class="relative">
+                  <div class="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-muted pointer-events-none text-sm">
+                    Rp
+                  </div>
+
+                  <input id="recipeSellingPrice"
+                    class="w-full h-10 px-3 pl-12 rounded-md bg-background text-foreground font-bold border border-outline-variant text-sm outline-none"
+                    type="text">
+                </div>
+              </div>
+              <!-- NET PRICE -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-widest text-muted mb-2">
+                  Net Price (IDR)
+                </label>
+
+                <div class="relative">
+                  <div class="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-muted pointer-events-none text-sm">
+                    Rp
+                  </div>
+
+                  <input id="recipeNetPrice"
+                    class="w-full h-10 px-3 pl-12 rounded-md bg-background text-foreground border border-outline-variant text-sm outline-none"
+                    type="text">
+                </div>
+              </div>
+            </div>
+            <!-- MARGIN CARD -->
+            <div class="relative overflow-hidden p-5 rounded-md bg-background border border-outline-variant">
+              <div class="flex justify-between items-center gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="main-icon-box">
+                    <span class="main-icon-box material-symbols-outlined text-3xl"
+                      style="font-variation-settings:'FILL' 1;">insights</span>
+                  </div>
+
+                  <div>
+                    <h4 class="text-xs font-bold uppercase tracking-widest text-muted">
+                      Margin Intelligence
+                    </h4>
+
+                    <p class="text-xs text-muted mt-1">
+                      Profit per unit sold
+                    </p>
+                  </div>
+                </div>
+
+                <div class="text-right">
+                  <div id="recipeMarginPercent"
+                    class="text-3xl font-headline font-black text-foreground">
+                    0%
+                  </div>
+
+                  <p id="recipeProfitValue"
+                    class="text-xs text-muted mt-1">
+                    Rp 0
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <!-- HISTORY -->
+          <section id="content-history" class="hidden">
+            <div class="rounded-md overflow-hidden border border-outline-variant bg-background">
+              <div class="max-h-[350px] overflow-y-auto custom-scrollbar">
+                <table class="w-full text-left">
+                  <thead class="bg-surface border-b border-outline-variant">
+                    <tr class="text-xs uppercase text-muted">
+                      <th class="px-4 py-4">Date</th>
+                      <th class="px-4 py-4">Old Net Price</th>
+                      <th class="px-4 py-4">New Net Price</th>
+                      <th class="px-4 py-4">Authorized By</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="recipePriceHistoryTable"
+                    class="divide-y divide-outline-variant text-sm text-foreground">
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <!-- FOOTER -->
+      <footer class="p-5 flex gap-3 bg-background border-t border-outline-variant shrink-0">
+        <button type="button"
+          onclick="closeRecipeMasterModal()"
+          class="flex-1 h-10 rounded-md text-muted hover:text-foreground hover:bg-outline-variant text-sm font-medium transition-all">
+          Discard Changes
+        </button>
+
+        <button type="button"
+          onclick="saveRecipeMaster()"
+          class="flex-[1.5] h-10 px-3 rounded-md bottom-theme text-sm font-medium flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-sm">
+            save
+          </span>
+          Update Product Details
+        </button>
+      </footer>
+    </main>
+  </div>
 </template>
+
 
 
 <!-- POPPUP NOTIFICATIONS INGREDIENT -->
