@@ -9828,157 +9828,245 @@ function closeThresholdModal() {
 }
 
 let currentUsageItem = null;
+let usageLogData = [];
+let usageLogCurrentPage = 1;
+const usageLogPageSize = 10;
+let usageLogCurrentStock = 0;
+
+// OPEN MODAL
 async function openUsageLogFromIngredient() {
   const item = window.currentIngredientItem;
-  if (
-    !item ||
-    !item.id ||
-    !item.branchId
-  ) { return; }
+  if (!item || !item.id || !item.branchId) return;
 
-  const tpl = document.getElementById( "inventorydetailusageModal" );
+  const tpl = document.getElementById("inventorydetailusageModal");
+  if (!tpl) return;
 
-  if (!tpl) { return; }
-  document .getElementById( "inventoryUsageLogWrapper" ) ?.remove();
+  document.getElementById("inventoryUsageLogWrapper")?.remove();
+
   const wrapper = document.createElement("div");
   wrapper.id = "inventoryUsageLogWrapper";
   wrapper.appendChild(tpl.content.cloneNode(true));
   document.body.appendChild(wrapper);
-  document.getElementById( "usageLogItemName" ).innerText = item.name || "-";
+
+  currentUsageItem = item;
+  usageLogCurrentStock = Number(item.qty || 0);
+  usageLogCurrentPage = 1;
+
+  document.getElementById("usageLogItemName").innerText = item.name || "-";
+  // DATE FILTER EVENTS
+  document.getElementById("usageStartDate")?.addEventListener("change", () => { usageLogCurrentPage = 1; updateUsageLogDisplay(); });
+  document.getElementById("usageEndDate")?.addEventListener("change", () => { usageLogCurrentPage = 1; updateUsageLogDisplay(); });
+  // PAGINATION EVENTS
+  document.getElementById("usageLogPrevPage")?.addEventListener("click", () => {
+    if (usageLogCurrentPage > 1) {
+      usageLogCurrentPage--;
+      updateUsageLogDisplay();
+    }
+  });
+  document.getElementById("usageLogNextPage")?.addEventListener("click", () => {
+    const filtered = getFilteredUsageData();
+    const totalPages = Math.ceil(filtered.length / usageLogPageSize);
+
+    if (usageLogCurrentPage < totalPages) {
+      usageLogCurrentPage++;
+      updateUsageLogDisplay();
+    }
+  });
 
   try {
     const sessionId = localStorage.getItem("pos_session_id");
-    const { data, error
-    } = await supabaseClient.rpc(
+    const { data, error } = await supabaseClient.rpc(
       "get_ingredient_usage_log",
       {
         p_ingredient_id: item.id,
         p_branch_id: item.branchId,
-				p_session_id: sessionId
+        p_session_id: sessionId
       }
     );
 
-    if (error) { throw error; }
-    const usageData = data || [];
-    // RENDER
-    renderUsageLog(usageData);
-    renderUsageSummary(
-      usageData,
-      Number(
-        item.qty || 0
-      )
-    );
-  }
-  catch (err) {
-    showToast(
-      err?.message ||
-      "Gagal memuat data."
-    );
+    if (error) throw error;
+
+    usageLogData = Array.isArray(data) ? data : [];
+    updateUsageLogDisplay();
+  } catch (err) {
+    showToast(err?.message || "Gagal memuat data.");
   }
 }
 
+// FILTER DATA BY DATE
+function getFilteredUsageData() {
+  const startDate = document.getElementById("usageStartDate")?.value || "";
+  const endDate = document.getElementById("usageEndDate")?.value || "";
+
+  return usageLogData
+    .filter(log => {
+      const logDate = String(log.timestamp || "").substring(0, 10);
+
+      if (!logDate) return false;
+      if (startDate && logDate < startDate) return false;
+      if (endDate && logDate > endDate) return false;
+
+      return true;
+    })
+    .sort((a, b) =>
+      new Date(b.timestamp.replace(" ", "T")) -
+      new Date(a.timestamp.replace(" ", "T"))
+    );
+}
+
+// UPDATE TABLE, SUMMARY & PAGINATION
+function updateUsageLogDisplay() {
+  const filteredData = getFilteredUsageData();
+  const totalPages = Math.max( 1, Math.ceil(filteredData.length / usageLogPageSize));
+
+  if (usageLogCurrentPage > totalPages) { usageLogCurrentPage = totalPages; }
+
+  const startIndex = (usageLogCurrentPage - 1) * usageLogPageSize;
+  const pageData = filteredData.slice( startIndex, startIndex + usageLogPageSize );
+
+  renderUsageLog(pageData);
+  renderUsageSummary(filteredData, usageLogCurrentStock);
+  renderUsagePagination(filteredData.length, totalPages);
+}
+
+// SUMMARY
 function renderUsageSummary(data, currentStock) {
   const currentStockEl = document.getElementById("usageCurrentStock");
   const totalOutEl = document.getElementById("usageTotalOut");
   const avgDailyEl = document.getElementById("usageAvgDaily");
-  if (
-    !currentStockEl ||
-    !totalOutEl ||
-    !avgDailyEl
-  ) { return; }
-  if (!data.length) {
-    currentStockEl.innerText = currentStock;
-    totalOutEl.innerText = 0;
-    avgDailyEl.innerText = 0;
-    return; }
+
+  if (!currentStockEl || !totalOutEl || !avgDailyEl) return;
+
   const totalOut = data
-    .filter(r => r.action === "OUT")
-    .reduce(
-      (sum, r) =>
-        sum + (Number(r.qtyChange) || 0),
-      0
-    );
-  const uniqueDays = new Set(
-    data.map(r =>
-      new Date(r.timestamp)
-        .toDateString()
-    )
-  ).size || 1;
+    .filter(r => String(r.action).toUpperCase() === "OUT")
+    .reduce((sum, r) => sum + Math.abs(Number(r.qtyChange) || 0), 0);
+  const uniqueDays = new Set(data.map(r => String(r.timestamp || "").substring(0, 10)) .filter(Boolean)).size || 1;
   const avgDaily = totalOut / uniqueDays;
-  const remainingDays =
-    avgDaily > 0
-      ? currentStock / avgDaily
-      : 0;
+  const remainingDays = avgDaily > 0
+    ? currentStock / avgDaily
+    : 0;
+
   currentStockEl.innerText = Number(currentStock || 0).toFixed(0);
-  totalOutEl.innerText = totalOut.toFixed(0);
+  totalOutEl.innerText = avgDaily.toFixed(1);
   avgDailyEl.innerText = remainingDays.toFixed(1);
 }
 
+// HTML ESCAPE
+function escapeUsageHTML(value) {
+  return String(value ?? "-").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// RENDER TABLE
 function renderUsageLog(data) {
-  const tbody = document.getElementById( "usageLogTableBody" );
+  const tbody = document.getElementById("usageLogTableBody");
   if (!tbody) return;
+
   tbody.innerHTML = "";
+
   if (!data.length) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="5"
-            class="py-8 text-center text-on-surface-variant">
+        <td colspan="6" class="py-8 text-center text-muted">
           Tidak ada riwayat
         </td>
       </tr>
     `;
-    return; }
+    return;
+  }
+  data.forEach(log => {
+    const action = String(log.action || "").toLowerCase();
 
-  data
-  .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-  .slice(0, 10).forEach(log => {
     let badgeColor = "text-blue-700";
     let badgeName = "POS Deduction";
-		
-    if ( log.action === "add"
-    ) { badgeColor = "text-on-surface"; badgeName = "Manual Add"; }
-    if ( log.action === "subtract"
-    ) { badgeColor = "text-error"; badgeName = "Manual Subtract"; }
-    if ( log.action === "set"
-    ) { badgeColor = "text-secondary"; badgeName = "Stock Set"; }
-		
-    const qtyColor = log.qtyChange >= 0
-			? "text-on-surface"
-			: "text-error";
-		const qtyText = log.qtyChange >= 0
-			? `+${log.qtyChange}`
-			: `${log.qtyChange}`;
-    const parts = String(log.timestamp) .split(" ");
+
+    if (action === "add") {
+      badgeColor = "text-foreground";
+      badgeName = "Manual Add";
+    }
+    if (action === "subtract") {
+      badgeColor = "text-error";
+      badgeName = "Manual Subtract";
+    }
+    if (action === "set") {
+      badgeColor = "text-secondary";
+      badgeName = "Stock Set";
+    }
+
+    const qty = Number(log.qtyChange) || 0;
+    const qtyColor = qty >= 0
+      ? "text-foreground"
+      : "text-error";
+    const qtyText = qty >= 0
+      ? `+${qty}`
+      : `${qty}`;
+    const parts = String(log.timestamp || "-").split(" ");
     const date = parts[0] || "-";
     const time = parts[1] || "-";
-
+    const createdBy =
+      log.createdBy ??
+      log.created_by ??
+      log.Created_By ??
+      "-";
     tbody.innerHTML += `
       <tr class="hover:bg-outline-variant transition-colors">
-        <td class="py-5 px-6">
+        <td class="py-4 px-4">
           <div class="flex flex-col">
-            <span class="text-on-surface font-medium"> ${date} </span>
-            <span class="text-xs text-on-surface-variant opacity-60"> ${time} </span>
+            <span class="text-foreground font-medium"> ${escapeUsageHTML(date)} </span>
+            <span class="text-xs text-muted"> ${escapeUsageHTML(time)} </span>
           </div>
         </td>
-        <td class="py-5 px-6">
+        <td class="py-4 px-4">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-outline-variant text-xs font-semibold ${badgeColor}">
             <span class="w-1.5 h-1.5 rounded-md bg-current"></span>
             ${badgeName}
           </span>
         </td>
-        <td class="py-5 px-6 text-on-surface-variant font-mono text-sm"> ${log.notes || "-"} </td>
-        <td class="py-5 px-6 text-right font-display font-bold ${qtyColor}"> ${qtyText} </td>
-        <td class="py-5 px-6 text-right font-display font-medium text-on-surface"> ${log.after} </td>
+        <td class="py-4 px-4 text-muted font-mono text-sm"> ${escapeUsageHTML(log.notes || "-")} </td>
+        <td class="py-4 px-4 text-sm text-foreground"> ${escapeUsageHTML(createdBy)} </td>
+        <td class="py-4 px-4 text-right font-bold ${qtyColor}"> ${qtyText} </td>
+        <td class="py-4 px-4 text-right font-medium text-foreground"> ${escapeUsageHTML(log.after)} </td>
       </tr>
     `;
   });
 }
 
-function closeUsageLogModal() {
-  document
-    .getElementById( "inventoryUsageLogWrapper" )
-    ?.remove();
+// PAGINATION
+function renderUsagePagination(totalEntries, totalPages) {
+  const infoEl = document.getElementById("usageLogPaginationInfo");
+  const pageEl = document.getElementById("usageLogPageInfo");
+  const prevBtn = document.getElementById("usageLogPrevPage");
+  const nextBtn = document.getElementById("usageLogNextPage");
+
+  if (!infoEl || !pageEl || !prevBtn || !nextBtn) return;
+
+  const start = totalEntries === 0
+    ? 0
+    : (usageLogCurrentPage - 1) * usageLogPageSize + 1;
+  const end = Math.min(
+    usageLogCurrentPage * usageLogPageSize,
+    totalEntries
+  );
+
+  infoEl.innerText = `Showing ${start}-${end} of ${totalEntries} entries`;
+  pageEl.innerText = `Page ${usageLogCurrentPage} of ${totalPages}`;
+  prevBtn.disabled = usageLogCurrentPage <= 1;
+  nextBtn.disabled = usageLogCurrentPage >= totalPages;
 }
+
+// CLOSE MODAL
+function closeUsageLogModal() {
+  document.getElementById("inventoryUsageLogWrapper")?.remove();
+  usageLogData = [];
+  usageLogCurrentPage = 1;
+  currentUsageItem = null;
+}
+
 
 function renderInventoryPagination() {
   const container = document.getElementById("inventoryPagination");
