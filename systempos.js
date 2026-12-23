@@ -9930,6 +9930,7 @@ function updateUsageLogDisplay() {
 }
 
 // SUMMARY
+
 function renderUsageSummary(data, currentStock) {
   const currentStockEl = document.getElementById("usageCurrentStock");
   const totalOutEl = document.getElementById("usageTotalOut");
@@ -9939,34 +9940,55 @@ function renderUsageSummary(data, currentStock) {
 
   // TOTAL STOCK OUT
   const totalOut = data
-    .filter(r => String(r.action).toUpperCase() === "OUT")
-    .reduce((sum, r) => sum + Math.abs(Number(r.qtyChange) || 0), 0);
+    .filter(r => String(r.action || "").trim().toUpperCase() === "OUT")
+    .reduce(
+      (sum, r) => sum + Math.abs(Number(r.qtyChange) || 0),
+      0
+    );
+
   // DATE FILTER
   const startDate = document.getElementById("usageStartDate")?.value;
   const endDate = document.getElementById("usageEndDate")?.value;
-  // CALCULATE DAYS
-  const start = new Date(startDate);
-  const end = new Date(endDate);
-  const uniqueDays = startDate && endDate
-    ? Math.max(1, Math.round(
-        (Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()) -
-         Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) /
-        (24 * 60 * 60 * 1000)
-      ) + 1)
-    : 1;
+
+  // CALCULATE CALENDAR DAYS
+  let uniqueDays = 1;
+
+  if (startDate && endDate) {
+    const start = new Date(`${startDate}T00:00:00`);
+    const end = new Date(`${endDate}T00:00:00`);
+
+    if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end >= start) {
+      uniqueDays = 0;
+
+      const cursor = new Date(start);
+
+      while (cursor <= end) {
+        uniqueDays++;
+        cursor.setDate(cursor.getDate() + 1);
+      }
+    }
+  }
 
   // AVERAGE DAILY DEDUCTION
   const avgDaily = totalOut / uniqueDays;
 
   // REMAINING SUPPLY
   const remainingDays = avgDaily > 0
-    ? currentStock / avgDaily
+    ? Number(currentStock || 0) / avgDaily
     : 0;
 
+  // DISPLAY
   currentStockEl.innerText = Number(currentStock || 0).toFixed(0);
   totalOutEl.innerText = avgDaily.toFixed(1);
   avgDailyEl.innerText = remainingDays.toFixed(1);
+
+  // DEBUG
+  console.log("Usage Log Total OUT:", totalOut);
+  console.log("Usage Log Calendar Days:", uniqueDays);
+  console.log("Usage Log Average Daily:", avgDaily);
+  console.log("Usage Log Remaining Days:", remainingDays);
 }
+
 
 // HTML ESCAPE
 function escapeUsageHTML(value) {
