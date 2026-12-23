@@ -9937,22 +9937,17 @@ function renderUsageSummary(data, currentStock) {
   const avgDailyEl = document.getElementById("usageAvgDaily");
 
   if (!currentStockEl || !totalOutEl || !avgDailyEl) return;
-
-  // TOTAL STOCK OUT
+	
   const totalOut = data
     .filter(r => String(r.action || "").trim().toUpperCase() === "OUT")
     .reduce(
       (sum, r) => sum + Math.abs(Number(r.qtyChange) || 0),
       0
     );
-
-  // DATE FILTER
   const startDate = document.getElementById("usageStartDate")?.value;
   const endDate = document.getElementById("usageEndDate")?.value;
-
   // CALCULATE CALENDAR DAYS
   let uniqueDays = 1;
-
   if (startDate && endDate) {
     const start = new Date(`${startDate}T00:00:00`);
     const end = new Date(`${endDate}T00:00:00`);
@@ -9961,7 +9956,6 @@ function renderUsageSummary(data, currentStock) {
       uniqueDays = 0;
 
       const cursor = new Date(start);
-
       while (cursor <= end) {
         uniqueDays++;
         cursor.setDate(cursor.getDate() + 1);
@@ -9969,26 +9963,15 @@ function renderUsageSummary(data, currentStock) {
     }
   }
 
-  // AVERAGE DAILY DEDUCTION
   const avgDaily = totalOut / uniqueDays;
-
-  // REMAINING SUPPLY
   const remainingDays = avgDaily > 0
     ? Number(currentStock || 0) / avgDaily
     : 0;
-
   // DISPLAY
   currentStockEl.innerText = Number(currentStock || 0).toFixed(0);
   totalOutEl.innerText = avgDaily.toFixed(1);
   avgDailyEl.innerText = remainingDays.toFixed(1);
-
-  // DEBUG
-  console.log("Usage Log Total OUT:", totalOut);
-  console.log("Usage Log Calendar Days:", uniqueDays);
-  console.log("Usage Log Average Daily:", avgDaily);
-  console.log("Usage Log Remaining Days:", remainingDays);
 }
-
 
 // HTML ESCAPE
 function escapeUsageHTML(value) {
