@@ -13010,30 +13010,97 @@ function renderHourHeader(container) {
   container.appendChild(header);
 }
 
+
 function renderHeatmap(data) {
   const container = document.getElementById("heatmapGrid");
   if (!container) return;
+
   container.innerHTML = "";
+
   if (!data || !Array.isArray(data)) return;
-  const days = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
-  // cari max
+
+  const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
   let max = 0;
+
   data.forEach(day => {
     if (!Array.isArray(day)) return;
     day.forEach(v => {
       if (v > max) max = v;
     });
   });
+
   if (max === 0) max = 1;
+
+  // Popup
+  let popupTimer = null;
+  let activePopup = null;
+
+  const popup = document.createElement("div");
+  popup.className = `
+    fixed z-[9999] hidden
+    px-4 py-3 rounded-md
+    bg-surface-container-high
+    border border-outline-variant
+    shadow-xl text-on-surface
+    pointer-events-none
+  `;
+
+  document.body.appendChild(popup);
+
+  function showPopup(cell, day, hour, value) {
+    clearTimeout(popupTimer);
+
+    activePopup = cell;
+
+    popup.innerHTML = `
+      <div class="text-[10px] font-bold text-on-surface-variant">
+        ${day}
+      </div>
+      <div class="text-sm font-bold mt-1">
+        ${String(hour).padStart(2, "0")}:00
+      </div>
+      <div class="text-xs mt-1">
+        ${value} Orders
+      </div>
+    `;
+
+    popup.classList.remove("hidden");
+
+    const rect = cell.getBoundingClientRect();
+
+    let left = rect.left + rect.width / 2;
+    let top = rect.top - 10;
+
+    popup.style.left = `${left}px`;
+    popup.style.top = `${top}px`;
+    popup.style.transform = "translate(-50%, -100%)";
+
+    // Hilang setelah 25 detik
+    popupTimer = setTimeout(() => {
+      popup.classList.add("hidden");
+      activePopup = null;
+    }, 25000);
+  }
+
+  function hidePopup() {
+    clearTimeout(popupTimer);
+    popup.classList.add("hidden");
+    activePopup = null;
+  }
+
   data.forEach((day, i) => {
     const col = document.createElement("div");
     col.className = "flex flex-col gap-[2px] flex-1";
+
     if (!Array.isArray(day)) return;
-    // 24 jam cell
+
     day.forEach((value, hour) => {
       const ratio = value / max;
+
       const cell = document.createElement("div");
-      cell.className = "flex-1 min-h-[6px] rounded-sm";
+      cell.className = "flex-1 min-h-[6px] rounded-sm cursor-pointer";
+
       if (ratio > 0.75) {
         cell.classList.add("bg-primary-container");
       } else if (ratio > 0.5) {
@@ -13045,18 +13112,41 @@ function renderHeatmap(data) {
       } else {
         cell.classList.add("bg-outline-variant");
       }
-      // optional tooltip biar enak
-      cell.title = `${days[i]} ${hour}:00 = ${value}`;
+
+      cell.title = "";
+      // Desktop: hover
+      cell.addEventListener("mouseenter", () => {
+        showPopup(cell, days[i], hour, value);
+      });
+
+      // Desktop dan HP: click / tap
+      cell.addEventListener("click", (e) => {
+        e.stopPropagation();
+
+        if (activePopup === cell && !popup.classList.contains("hidden")) {
+          hidePopup();
+        } else {
+          showPopup(cell, days[i], hour, value);
+        }
+      });
+
       col.appendChild(cell);
     });
-    // label hari
+
     const label = document.createElement("span");
-    label.className = "text-[10px] text-muted  text-center font-bold mt-2";
+    label.className = "text-[10px] text-muted text-center font-bold mt-2";
     label.innerText = days[i] || "-";
+
     col.appendChild(label);
     container.appendChild(col);
   });
+
+  // Klik area lain menutup popup
+  document.addEventListener("click", function closeHeatmapPopup() {
+    hidePopup();
+  }, { once: true });
 }
+
 
 function renderRawMaterialAnalysis(data) {
   rawMaterialData = data || [];
