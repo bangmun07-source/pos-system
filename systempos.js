@@ -13087,17 +13087,18 @@ function renderHeatmap(data) {
 	window.addEventListener("resize", updatePopupPosition);
 	
   data.forEach((day, i) => {
-		const ratio = value / max;
 	  const col = document.createElement("div");
 	  col.className = "flex flex-col gap-[2px] flex-1";
-		cell.style.opacity = value > 0 ? 0.2 + (ratio * 0.8) : 0.1;
+		
 	
 	  if (!Array.isArray(day)) return;
 	
 	  day.forEach((value, hour) => {
+			const ratio = value / max;
 	    const cell = document.createElement("div");
 	    cell.className = "flex-1 min-h-[6px] rounded-sm cursor-pointer";
 	    cell.style.backgroundColor = "var(--primary)";
+			cell.style.opacity = value > 0 ? 0.2 + (ratio * 0.8) : 0.1;
 	    cell.title = "";
 	    cell.addEventListener("mouseenter", () => {
 	      showPopup(cell, days[i], hour, value);
