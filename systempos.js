@@ -12545,9 +12545,7 @@ function renderWeeklyChart(weekly) {
 }
 
 function renderAnalytics(data) {
-  if (!data) {
-    return;
-  }
+  if (!data) { return; }
   const setText = (id, value) => {
     const el = document.getElementById(id);
     if (el) el.innerText = value;
@@ -12641,18 +12639,15 @@ async function loadAnalyticsPage() {
     const endDate = endEl.value;
     if (!startDate || !endDate) { return; }
 
-    const cacheKey =
-      JSON.stringify({
-        branchId: state.branchId,
-        startDate,
-        endDate
-      });
+    const cacheKey = JSON.stringify({
+			branchId: state.branchId,
+			startDate,
+			endDate
+		});
 
     // CACHE
     if ( state.analyticsData && state.analyticsFilter === cacheKey
-    ) { renderAnalyticsPageData( state.analyticsData );
-      return;
-    }
+    ) { renderAnalyticsPageData( state.analyticsData ); return; }
 
     // SUPABASE RPC
     const res =
@@ -12680,7 +12675,7 @@ function renderAnalyticsPageData(data){
   renderAnalytics( data.analytics );
   renderPaymentDistribution( data.paymentDistribution );
   renderHeatmap( data.peakHours );
-  renderTopSellingItems( data.topSelling );
+  renderTopOrderSources(data.topOrderSources);
   renderRawMaterialAnalysis( data.rawMaterials );
 }
 
@@ -12905,49 +12900,18 @@ function renderRawMaterialPage() {
 }
 
 function renderRawMaterialPagination() {
-  const info =
-    document.getElementById(
-      "rawMaterialPaginationInfo"
-    );
-  const pagination =
-    document.getElementById(
-      "rawMaterialPagination"
-    );
-  const prevBtn =
-    document.getElementById(
-      "rawMaterialPrev"
-    );
-  const nextBtn =
-    document.getElementById(
-      "rawMaterialNext"
-    );
+  const info = document.getElementById( "rawMaterialPaginationInfo" );
+  const pagination = document.getElementById( "rawMaterialPagination" );
+  const prevBtn = document.getElementById( "rawMaterialPrev" );
+  const nextBtn = document.getElementById( "rawMaterialNext" );
 
-  if (
-    !info ||
-    !pagination ||
-    !prevBtn ||
-    !nextBtn
-  ) return;
+  if ( !info || !pagination || !prevBtn || !nextBtn ) return;
   const total = rawMaterialData.length;
-  const totalPages =
-    Math.max(
-      1,
-      Math.ceil(
-        total /
-        rawMaterialPerPage
-      )
-    );
-  const start =
-    total === 0
-      ? 0
-      : ((rawMaterialPage - 1) *
-          rawMaterialPerPage) + 1;
-  const end =
-    Math.min(
-      rawMaterialPage *
-      rawMaterialPerPage,
-      total
-    );
+  const totalPages =  Math.max( 1, Math.ceil(total / rawMaterialPerPage));
+  const start = total === 0
+		? 0
+		: ((rawMaterialPage - 1) * rawMaterialPerPage) + 1;
+  const end = Math.min( rawMaterialPage * rawMaterialPerPage, total );
 
   info.innerHTML = `
     Showing
@@ -12965,23 +12929,14 @@ function renderRawMaterialPagination() {
     entries
   `;
   let pagesHtml = "";
-  for (
-    let i = 1;
-    i <= totalPages;
-    i++
+  for ( let i = 1; i <= totalPages; i++
   ) {
-
     pagesHtml += `
-      <button
-        onclick="goToRawMaterialPage(${i})"
-        class="
-          w-8 h-8 rounded-md
-          text-xs font-bold
-          transition-all
-          ${
-            i === rawMaterialPage
-              ? "text-on-surface"
-              : "text-on-surface-variant hover:text-on-surface"
+      <button onclick="goToRawMaterialPage(${i})"
+        class=" w-8 h-8 rounded-md text-xs font-bold transition-all
+          ${ i === rawMaterialPage
+						? "text-on-surface"
+						: "text-on-surface-variant hover:text-on-surface"
           }
         ">
         ${i}
@@ -12992,18 +12947,13 @@ function renderRawMaterialPagination() {
   prevBtn.disabled = rawMaterialPage === 1;
   nextBtn.disabled = rawMaterialPage === totalPages;
   prevBtn.onclick = () => {
-    if (
-      rawMaterialPage > 1
-    ) {
+    if ( rawMaterialPage > 1 ) {
       rawMaterialPage--;
       renderRawMaterialPage();
     }
   };
   nextBtn.onclick = () => {
-    if (
-      rawMaterialPage <
-      totalPages
-    ) {
+    if ( rawMaterialPage < totalPages ) {
       rawMaterialPage++;
       renderRawMaterialPage();
     }
@@ -13024,20 +12974,35 @@ function openIngredient(id) {
   openIngredientModal(ingredient);
 }
 
-function renderTopSellingItems(items){
-  const container = document.getElementById("topSellingItemsContainer");
-  if(!container) return;
+function renderTopOrderSources(items) {
+  const container = document.getElementById("topOnlineOrderSourcesContainer");
+  if (!container) return;
+
   container.innerHTML = "";
+
+  if (!items || !items.length) {
+    container.innerHTML = `
+      <p class="text-xs text-muted text-center py-6">
+        No online orders found
+      </p>
+    `;
+    return;
+  }
+
   items.forEach(item => {
     container.innerHTML += `
       <div class="flex items-center gap-4">
         <div class="w-12 h-12 flex items-center justify-center">
-          <span class="material-symbols-outlined">restaurant</span>
+          <span class="material-symbols-outlined">delivery_dining</span>
         </div>
 
         <div class="flex-1">
-          <h4 class="text-sm text-on-surface uppercase font-headline font-bold tracking-[0.20em]">${item.name}</h4>
-          <p class="text-xs text-on-surface-variant">${item.qty} Sold</p>
+          <h4 class="text-sm text-on-surface uppercase font-headline font-bold tracking-[0.20em]">
+            ${item.source}
+          </h4>
+          <p class="text-xs text-on-surface-variant">
+            ${item.qty} Orders
+          </p>
         </div>
 
         <div class="text-right">
@@ -13049,7 +13014,6 @@ function renderTopSellingItems(items){
     `;
   });
 }
-
 document.addEventListener( "click",
   function(e) {
     const btn = e.target.closest( "#btnExportAnalyticsPDF" );
