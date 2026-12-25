@@ -12859,38 +12859,41 @@ function renderWeeklyChart(weekly) {
 
 function renderAnalytics(data) {
   if (!data) { return; }
+
   const setText = (id, value) => {
     const el = document.getElementById(id);
     if (el) el.innerText = value;
   };
+
   setText("revenueValue", "Revenue: " + formatIDR(data.revenue || 0));
-	setText("serviceRevenueValue", "Service Revenue: " + formatIDR(data.serviceRevenue || 0));
   setText("hppValue", "HPP: " + formatIDR(data.hpp || 0));
   setText("opsValue", "OPEX: " + formatIDR(data.operational || 0));
-	setText("depreciationValue", "Depreciation: " + formatIDR(data.depreciation || 0));
-  setText("otherincometValue","Other Income: " + formatIDR(data.otherIncome || 0));
   setText("grossProfitValue", "Gross Profit: " + formatIDR(data.grossProfit || 0));
   setText("netProfitValue", formatIDR(data.netProfit || 0));
-  setText("activeMembersValue",formatNumber(data.activeMembers || 0));
+  setText("activeMembersValue", formatNumber(data.activeMembers || 0));
 
   const growthEl = document.getElementById("growthValue");
-    if (growthEl) {
-      const parent = growthEl.parentElement;
-      // reset warna dulu
-      parent.classList.remove("text-emerald-700", "text-red-700");
-      if (data.growth === null) {
-        growthEl.innerText = "No data";
-      } else {
-        const g = data.growth;
-        const sign = g > 0 ? "+" : "";
-        growthEl.innerText = `${sign}${g.toFixed(1)}% vs last period`;
-        if (g > 0) {
-          parent.classList.add("text-emerald-700");
-        } else if (g < 0) {
-          parent.classList.add("text-red-700");
-        }
+
+  if (growthEl) {
+    const parent = growthEl.parentElement;
+    parent.classList.remove("text-emerald-700", "text-red-700");
+
+    if (data.growth === null) {
+      growthEl.innerText = "No data";
+    } else {
+      const g = data.growth;
+      const sign = g > 0 ? "+" : "";
+
+      growthEl.innerText = `${sign}${g.toFixed(1)}% vs last period`;
+
+      if (g > 0) {
+        parent.classList.add("text-emerald-700");
+      } else if (g < 0) {
+        parent.classList.add("text-red-700");
       }
     }
+  }
+
   renderWeeklyChart(data.weekly || {});
   renderActiveMembers(data);
 }
