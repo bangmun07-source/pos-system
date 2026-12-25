@@ -12508,41 +12508,354 @@ function initAnalyticsDate() {
   startEl.value = lastWeek.toISOString().split("T")[0];
 }
 
+
 function renderWeeklyChart(weekly) {
   const container = document.getElementById("weeklyChart");
   if (!container) return;
+
   container.innerHTML = "";
-  const max = Math.max(...weekly, 1);
-  weekly.forEach((val, i) => {
-    const prev = weekly[i - 1] || val;
-    const height = (val / max) * 100;
-    let colorClass = "bg-outline-variant";
-    // WARNA HALUS (bukan ngejreng)
-    if (val > prev) {
-      colorClass = "bg-emerald-600/70 hover:bg-emerald-600";
-    } else if (val < prev) {
-      colorClass = "bg-red-600/70 hover:bg-red-700";
-    } else {
-      colorClass = "bg-outline-variant hover:bg-primary-container";
-    }
-    // LAST BAR (highlight kayak contoh lo)
-    if (i === weekly.length - 1) {
-      colorClass = "bg-primary-container";
-    }
-    const bar = document.createElement("div");
-    bar.className = `
-      flex-1 
-      ${colorClass} 
-      rounded-t-md 
-      transition-all duration-300 
-      hover:scale-y-105
+
+  const profits = Array.isArray(weekly)
+    ? weekly
+    : weekly?.profit || [];
+
+  const revenues = Array.isArray(weekly)
+    ? []
+    : weekly?.revenue || [];
+
+  const points = profits.map((profit, i) => ({
+    week: `Week ${i + 1}`,
+    profit: Number(profit) || 0,
+    revenue: Number(revenues[i]) || 0
+  }));
+
+  if (!points.length) {
+    container.innerHTML = "<p class='text-xs text-muted'>No data</p>";
+    return;
+  }
+
+  const width = Math.max(container.clientWidth, 320);
+  const height = 192;
+
+  const padding = {
+    top: 20,
+    right: 18,
+    bottom: 30,
+    left: 75
+  };
+
+  const chartWidth = width - padding.left - padding.right;
+  const chartHeight = height - padding.top - padding.bottom;
+
+  const values = points.map(p => p.profit);
+  const minData = Math.min(...values);
+  const maxData = Math.max(...values);
+
+  const rangePadding =
+    (maxData - minData) * 0.12 ||
+    Math.max(maxData * 0.1, 1);
+
+  const minValue = Math.max(0, minData - rangePadding);
+  const maxValue = maxData + rangePadding;
+  const valueRange = maxValue - minValue || 1;
+
+  const formatCurrency = value =>
+    "Rp" + new Intl.NumberFormat("id-ID").format(value);
+
+  const formatAxis = value =>
+    "Rp" + new Intl.NumberFormat("id-ID", {
+      notation: "compact",
+      maximumFractionDigits: 1
+    }).format(value);
+
+  const x = index =>
+    padding.left +
+    (points.length === 1
+      ? chartWidth / 2
+      : (index / (points.length - 1)) * chartWidth);
+
+  const y = value =>
+    padding.top +
+    ((maxValue - value) / valueRange) * chartHeight;
+
+  points.forEach((point, index) => {
+    point.x = x(index);
+    point.y = y(point.profit);
+  });
+
+  // LINE & AREA
+  const linePath = points
+    .map((point, index) =>
+      `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
+    )
+    .join(" ");
+
+  const areaPath =
+    `${linePath} ` +
+    `L ${points[points.length - 1].x} ${padding.top + chartHeight} ` +
+    `L ${points[0].x} ${padding.top + chartHeight} Z`;
+
+  // Y AXIS
+  let gridHTML = "";
+
+  for (let i = 0; i <= 4; i++) {
+    const value = minValue + (valueRange * i / 4);
+    const posY = y(value);
+
+    gridHTML += `
+      <line
+        x1="${padding.left}"
+        y1="${posY}"
+        x2="${width - padding.right}"
+        y2="${posY}"
+        stroke="var(--outline-variant)"
+        stroke-dasharray="2 3"
+      />
+
+      <text
+        x="${padding.left - 8}"
+        y="${posY + 4}"
+        text-anchor="end"
+        fill="var(--on-surface-variant)"
+        opacity="0.65"
+        font-size="10"
+      >${formatAxis(value)}</text>
     `;
-    bar.style.height = height + "%";
-    // tooltip
-    bar.title = "Rp " + val.toLocaleString("id-ID");
-    container.appendChild(bar);
+  }
+
+  // X AXIS
+  let labelsHTML = "";
+
+  points.forEach(point => {
+    labelsHTML += `
+      <text
+        x="${point.x}"
+        y="${height - 8}"
+        text-anchor="middle"
+        fill="var(--on-surface-variant)"
+        opacity="0.65"
+        font-size="10"
+      >${point.week}</text>
+    `;
+  });
+
+  // RENDER
+  container.innerHTML = `
+    <div class="relative w-full h-full select-none">
+
+      <svg
+        id="weeklyChartSvg"
+        viewBox="0 0 ${width} ${height}"
+        preserveAspectRatio="none"
+        class="w-full h-full overflow-visible"
+        style="touch-action:pan-y; cursor:crosshair;"
+      >
+
+        <defs>
+          <linearGradient
+            id="weeklyChartGradient"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
+            <stop offset="0%"
+              stop-color="var(--primary)"
+              stop-opacity="0.28"
+            />
+            <stop offset="100%"
+              stop-color="var(--primary)"
+              stop-opacity="0.01"
+            />
+          </linearGradient>
+        </defs>
+
+        ${gridHTML}
+
+        <path
+          d="${areaPath}"
+          fill="url(#weeklyChartGradient)"
+        />
+
+        <path
+          d="${linePath}"
+          fill="none"
+          stroke="var(--primary)"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          vector-effect="non-scaling-stroke"
+        />
+
+        ${labelsHTML}
+
+        <g id="weeklyChartCrosshair" style="display:none">
+          <line
+            id="weeklyChartVertical"
+            y1="${padding.top}"
+            y2="${padding.top + chartHeight}"
+            stroke="var(--on-surface-variant)"
+            stroke-dasharray="4 4"
+          />
+
+          <line
+            id="weeklyChartHorizontal"
+            x1="${padding.left}"
+            x2="${width - padding.right}"
+            stroke="var(--on-surface-variant)"
+            stroke-dasharray="4 4"
+          />
+
+          <circle
+            id="weeklyChartDot"
+            r="4"
+            fill="var(--primary)"
+            stroke="var(--primary)"
+            stroke-width="2"
+          />
+        </g>
+
+      </svg>
+
+      <div
+        id="weeklyChartTooltip"
+        class="hidden absolute z-10 pointer-events-none rounded-md border border-outline-variant bg-background shadow-lg px-3 py-2"
+        style="min-width:155px;"
+      >
+        <div
+          id="weeklyChartTooltipDate"
+          class="text-[10px] text-muted mb-1"
+        ></div>
+
+        <div
+          id="weeklyChartTooltipRevenue"
+          class="text-xs text-muted whitespace-nowrap"
+        ></div>
+
+        <div
+          id="weeklyChartTooltipProfit"
+          class="text-sm font-bold whitespace-nowrap"
+          style="color:var(--primary);"
+        ></div>
+      </div>
+
+    </div>
+  `;
+
+  // INTERACTION
+  const svg = container.querySelector("#weeklyChartSvg");
+  const tooltip = container.querySelector("#weeklyChartTooltip");
+  const crosshair = container.querySelector("#weeklyChartCrosshair");
+
+  const vertical = container.querySelector("#weeklyChartVertical");
+  const horizontal = container.querySelector("#weeklyChartHorizontal");
+  const dot = container.querySelector("#weeklyChartDot");
+
+  const tooltipDate = container.querySelector("#weeklyChartTooltipDate");
+  const tooltipRevenue = container.querySelector("#weeklyChartTooltipRevenue");
+  const tooltipProfit = container.querySelector("#weeklyChartTooltipProfit");
+
+  let dragging = false;
+
+  function hideTooltip() {
+    tooltip.classList.add("hidden");
+    crosshair.style.display = "none";
+  }
+
+  function showPoint(event) {
+    const rect = svg.getBoundingClientRect();
+
+    const mouseX =
+      (event.clientX - rect.left) * (width / rect.width);
+
+    const chartX = Math.max(
+      padding.left,
+      Math.min(width - padding.right, mouseX)
+    );
+
+    let nearest = points[0];
+
+    for (const point of points) {
+      if (Math.abs(point.x - chartX) < Math.abs(nearest.x - chartX)) {
+        nearest = point;
+      }
+    }
+
+    vertical.setAttribute("x1", nearest.x);
+    vertical.setAttribute("x2", nearest.x);
+
+    horizontal.setAttribute("y1", nearest.y);
+    horizontal.setAttribute("y2", nearest.y);
+
+    dot.setAttribute("cx", nearest.x);
+    dot.setAttribute("cy", nearest.y);
+
+    crosshair.style.display = "block";
+
+    tooltipDate.textContent = nearest.week;
+    tooltipRevenue.textContent =
+      "Revenue: " + formatCurrency(nearest.revenue);
+
+    tooltipProfit.textContent =
+      "Net Profit: " + formatCurrency(nearest.profit);
+
+    const tooltipWidth = tooltip.offsetWidth || 155;
+
+    const tooltipLeft = Math.max(
+      4,
+      Math.min(
+        nearest.x - tooltipWidth / 2,
+        width - tooltipWidth - 4
+      )
+    );
+
+    tooltip.style.left = `${tooltipLeft / width * 100}%`;
+    tooltip.style.top = "4px";
+
+    tooltip.classList.remove("hidden");
+  }
+
+  // MOUSE
+  svg.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse") {
+      showPoint(event);
+    }
+  });
+
+  svg.addEventListener("pointermove", event => {
+    if (event.pointerType === "mouse" || dragging) {
+      showPoint(event);
+    }
+  });
+
+  svg.addEventListener("pointerleave", event => {
+    if (event.pointerType === "mouse" && !dragging) {
+      hideTooltip();
+    }
+  });
+
+  // TOUCH
+  svg.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "mouse") {
+      dragging = true;
+      svg.setPointerCapture(event.pointerId);
+      showPoint(event);
+    }
+  });
+
+  svg.addEventListener("pointerup", event => {
+    if (event.pointerType !== "mouse") {
+      dragging = false;
+      hideTooltip();
+    }
+  });
+
+  svg.addEventListener("pointercancel", () => {
+    dragging = false;
+    hideTooltip();
   });
 }
+
 
 function renderAnalytics(data) {
   if (!data) { return; }
@@ -12578,7 +12891,7 @@ function renderAnalytics(data) {
         }
       }
     }
-  renderWeeklyChart(data.weekly || [0,0,0,0]);
+  renderWeeklyChart(data.weekly || {});
   renderActiveMembers(data);
 }
 
