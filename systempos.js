@@ -13037,7 +13037,7 @@ function renderHeatmap(data) {
   let activePopup = null;
 
   const popup = document.createElement("div");
-  popup.className = ` fixed z-[9999] hidden px-4 py-3 rounded-md bg-Background border border-outline-variant shadow-xl text-on-surface pointer-events-none `;
+  popup.className = `fixed z-[9999] hidden px-4 py-3 rounded-md bg-background border border-outline-variant shadow-xl text-on-surface pointer-events-none `;
 
   document.body.appendChild(popup);
 
@@ -13063,10 +13063,9 @@ function renderHeatmap(data) {
 		updatePopupPosition();
 
     // Hilang setelah 25 detik
-    popupTimer = setTimeout(() => {
-      popup.classList.add("hidden");
-      activePopup = null;
-    }, 25000);
+		popupTimer = setTimeout(() => {
+		  hidePopup();
+		}, 2000);
   }
 
 	function updatePopupPosition() {
