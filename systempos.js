@@ -13037,14 +13037,7 @@ function renderHeatmap(data) {
   let activePopup = null;
 
   const popup = document.createElement("div");
-  popup.className = `
-    fixed z-[9999] hidden
-    px-4 py-3 rounded-md
-    bg-surface-container-high
-    border border-outline-variant
-    shadow-xl text-on-surface
-    pointer-events-none
-  `;
+  popup.className = ` fixed z-[9999] hidden px-4 py-3 rounded-md bg-Background border border-outline-variant shadow-xl text-on-surface pointer-events-none `;
 
   document.body.appendChild(popup);
 
@@ -13057,7 +13050,7 @@ function renderHeatmap(data) {
       <div class="text-[10px] font-bold text-on-surface-variant">
         ${day}
       </div>
-      <div class="text-sm font-bold mt-1">
+      <div class="text-sm font-bold text-on-surface mt-1">
         ${String(hour).padStart(2, "0")}:00
       </div>
       <div class="text-xs mt-1">
@@ -13066,15 +13059,8 @@ function renderHeatmap(data) {
     `;
 
     popup.classList.remove("hidden");
-
-    const rect = cell.getBoundingClientRect();
-
-    let left = rect.left + rect.width / 2;
-    let top = rect.top - 10;
-
-    popup.style.left = `${left}px`;
-    popup.style.top = `${top}px`;
-    popup.style.transform = "translate(-50%, -100%)";
+		popup.style.transform = "translate(-50%, -100%)";
+		updatePopupPosition();
 
     // Hilang setelah 25 detik
     popupTimer = setTimeout(() => {
@@ -13083,12 +13069,24 @@ function renderHeatmap(data) {
     }, 25000);
   }
 
+	function updatePopupPosition() {
+	  if (!activePopup || popup.classList.contains("hidden")) return;
+	
+	  const rect = activePopup.getBoundingClientRect();
+	
+	  popup.style.left = `${rect.left + rect.width / 2}px`;
+	  popup.style.top = `${rect.top - 10}px`;
+	}
+
   function hidePopup() {
     clearTimeout(popupTimer);
     popup.classList.add("hidden");
     activePopup = null;
   }
 
+	window.addEventListener("scroll", updatePopupPosition, true);
+	window.addEventListener("resize", updatePopupPosition);
+	
   data.forEach((day, i) => {
     const col = document.createElement("div");
     col.className = "flex flex-col gap-[2px] flex-1";
@@ -13097,7 +13095,6 @@ function renderHeatmap(data) {
 
     day.forEach((value, hour) => {
       const ratio = value / max;
-
       const cell = document.createElement("div");
       cell.className = "flex-1 min-h-[6px] rounded-sm cursor-pointer";
 
@@ -13123,13 +13120,9 @@ function renderHeatmap(data) {
       cell.addEventListener("click", (e) => {
         e.stopPropagation();
 
-        if (activePopup === cell && !popup.classList.contains("hidden")) {
-          hidePopup();
-        } else {
-          showPopup(cell, days[i], hour, value);
-        }
+        if (activePopup === cell && !popup.classList.contains("hidden")) { hidePopup();
+        } else { showPopup(cell, days[i], hour, value); }
       });
-
       col.appendChild(cell);
     });
 
@@ -13141,10 +13134,10 @@ function renderHeatmap(data) {
     container.appendChild(col);
   });
 
-  // Klik area lain menutup popup
-  document.addEventListener("click", function closeHeatmapPopup() {
-    hidePopup();
-  }, { once: true });
+	// Klik area lain menutup popup
+	document.addEventListener("click", function closeHeatmapPopup() {
+	  hidePopup();
+	});
 }
 
 
