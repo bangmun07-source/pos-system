@@ -13087,58 +13087,47 @@ function renderHeatmap(data) {
 	window.addEventListener("resize", updatePopupPosition);
 	
   data.forEach((day, i) => {
-    const col = document.createElement("div");
-    col.className = "flex flex-col gap-[2px] flex-1";
-
-    if (!Array.isArray(day)) return;
-
-    day.forEach((value, hour) => {
-      const ratio = value / max;
-      const cell = document.createElement("div");
-      cell.className = "flex-1 min-h-[6px] rounded-sm cursor-pointer";
-
-      if (ratio > 0.75) {
-        cell.classList.add("bg-primary-container");
-      } else if (ratio > 0.5) {
-        cell.classList.add("bg-amber-500/80");
-      } else if (ratio > 0.25) {
-        cell.classList.add("bg-amber-500/40");
-      } else if (ratio > 0) {
-        cell.classList.add("bg-amber-500/20");
-      } else {
-        cell.classList.add("bg-outline-variant");
-      }
-
-      cell.title = "";
-      // Desktop: hover
-      cell.addEventListener("mouseenter", () => {
-        showPopup(cell, days[i], hour, value);
-      });
-
-      // Desktop dan HP: click / tap
-      cell.addEventListener("click", (e) => {
-        e.stopPropagation();
-
-        if (activePopup === cell && !popup.classList.contains("hidden")) { hidePopup();
-        } else { showPopup(cell, days[i], hour, value); }
-      });
-      col.appendChild(cell);
-    });
-
-    const label = document.createElement("span");
-    label.className = "text-[10px] text-muted text-center font-bold mt-2";
-    label.innerText = days[i] || "-";
-
-    col.appendChild(label);
-    container.appendChild(col);
-  });
-
+		const ratio = value / max;
+	  const col = document.createElement("div");
+	  col.className = "flex flex-col gap-[2px] flex-1";
+		cell.style.opacity = value > 0 ? 0.2 + (ratio * 0.8) : 0.1;
+	
+	  if (!Array.isArray(day)) return;
+	
+	  day.forEach((value, hour) => {
+	    const cell = document.createElement("div");
+	    cell.className = "flex-1 min-h-[6px] rounded-sm cursor-pointer";
+	    cell.style.backgroundColor = "var(--primary)";
+	    cell.title = "";
+	    cell.addEventListener("mouseenter", () => {
+	      showPopup(cell, days[i], hour, value);
+	    });
+	
+	    cell.addEventListener("click", (e) => {
+	      e.stopPropagation();
+	
+	      if (activePopup === cell && !popup.classList.contains("hidden")) {
+	        hidePopup();
+	      } else {
+	        showPopup(cell, days[i], hour, value);
+	      }
+	    });
+	
+	    col.appendChild(cell);
+	  });
+	
+	  const label = document.createElement("span");
+	  label.className = "text-[10px] text-muted text-center font-bold mt-2";
+	  label.innerText = days[i] || "-";
+	
+	  col.appendChild(label);
+	  container.appendChild(col);
+	});
 	// Klik area lain menutup popup
 	document.addEventListener("click", function closeHeatmapPopup() {
 	  hidePopup();
 	});
 }
-
 
 function renderRawMaterialAnalysis(data) {
   rawMaterialData = data || [];
