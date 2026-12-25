@@ -12550,18 +12550,11 @@ function renderWeeklyChart(weekly) {
   const values = points.map(p => p.profit);
   const minData = Math.min(...values);
   const maxData = Math.max(...values);
-
-  const rangePadding =
-    (maxData - minData) * 0.12 ||
-    Math.max(maxData * 0.1, 1);
-
-  const minValue = Math.max(0, minData - rangePadding);
-  const maxValue = maxData + rangePadding;
-  const valueRange = maxValue - minValue || 1;
-
-  const formatCurrency = value =>
-    "Rp" + new Intl.NumberFormat("id-ID").format(value);
-
+  const rangePadding = (maxData - minData) * 0.12 || Math.max(Math.abs(maxData) * 0.1, 1);
+	const minValue = minData - rangePadding;
+	const maxValue = maxData + rangePadding;
+	const valueRange = maxValue - minValue || 1;
+  const formatCurrency = value => "Rp" + new Intl.NumberFormat("id-ID").format(value);
   const formatAxis = value =>
     "Rp" + new Intl.NumberFormat("id-ID", {
       notation: "compact",
@@ -12859,6 +12852,8 @@ function renderWeeklyChart(weekly) {
 
 function renderAnalytics(data) {
   if (!data) { return; }
+	console.log("NET PROFIT:", data.netProfit);
+  console.log("WEEKLY DATA:", data.weekly);
 
   const setText = (id, value) => {
     const el = document.getElementById(id);
