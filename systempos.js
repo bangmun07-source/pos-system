@@ -13097,8 +13097,12 @@ function renderHeatmap(data) {
 			const ratio = value / max;
 	    const cell = document.createElement("div");
 	    cell.className = "flex-1 min-h-[6px] rounded-sm cursor-pointer";
-	    cell.style.backgroundColor = "var(--primary)";
-			cell.style.opacity = value > 0 ? 0.2 + (ratio * 0.8) : 0.1;
+			cell.style.backgroundColor = value > 0
+			  ? "var(--primary)"
+			  : "var(--outline-variant)";
+			cell.style.opacity = value > 0
+			  ? 0.2 + (ratio * 0.8)
+			  : 1;
 	    cell.title = "";
 	    cell.addEventListener("mouseenter", () => {
 	      showPopup(cell, days[i], hour, value);
