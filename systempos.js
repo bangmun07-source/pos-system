@@ -12512,17 +12512,12 @@ function initAnalyticsDate() {
 function renderWeeklyChart(weekly) {
   const container = document.getElementById("weeklyChart");
   if (!container) return;
-
   container.innerHTML = "";
 
-  const profits = Array.isArray(weekly)
-    ? weekly
-    : weekly?.profit || [];
-
-  const revenues = Array.isArray(weekly)
-    ? []
-    : weekly?.revenue || [];
-
+	const profits = Array.isArray(weekly)
+	  ? weekly
+	  : weekly?.profit || [];
+	const revenues = weekly?.revenue || [];
   const points = profits.map((profit, i) => ({
     week: `Week ${i + 1}`,
     profit: Number(profit) || 0,
@@ -12536,21 +12531,18 @@ function renderWeeklyChart(weekly) {
 
   const width = Math.max(container.clientWidth, 320);
   const height = 192;
-
   const padding = {
     top: 20,
     right: 18,
     bottom: 30,
     left: 75
   };
-
   const chartWidth = width - padding.left - padding.right;
   const chartHeight = height - padding.top - padding.bottom;
-
   const values = points.map(p => p.profit);
   const minData = Math.min(...values);
-  const maxData = Math.max(...values);
-  const rangePadding = (maxData - minData) * 0.12 || Math.max(Math.abs(maxData) * 0.1, 1);
+	const maxData = Math.max(...values);
+	const rangePadding = (maxData - minData) * 0.12 || Math.max(Math.abs(maxData) * 0.1, 1);
 	const minValue = minData - rangePadding;
 	const maxValue = maxData + rangePadding;
 	const valueRange = maxValue - minValue || 1;
@@ -12561,15 +12553,10 @@ function renderWeeklyChart(weekly) {
       maximumFractionDigits: 1
     }).format(value);
 
-  const x = index =>
-    padding.left +
-    (points.length === 1
-      ? chartWidth / 2
-      : (index / (points.length - 1)) * chartWidth);
-
-  const y = value =>
-    padding.top +
-    ((maxValue - value) / valueRange) * chartHeight;
+  const x = index => padding.left + (points.length === 1
+		? chartWidth / 2
+		: (index / (points.length - 1)) * chartWidth);
+  const y = value => padding.top + ((maxValue - value) / valueRange) * chartHeight;
 
   points.forEach((point, index) => {
     point.x = x(index);
@@ -12578,11 +12565,8 @@ function renderWeeklyChart(weekly) {
 
   // LINE & AREA
   const linePath = points
-    .map((point, index) =>
-      `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
-    )
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}` )
     .join(" ");
-
   const areaPath =
     `${linePath} ` +
     `L ${points[points.length - 1].x} ${padding.top + chartHeight} ` +
@@ -12739,11 +12723,9 @@ function renderWeeklyChart(weekly) {
   const svg = container.querySelector("#weeklyChartSvg");
   const tooltip = container.querySelector("#weeklyChartTooltip");
   const crosshair = container.querySelector("#weeklyChartCrosshair");
-
   const vertical = container.querySelector("#weeklyChartVertical");
   const horizontal = container.querySelector("#weeklyChartHorizontal");
   const dot = container.querySelector("#weeklyChartDot");
-
   const tooltipDate = container.querySelector("#weeklyChartTooltipDate");
   const tooltipRevenue = container.querySelector("#weeklyChartTooltipRevenue");
   const tooltipProfit = container.querySelector("#weeklyChartTooltipProfit");
@@ -12757,10 +12739,7 @@ function renderWeeklyChart(weekly) {
 
   function showPoint(event) {
     const rect = svg.getBoundingClientRect();
-
-    const mouseX =
-      (event.clientX - rect.left) * (width / rect.width);
-
+    const mouseX = (event.clientX - rect.left) * (width / rect.width);
     const chartX = Math.max(
       padding.left,
       Math.min(width - padding.right, mouseX)
@@ -12786,48 +12765,31 @@ function renderWeeklyChart(weekly) {
     crosshair.style.display = "block";
 
     tooltipDate.textContent = nearest.week;
-    tooltipRevenue.textContent =
-      "Revenue: " + formatCurrency(nearest.revenue);
-
-    tooltipProfit.textContent =
-      "Net Profit: " + formatCurrency(nearest.profit);
+    tooltipRevenue.textContent = "Revenue: " + formatCurrency(nearest.revenue);
+    tooltipProfit.textContent = "Net Profit: " + formatCurrency(nearest.profit);
 
     const tooltipWidth = tooltip.offsetWidth || 155;
-
-    const tooltipLeft = Math.max(
-      4,
-      Math.min(
-        nearest.x - tooltipWidth / 2,
-        width - tooltipWidth - 4
-      )
-    );
+    const tooltipLeft = Math.max( 4, Math.min( nearest.x - tooltipWidth / 2, width - tooltipWidth - 4 ));
 
     tooltip.style.left = `${tooltipLeft / width * 100}%`;
     tooltip.style.top = "4px";
-
     tooltip.classList.remove("hidden");
   }
-
-  // MOUSE
   svg.addEventListener("pointerenter", event => {
     if (event.pointerType === "mouse") {
       showPoint(event);
     }
   });
-
   svg.addEventListener("pointermove", event => {
     if (event.pointerType === "mouse" || dragging) {
       showPoint(event);
     }
   });
-
   svg.addEventListener("pointerleave", event => {
     if (event.pointerType === "mouse" && !dragging) {
       hideTooltip();
     }
   });
-
-  // TOUCH
   svg.addEventListener("pointerdown", event => {
     if (event.pointerType !== "mouse") {
       dragging = true;
@@ -12835,20 +12797,17 @@ function renderWeeklyChart(weekly) {
       showPoint(event);
     }
   });
-
   svg.addEventListener("pointerup", event => {
     if (event.pointerType !== "mouse") {
       dragging = false;
       hideTooltip();
     }
   });
-
   svg.addEventListener("pointercancel", () => {
     dragging = false;
     hideTooltip();
   });
 }
-
 
 function renderAnalytics(data) {
   if (!data) { return; }
