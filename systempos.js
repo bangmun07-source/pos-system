@@ -34624,9 +34624,6 @@ function handleTaxPaymentBranchChange() {
   const accountId = type === "PPN"
     ? taxPayableData?.accountId
     : taxPayableData?.pbjt?.accountId;
-  const accountName = type === "PPN"
-    ? "Tax PPN Payable"
-    : "Tax PBJT Payable";
 
   currentTaxPayment = {
     taxType: type,
@@ -34636,7 +34633,7 @@ function handleTaxPaymentBranchChange() {
   };
 
   const accountEl = document.getElementById("taxPaymentAccount");
-  if (accountEl) { accountEl.textContent = `${accountName} (${getTaxOutletName(branchId)})`; }
+  if (accountEl) { accountEl.textContent = `${accountId} (${getTaxOutletName(branchId)})`; }
 
   const outstandingEl = document.getElementById("taxPaymentOutstanding");
   if (outstandingEl) { outstandingEl.textContent = formatAccountingCurrency(outstanding); }
