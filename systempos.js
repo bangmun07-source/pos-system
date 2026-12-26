@@ -13445,9 +13445,12 @@ async function exportAnalyticsPDF() {
     // NORMALIZE
     const report = data || {};
     const analytics = report.analytics || {};
-    const weekly = Array.isArray(analytics.weekly)
-      ? analytics.weekly
-      : [];
+		const weeklyRevenue = Array.isArray(analytics.weekly?.revenue)
+		  ? analytics.weekly.revenue
+		  : [];
+		const weeklyProfit = Array.isArray(analytics.weekly?.profit)
+		  ? analytics.weekly.profit
+		  : [];
     const paymentDistribution = Array.isArray(report.paymentDistribution)
       ? report.paymentDistribution
       : [];
@@ -13506,45 +13509,23 @@ async function exportAnalyticsPDF() {
 				</td>
 			</tr>
 		`;
-    // WEEKLY REVENUE
-    const weeklyRows = weekly.length
-      ? weekly.map((item, index) => {
-				let day = `Week ${index + 1}`;
-				let amount = 0;
-
-				if (typeof item === "number") {
-					amount = Number(item);
-				} else if (item && typeof item === "object") {
-					day =
-						item.day ??
-						item.date ??
-						item.label ??
-						item.Day ??
-						`Week ${index + 1}`;
-
-					amount = Number(
-						item.revenue ??
-						item.total ??
-						item.amount ??
-						item.value ??
-						0
-					);
-				}
-
-				return `
-					<tr>
-						<td>${esc(day)}</td>
-						<td class="right">${money(amount)}</td>
-					</tr>
-				`;
-			}).join("")
-		: `
-				<tr>
-					<td colspan="2" class="empty">
-						No weekly revenue data
-					</td>
-				</tr>
-			`;
+		const weeklyRevenue = analytics.weekly?.revenue || [];
+		const weeklyProfit = analytics.weekly?.profit || [];
+		const weeklyRows = weeklyRevenue.length
+		  ? weeklyRevenue.map((amount, index) => `
+		      <tr>
+		        <td>Week ${index + 1}</td>
+		        <td class="right">${money(Number(amount || 0))}</td>
+		        <td class="right">${money(Number(weeklyProfit[index] || 0))}</td>
+		      </tr>
+		    `).join("")
+		  : `
+		      <tr>
+		        <td colspan="3" class="empty">
+		          No weekly revenue data
+		        </td>
+		      </tr>
+		    `;
     // PAYMENT DISTRIBUTION
     const paymentRows = paymentDistribution.length
       ? paymentDistribution.map(item => {
@@ -14049,15 +14030,16 @@ async function exportAnalyticsPDF() {
 
           <!-- WEEKLY -->
           <div class="card">
-            <h3>Weekly Revenue</h3>
+            <h3>Weekly</h3>
 
             <table>
-              <thead>
-                <tr>
-                  <th>Day</th>
-                  <th class="right">Revenue</th>
-                </tr>
-              </thead>
+							<thead>
+							  <tr>
+							    <th>Period</th>
+							    <th class="right">Revenue</th>
+							    <th class="right">Net Profit</th>
+							  </tr>
+							</thead>
 
               <tbody> ${weeklyRows} </tbody>
             </table>
