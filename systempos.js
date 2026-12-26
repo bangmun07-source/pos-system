@@ -13451,9 +13451,9 @@ async function exportAnalyticsPDF() {
     const paymentDistribution = Array.isArray(report.paymentDistribution)
       ? report.paymentDistribution
       : [];
-    const topSelling = Array.isArray(report.topSelling)
-      ? report.topSelling
-      : [];
+		const topOrderSources = Array.isArray(report.topOrderSources)
+		  ? report.topOrderSources
+		  : [];
     const peakHours = Array.isArray(report.peakHours)
       ? report.peakHours
       : [];
@@ -13605,47 +13605,31 @@ async function exportAnalyticsPDF() {
 					</td>
 				</tr>
 			`;
-    // TOP SELLING PRODUCTS
-    const topSellingRows = topSelling.length
-      ? topSelling.map((item, index) => {
-				const product =
-					item?.name ??
-					item?.product ??
-					item?.productName ??
-					item?.product_name ??
-					"-";
-				const quantity = Number(
-					item?.qty ??
-					item?.quantity ??
-					item?.totalQuantity ??
-					0
-				);
-				const amount = Number(
-					item?.revenue ??
-					item?.totalRevenue ??
-					item?.amount ??
-					item?.total ??
-					0
-				);
-
-				return `
-					<tr>
-						<td>${index + 1}</td>
-						<td>${esc(product)}</td>
-						<td class="center">
-							${quantity.toLocaleString("id-ID")}
-						</td>
-						<td class="right">${money(amount)}</td>
-					</tr>
-				`;
-			}).join("")
-		: `
-				<tr>
-					<td colspan="4" class="empty">
-						No top selling products
-					</td>
-				</tr>
-			`;
+			// ORDER SOURCES
+			const orderSourceRows = topOrderSources.length
+			  ? topOrderSources.map((item, index) => {
+					const source = item?.source ?? "-";
+					const quantity = Number(item?.qty || 0);
+					const revenue = Number(item?.revenue || 0);
+		
+			      return `
+			        <tr>
+			          <td>${index + 1}</td>
+			          <td>${esc(source)}</td>
+			          <td class="center">
+			            ${quantity.toLocaleString("id-ID")}
+			          </td>
+			          <td class="right">${money(revenue)}</td>
+			        </tr>
+			      `;
+			    }).join("")
+			  : `
+			      <tr>
+			        <td colspan="4" class="empty">
+			          No order source data
+			        </td>
+			      </tr>
+			    `;
     // PEAK HOURS
     const peakHourRows = [];
     const dayNames = [
@@ -13672,7 +13656,6 @@ async function exportAnalyticsPDF() {
 
       let foundDate = null;
       const checkDate = new Date(startDateObj);
-
       while (checkDate <= endDateObj) {
         if (checkDate.getDay() === dayIndex) {
           foundDate = new Date(checkDate);
@@ -13831,7 +13814,7 @@ async function exportAnalyticsPDF() {
             align-items: flex-end;
             gap: 20px;
             padding-bottom: 18px;
-            border-bottom: 2px solid #222;
+            border-bottom: 1px solid #222;
           }
 
           .brand {
@@ -14082,9 +14065,7 @@ async function exportAnalyticsPDF() {
                 </tr>
               </thead>
 
-              <tbody>
-                ${profitSummaryRows}
-              </tbody>
+              <tbody> ${profitSummaryRows} </tbody>
             </table>
           </div>
 
@@ -14100,9 +14081,7 @@ async function exportAnalyticsPDF() {
                 </tr>
               </thead>
 
-              <tbody>
-                ${weeklyRows}
-              </tbody>
+              <tbody> ${weeklyRows} </tbody>
             </table>
           </div>
 
@@ -14119,31 +14098,27 @@ async function exportAnalyticsPDF() {
                 </tr>
               </thead>
 
-              <tbody>
-                ${paymentRows}
-              </tbody>
+              <tbody> ${paymentRows} </tbody>
             </table>
           </div>
 
-          <!-- TOP SELLING -->
-          <div class="card">
-            <h3>Top Selling Products</h3>
-
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Product</th>
-                  <th class="center">Quantity</th>
-                  <th class="right">Revenue</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                ${topSellingRows}
-              </tbody>
-            </table>
-          </div>
+					<!-- ORDER SOURCES -->
+					<div class="card">
+					  <h3>Order Source</h3>
+					
+					  <table>
+					    <thead>
+					      <tr>
+					        <th>#</th>
+					        <th>Order Source</th>
+					        <th class="center">Orders</th>
+					        <th class="right">Revenue</th>
+					      </tr>
+					    </thead>
+					
+					    <tbody> ${orderSourceRows} </tbody>
+					  </table>
+					</div>
 
           <!-- PEAK HOURS -->
           <div class="card">
