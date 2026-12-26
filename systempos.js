@@ -13654,35 +13654,38 @@ async function exportAnalyticsPDF() {
             </td>
           </tr>
         `;
-
-    // RAW MATERIALS
-    const rawMaterialRows = rawMaterials.length
-      ? rawMaterials.map(item => {
-				const id = item?.id ?? "-";
-				const name = item?.name ?? "-";
-				const status = item?.status ?? "-";
-				const unit = item?.unit ?? "-";
-				const stock = Number(item?.stock || 0);
-
-				return `
-					<tr>
-						<td>${esc(id)}</td>
-						<td>${esc(name)}</td>
-						<td>${esc(status)}</td>
-						<td class="center">${esc(unit)}</td>
-						<td class="right">
-							${stock.toLocaleString("id-ID")}
-						</td>
-					</tr>
-				`;
-			}).join("")
-		: `
-				<tr>
-					<td colspan="5" class="empty">
-						No raw material data
-					</td>
-				</tr>
-			`;
+		// RAW MATERIALS
+		const rawMaterialRows = rawMaterials.length
+		  ? rawMaterials.map(item => {
+		      const id = item?.id ?? "-";
+		      const name = item?.name ?? "-";
+		      const status = item?.status ?? "-";
+		      const unit = item?.unit ?? "-";
+		      const stock = Number(item?.stock || 0);
+		      const daysLeft = Number(item?.daysLeft ?? 9999);
+		
+		      return `
+		        <tr>
+		          <td>${esc(id)}</td>
+		          <td>${esc(name)}</td>
+		          <td>${esc(status)}</td>
+		          <td class="center">${esc(unit)}</td>
+		          <td class="right">
+		            ${stock.toLocaleString("id-ID")}
+		          </td>
+		          <td class="center">
+		            ${daysLeft >= 9999 ? "∞" : `${daysLeft} Days`}
+		          </td>
+		        </tr>
+		      `;
+		    }).join("")
+		  : `
+		      <tr>
+		        <td colspan="6" class="empty">
+		          No raw material data
+		        </td>
+		      </tr>
+		    `;
     // ACTIVE MEMBERS
     const memberRows = activeMembers.length
       ? activeMembers.map(member => {
@@ -13937,7 +13940,6 @@ async function exportAnalyticsPDF() {
       </head>
 
       <body>
-
         <!-- TOOLBAR -->
         <div class="export-toolbar">
           <div>Analytics Report</div>
@@ -13949,14 +13951,12 @@ async function exportAnalyticsPDF() {
 
         <!-- REPORT -->
         <div class="report">
-
           <!-- HEADER -->
           <div class="report-header">
             <div class="brand">
-              ${
-                logoUrl
-                  ? `<img src="${esc(logoUrl)}" class="logo" alt="Company Logo">`
-                  : ""
+              ${ logoUrl
+								? `<img src="${esc(logoUrl)}" class="logo" alt="Company Logo">`
+								: ""
               }
 
               <div>
@@ -14092,32 +14092,29 @@ async function exportAnalyticsPDF() {
                 </tr>
               </thead>
 
-              <tbody>
-                ${peakRows}
-              </tbody>
+              <tbody> ${peakRows} </tbody>
             </table>
           </div>
 
-          <!-- RAW MATERIALS -->
-          <div class="card">
-            <h3>Raw Materials</h3>
-
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Material</th>
-                  <th>Status</th>
-                  <th class="center">Unit</th>
-                  <th class="right">Stock</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                ${rawMaterialRows}
-              </tbody>
-            </table>
-          </div>
+					<!-- RAW MATERIALS -->
+					<div class="card">
+					  <h3>Raw Materials</h3>
+					
+					  <table>
+					    <thead>
+					      <tr>
+					        <th>ID</th>
+					        <th>Material</th>
+					        <th>Status</th>
+					        <th class="center">Unit</th>
+					        <th class="right">Stock</th>
+					        <th class="center">Day Life</th>
+					      </tr>
+					    </thead>
+					
+					    <tbody> ${rawMaterialRows} </tbody>
+					  </table>
+					</div>
 
           <!-- ACTIVE MEMBERS -->
           <div class="card">
@@ -14132,9 +14129,7 @@ async function exportAnalyticsPDF() {
                 </tr>
               </thead>
 
-              <tbody>
-                ${memberRows}
-              </tbody>
+              <tbody> ${memberRows} </tbody>
             </table>
           </div>
 
