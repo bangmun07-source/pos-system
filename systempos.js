@@ -13470,64 +13470,42 @@ async function exportAnalyticsPDF() {
     const logoUrl = supabaseUrl
       ? `${supabaseUrl}/storage/v1/object/public/Logo/LOGOEXPORT.png`
       : "";
-    // PROFIT SUMMARY
-    const revenue = Number(analytics.revenue || 0);
-    const serviceRevenue = Number(analytics.serviceRevenue || 0);
-    const hpp = Number(analytics.hpp || 0);
-    const grossProfit = Number(analytics.grossProfit || 0);
-    const operational = Number(analytics.operational || 0);
-    const netProfitBeforeOtherIncome = Number(analytics.netProfitBeforeOtherIncome || 0);
-    const otherIncome = Number(analytics.otherIncome || 0);
-    const netProfit = Number(analytics.netProfit || 0);
-    const growth = Number(analytics.growth || 0);
-    const profitSummaryRows = `
-      <tr>
-        <td>Revenue</td>
-        <td class="right">${money(revenue)}</td>
-      </tr>
-
-      <tr>
-        <td>Service Revenue</td>
-        <td class="right">${money(serviceRevenue)}</td>
-      </tr>
-
-      <tr>
-        <td>HPP</td>
-        <td class="right">${money(hpp)}</td>
-      </tr>
-
-      <tr>
-        <td>Gross Profit</td>
-        <td class="right">${money(grossProfit)}</td>
-      </tr>
-
-      <tr>
-        <td>Operational</td>
-        <td class="right">${money(operational)}</td>
-      </tr>
-
-      <tr>
-        <td>Net Profit Before Other Income</td>
-        <td class="right">${money(netProfitBeforeOtherIncome)}</td>
-      </tr>
-
-      <tr>
-        <td>Other Income</td>
-        <td class="right">${money(otherIncome)}</td>
-      </tr>
-
-      <tr>
-        <td>Net Profit</td>
-        <td class="right">
-          <strong>${money(netProfit)}</strong>
-        </td>
-      </tr>
-
-      <tr>
-        <td>Growth</td>
-        <td class="right">${growth.toFixed(2)}%</td>
-      </tr>
-    `;
+		// PROFIT SUMMARY
+		const revenue = Number(analytics.revenue || 0);
+		const hpp = Number(analytics.hpp || 0);
+		const grossProfit = Number(analytics.grossProfit || 0);
+		const operational = Number(analytics.operational || 0);
+		const netProfit = Number(analytics.netProfit || 0);
+		const growth = Number(analytics.growth || 0);
+		
+		const profitSummaryRows = `
+			<tr>
+				<td>Revenue</td>
+				<td class="right">${money(revenue)}</td>
+			</tr>
+		
+			<tr>
+				<td>HPP</td>
+				<td class="right">${money(hpp)}</td>
+			</tr>
+		
+			<tr>
+				<td>Gross Profit</td>
+				<td class="right">${money(grossProfit)}</td>
+			</tr>
+		
+			<tr>
+				<td>OPEX</td>
+				<td class="right">${money(operational)}</td>
+			</tr>
+		
+			<tr>
+				<td><strong>Net Profit</strong></td>
+				<td class="right">
+					<strong>${money(netProfit)}</strong>
+				</td>
+			</tr>
+		`;
     // WEEKLY REVENUE
     const weeklyRows = weekly.length
       ? weekly.map((item, index) => {
