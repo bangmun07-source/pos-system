@@ -13509,8 +13509,6 @@ async function exportAnalyticsPDF() {
 				</td>
 			</tr>
 		`;
-		const weeklyRevenue = analytics.weekly?.revenue || [];
-		const weeklyProfit = analytics.weekly?.profit || [];
 		const weeklyRows = weeklyRevenue.length
 		  ? weeklyRevenue.map((amount, index) => `
 		      <tr>
