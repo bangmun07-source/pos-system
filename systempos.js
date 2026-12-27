@@ -22520,35 +22520,54 @@ function renderCashFlowChart(data) {
   container.innerHTML = "";
 
   const max = Math.max(...data.cashIn, ...data.cashOut, 1);
+  const chartMax = Math.ceil(max / 5) * 5;
+  const steps = 5;
+  const formatValue = (value) =>
+    new Intl.NumberFormat("id-ID", {
+      notation: "compact",
+      maximumFractionDigits: 1
+    }).format(value);
 
-  data.labels.forEach((label, index) => {
-    const cashIn = Number(data.cashIn[index] || 0);
-    const cashOut = Number(data.cashOut[index] || 0);
-
-		const inHeight = Math.round(cashIn / max * 300);
-		const outHeight = Math.round(cashOut / max * 300);
-
-    container.innerHTML += `
-      <div class="flex flex-col items-center flex-1">
-        <div class="h-[350px] flex items-end gap-2">
-          <div class="w-5 bg-primary cursor-pointer hover:opacity-70 transition"
-            style="height:${inHeight}px"
-            onclick="showCashFlowPopup(event, 'Cash In', '${label}', ${cashIn})">
-          </div>
-
-          <div
-            class="w-5 bg-outline-variant cursor-pointer hover:opacity-70 transition"
-            style="height:${outHeight}px"
-            onclick="showCashFlowPopup(event, 'Cash Out', '${label}', ${cashOut})">
-          </div>
-        </div>
-
-        <span class="mt-4 text-xs text-on-surface-variant">
-          ${label}
-        </span>
+  container.innerHTML = `
+    <div class="flex w-full">
+      <div class="flex flex-col justify-between text-xs text-on-surface-variant pr-3 pb-8"
+           style="height:582px">
+        ${Array.from({ length: steps + 1 }, (_, i) => `
+          <span class="text-right whitespace-nowrap">
+            ${formatValue(chartMax * (steps - i) / steps)}
+          </span>
+        `).join("")}
       </div>
-    `;
-  });
+
+      <div class="flex flex-1 items-end gap-2 overflow-x-auto">
+        ${data.labels.map((label, index) => {
+          const cashIn = Number(data.cashIn[index] || 0);
+          const cashOut = Number(data.cashOut[index] || 0);
+
+          const inHeight = Math.round(cashIn / chartMax * 300);
+          const outHeight = Math.round(cashOut / chartMax * 300);
+
+          return `
+            <div class="flex flex-col items-center flex-1">
+              <div class="h-[550px] flex items-end gap-2">
+                <div class="w-5 bg-primary cursor-pointer hover:opacity-70 transition"
+                  style="height:${inHeight}px"
+                  onclick="showCashFlowPopup(event, 'Cash In', '${label}', ${cashIn})">
+                </div>
+
+                <div class="w-5 bg-outline-variant cursor-pointer hover:opacity-70 transition"
+                  style="height:${outHeight}px"
+                  onclick="showCashFlowPopup(event, 'Cash Out', '${label}', ${cashOut})">
+                </div>
+              </div>
+
+              <span class="mt-4 text-xs text-on-surface-variant">${label}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
 }
 
 
