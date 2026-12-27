@@ -26111,11 +26111,11 @@ async function openAssetPurchaseDetail(purchaseId) {
     document.getElementById("detailPurchaseAssetName").textContent = purchase.Asset_Name || "-";
     document.getElementById("detailPurchaseBranch").textContent = purchase.Branch_ID || "-";
     document.getElementById("detailPurchaseDate").textContent = formatAssetPurchaseDate(purchase.Purchase_Date);
-    document.getElementById("detailPurchasePaymentType").textContent = purchase.Payment_Type || "-";
     document.getElementById("detailPurchaseStatus").textContent = purchase.Status || "-";
     document.getElementById("detailPurchaseCost").textContent = formatAssetPurchaseCurrency(purchase.Purchase_Cost);
     document.getElementById("detailPurchaseInterest").textContent = formatAssetPurchaseCurrency(purchase.Interest_Amount);
     document.getElementById("detailPurchaseTotal").textContent = formatAssetPurchaseCurrency(purchase.Total_Obligation);
+		document.getElementById("detailPurchaseCreatedBy").textContent = purchase.Created_By || "-";
     document.getElementById("detailPurchaseNote").textContent = purchase.Note || "-";
     // PAYMENT SUMMARY
     document.getElementById("detailPaymentObligation").textContent = formatAssetPurchaseCurrency(purchase.Total_Obligation);
@@ -26169,7 +26169,7 @@ function renderAssetPurchasePaymentHistory(payments) {
         <td class="px-4 py-3 text-muted"> ${formatAssetPurchaseDate(payment.Payment_Date)} </td>
         <td class="px-4 py-3 text-right font-semibold whitespace-nowrap"> ${formatAssetPurchaseCurrency(payment.Amount)} </td>
         <td class="px-4 py-3"> ${escapeHtmlAssetPurchase(payment.Payment_Method || "-")} </td>
-        <td class="px-4 py-3"> ${escapeHtmlAssetPurchase(payment.Reference_No || "-")} </td>
+        <td class="px-4 py-3"> ${escapeHtmlAssetPurchase(payment.Created_By || "-")} </td>
         <td class="px-4 py-3">
 					${ proofName
 						? `<button type="button"
