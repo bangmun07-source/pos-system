@@ -22537,7 +22537,7 @@ function renderCashFlowChart(data) {
 	container.innerHTML = `
 	  <div class="flex w-full h-full">
 	    <!-- Y Axis: tetap diam -->
-	    <div class="sticky left-0 z-20 bg-background flex flex-col justify-between text-xs text-on-surface-variant pr-3 shrink-0"
+	    <div class="sticky left-0 z-20 flex flex-col justify-between text-xs text-on-surface-variant pr-3 shrink-0"
 	        style="height:${chartHeight}px; width:65px;">
 	      ${Array.from({ length: steps + 1 }, (_, i) => `
 	        <span class="text-right whitespace-nowrap">
