@@ -13855,155 +13855,155 @@
 	    <div id="cash-flow-chart"
 			  class="h-[550px] pt-8 overflow-x-auto overflow-y-hidden custom-scrollbar">
 			</div>
+			<!-- BREAKDOWN -->
+		  <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+		    <!-- CASH IN -->
+		    <div class="bg-background rounded-md border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] p-8">
+		      <h4 class="font-headline text-xl font-bold tracking-tight mb-8">
+		        Income Sources
+		      </h4>
+		      <div class="space-y-6">
+		        <!-- Sales -->
+		        <div class="space-y-2">
+		          <div class="flex justify-between items-center">
+		            <div>
+		              <p class="font-medium">Sales</p>
+		              <p id="cf-sales"
+		                class="text-xs text-on-surface-variant">
+		                	IDR 0
+		              </p>
+		            </div>
+		
+		            <span id="cf-sales-percent"
+		              class="px-2 py-1 rounded-md bottom-theme text-on-surface text-xs font-semibold">
+		             	 0%
+		            </span>
+		          </div>
+		          <div class="h-2.5 w-full bg-outline-variant rounded-md overflow-hidden">
+		            <div id="cf-sales-bar"
+		              class="h-full bg-primary rounded-md"
+		              style="width:0%">
+		            </div>
+		          </div>
+		        </div>
+		        <!-- Other Income -->
+		        <div class="space-y-2">
+		          <div class="flex justify-between items-center">
+		            <div>
+		              <p class="font-medium">
+		                	Other Income
+		              </p>
+		              <p id="cf-income"
+		                class="text-xs text-on-surface-variant">
+		                	IDR 0
+		              </p>
+		            </div>
+		
+		            <span id="cf-income-percent"
+		              class="px-2 py-1 rounded-md bottom-theme text-on-surface text-xs font-semibold">
+		          	    0%
+		            </span>
+		          </div>
+		
+		          <div class="h-2.5 w-full bg-outline-variant rounded-md overflow-hidden">
+		            <div id="cf-income-bar" class="h-full bg-primary
+		              rounded-md"
+		              style="width:0%">
+		            </div>
+		          </div>
+		        </div>
+		        <!-- TOTAL -->
+		        <div class="pt-6 border-t border-outline-variant flex justify-between items-center">
+		          <span class="font-semibold">
+		            Total In
+		          </span>
+		
+		          <span id="cf-total-in" class="text-xl font-bold text-on-surface">
+		            IDR 0
+		          </span>
+		        </div>
+		      </div>
+		    </div>
+		
+		    <!-- CASH OUT -->
+		    <div class="bg-background rounded-md border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] p-8">
+		      <h4 class="font-headline text-xl font-bold tracking-tight mb-8">
+		       Expense Categories
+		      </h4>
+		     	 <div class="space-y-6">
+		        <!-- Expenses -->
+		        <div class="space-y-2">
+		          <div class="flex justify-between items-center">
+		            <div>
+		              <p class="font-medium">
+		                Expenses
+		              </p>
+									
+		              <p id="cf-expenses"
+		                class="text-xs text-on-surface-variant">
+		                IDR 0
+		              </p>
+		            </div>
+		
+		            <span id="cf-expenses-percent"
+		              class="px-2 py-1 rounded-md bottom-theme text-on-surface text-xs font-semibold">
+		            	  0%
+		            </span>
+		          </div>
+		
+		          <div class="h-2.5 w-full bg-outline-variant rounded-md overflow-hidden">
+		            <div id="cf-expenses-bar"
+		              class="h-full bg-primary rounded-md"
+		              style="width:0%">
+		            </div>
+		          </div>
+		        </div>
+		
+		        <!-- Ingredient Purchases -->
+		        <div class="space-y-2">
+		          <div class="flex justify-between items-center">
+		            <div>
+		              <p class="font-medium">
+		                Ingredient Purchases
+		              </p>
+									
+		              <p id="cf-purchases"
+		                class="text-xs text-on-surface-variant">
+		                IDR 0
+		              </p>
+		            </div>
+		
+		            <span id="cf-purchases-percent"
+		              class="px-2 py-1 rounded-md bottom-theme text-on-surface text-xs font-semibold">
+		              0%
+		            </span>
+		          </div>
+		
+		          <div class="h-2.5 w-full bg-outline-variant rounded-md overflow-hidden">
+		            <div id="cf-purchases-bar"
+		              class="h-full bg-primary rounded-md"
+		              style="width:0%">
+		            </div>
+		          </div>
+		        </div>
+		
+		        <!-- TOTAL -->
+		        <div class="pt-6 border-t border-outline-variant flex justify-between items-center">
+		          <span class="font-semibold">
+		            Total Out
+		          </span>
+		
+		          <span id="cf-total-out"
+		            class="text-xl font-bold text-on-surface">
+		            IDR 0
+		          </span>
+		        </div>
+		      </div>
+		    </div>
+		  </section>
 	  </div>
   </section>
 
-  <!-- BREAKDOWN -->
-  <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-    <!-- CASH IN -->
-    <div class="bg-background rounded-md border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] p-8">
-      <h4 class="font-headline text-xl font-bold tracking-tight mb-8">
-        Income Sources
-      </h4>
-      <div class="space-y-6">
-        <!-- Sales -->
-        <div class="space-y-2">
-          <div class="flex justify-between items-center">
-            <div>
-              <p class="font-medium">Sales</p>
-              <p id="cf-sales"
-                class="text-xs text-on-surface-variant">
-                	IDR 0
-              </p>
-            </div>
-
-            <span id="cf-sales-percent"
-              class="px-2 py-1 rounded-md bottom-theme text-on-surface text-xs font-semibold">
-             	 0%
-            </span>
-          </div>
-          <div class="h-2.5 w-full bg-outline-variant rounded-md overflow-hidden">
-            <div id="cf-sales-bar"
-              class="h-full bg-primary rounded-md"
-              style="width:0%">
-            </div>
-          </div>
-        </div>
-        <!-- Other Income -->
-        <div class="space-y-2">
-          <div class="flex justify-between items-center">
-            <div>
-              <p class="font-medium">
-                	Other Income
-              </p>
-              <p id="cf-income"
-                class="text-xs text-on-surface-variant">
-                	IDR 0
-              </p>
-            </div>
-
-            <span id="cf-income-percent"
-              class="px-2 py-1 rounded-md bottom-theme text-on-surface text-xs font-semibold">
-          	    0%
-            </span>
-          </div>
-
-          <div class="h-2.5 w-full bg-outline-variant rounded-md overflow-hidden">
-            <div id="cf-income-bar" class="h-full bg-primary
-              rounded-md"
-              style="width:0%">
-            </div>
-          </div>
-        </div>
-        <!-- TOTAL -->
-        <div class="pt-6 border-t border-outline-variant flex justify-between items-center">
-          <span class="font-semibold">
-            Total In
-          </span>
-
-          <span id="cf-total-in" class="text-xl font-bold text-on-surface">
-            IDR 0
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <!-- CASH OUT -->
-    <div class="bg-background rounded-md border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] p-8">
-      <h4 class="font-headline text-xl font-bold tracking-tight mb-8">
-       Expense Categories
-      </h4>
-     	 <div class="space-y-6">
-        <!-- Expenses -->
-        <div class="space-y-2">
-          <div class="flex justify-between items-center">
-            <div>
-              <p class="font-medium">
-                Expenses
-              </p>
-							
-              <p id="cf-expenses"
-                class="text-xs text-on-surface-variant">
-                IDR 0
-              </p>
-            </div>
-
-            <span id="cf-expenses-percent"
-              class="px-2 py-1 rounded-md bottom-theme text-on-surface text-xs font-semibold">
-            	  0%
-            </span>
-          </div>
-
-          <div class="h-2.5 w-full bg-outline-variant rounded-md overflow-hidden">
-            <div id="cf-expenses-bar"
-              class="h-full bg-primary rounded-md"
-              style="width:0%">
-            </div>
-          </div>
-        </div>
-
-        <!-- Ingredient Purchases -->
-        <div class="space-y-2">
-          <div class="flex justify-between items-center">
-            <div>
-              <p class="font-medium">
-                Ingredient Purchases
-              </p>
-							
-              <p id="cf-purchases"
-                class="text-xs text-on-surface-variant">
-                IDR 0
-              </p>
-            </div>
-
-            <span id="cf-purchases-percent"
-              class="px-2 py-1 rounded-md bottom-theme text-on-surface text-xs font-semibold">
-              0%
-            </span>
-          </div>
-
-          <div class="h-2.5 w-full bg-outline-variant rounded-md overflow-hidden">
-            <div id="cf-purchases-bar"
-              class="h-full bg-primary rounded-md"
-              style="width:0%">
-            </div>
-          </div>
-        </div>
-
-        <!-- TOTAL -->
-        <div class="pt-6 border-t border-outline-variant flex justify-between items-center">
-          <span class="font-semibold">
-            Total Out
-          </span>
-
-          <span id="cf-total-out"
-            class="text-xl font-bold text-on-surface">
-            IDR 0
-          </span>
-        </div>
-      </div>
-    </div>
-  </section>
   <!-- OWNER EQUITY -->
   <section class="bg-background rounded-md border border-outline-variant shadow-[0_2px_10px_rgba(0,0,0,0.15)] p-4 mb-10">
     <!-- HEADER -->
