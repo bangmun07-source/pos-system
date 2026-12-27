@@ -22469,9 +22469,9 @@ function renderAccountBalance(data) {
   document.getElementById("cf-asset").textContent = formatRupiah(data?.Asset || 0);
   // Total Balance = Cash + Bank
   const totalBalance = (data?.Cash || 0) + (data?.Bank || 0);
-
   document.getElementById("cf-total").textContent = formatRupiah(totalBalance);
 }
+
 
 function renderCashFlowSummary(data) {
   // KPI
@@ -22482,36 +22482,48 @@ function renderCashFlowSummary(data) {
 
   // INCOME SOURCES
   const total = data.income || 0;
-  const salesPercent = total
-		? (data.sales / total) * 100
-		: 0;
-  const otherPercent = total
-		? (data.otherIncome / total) * 100
-		: 0;
+  const salesPercent = total ? (data.sales / total) * 100 : 0;
+  const otherPercent = total ? (data.otherIncome / total) * 100 : 0;
+  const receivablePercent = total ? (data.receivableCollection / total) * 100 : 0;
+
   document.getElementById("cf-sales").textContent = formatRupiah(data.sales);
   document.getElementById("cf-income").textContent = formatRupiah(data.otherIncome);
+  document.getElementById("cf-Receivable-income").textContent = formatRupiah(data.receivableCollection);
   document.getElementById("cf-total-in").textContent = formatRupiah(total);
   document.getElementById("cf-sales-percent").textContent = salesPercent.toFixed(1) + "%";
   document.getElementById("cf-income-percent").textContent = otherPercent.toFixed(1) + "%";
+  document.getElementById("cf-Receivable-income-percent").textContent = receivablePercent.toFixed(1) + "%";
   document.getElementById("cf-sales-bar").style.width = salesPercent + "%";
   document.getElementById("cf-income-bar").style.width = otherPercent + "%";
+  document.getElementById("cf-Receivable-income-bar").style.width = receivablePercent + "%";
+
   // EXPENSE CATEGORIES
   const totalOut = data.expense || 0;
   const operationPercent = totalOut > 0
-		? (data.operationExpense / totalOut) * 100
-		: 0;
+    ? (data.operationExpense / totalOut) * 100
+    : 0;
   const purchasePercent = totalOut > 0
-		? (data.ingredientPurchase / totalOut) * 100
-		: 0;
+    ? (data.ingredientPurchase / totalOut) * 100
+    : 0;
+  const assetPurchasePercent = totalOut > 0
+    ? (data.assetPurchase / totalOut) * 100
+    : 0;
+
   // Nominal
   document.getElementById("cf-expenses").textContent = formatRupiah(data.operationExpense);
   document.getElementById("cf-purchases").textContent = formatRupiah(data.ingredientPurchase);
+  document.getElementById("cf-asset-purchases").textContent = formatRupiah(data.assetPurchase);
   document.getElementById("cf-total-out").textContent = formatRupiah(totalOut);
+  // Percentage
   document.getElementById("cf-expenses-percent").textContent = operationPercent.toFixed(1) + "%";
   document.getElementById("cf-purchases-percent").textContent = purchasePercent.toFixed(1) + "%";
+  document.getElementById("cf-asset-purchases-percent").textContent = assetPurchasePercent.toFixed(1) + "%";
+  // Progress bars
   document.getElementById("cf-expenses-bar").style.width = operationPercent + "%";
   document.getElementById("cf-purchases-bar").style.width = purchasePercent + "%";
+  document.getElementById("cf-asset-purchases-bar").style.width = assetPurchasePercent + "%";
 }
+
 
 
 function renderCashFlowChart(data) {
