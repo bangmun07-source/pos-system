@@ -22566,7 +22566,7 @@ function renderCashFlowChart(data) {
 			              onclick="showCashFlowPopup(event, 'Cash In', '${label}', ${cashIn})">
 			            </div>
 			
-			            <div class="w-5 bg-outline-variant cursor-pointer hover:opacity-70 transition"
+			            <div class="w-5 bg-red-700 cursor-pointer hover:opacity-70 transition"
 			              style="height:${outHeight}px"
 			              onclick="showCashFlowPopup(event, 'Cash Out', '${label}', ${cashOut})">
 			            </div>
