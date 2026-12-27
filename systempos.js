@@ -22513,6 +22513,7 @@ function renderCashFlowSummary(data) {
   document.getElementById("cf-purchases-bar").style.width = purchasePercent + "%";
 }
 
+
 function renderCashFlowChart(data) {
   const container = document.getElementById("cash-flow-chart");
   if (!container) return;
@@ -22524,9 +22525,9 @@ function renderCashFlowChart(data) {
     ...data.cashOut.map(Number),
     1
   );
-  const chartMax = Math.ceil(max / 5) * 5;
-  const steps = 5;
   const chartHeight = 300;
+  const steps = 5;
+  const chartMax = Math.ceil(max / steps) * steps;
   const formatValue = (value) =>
     new Intl.NumberFormat("id-ID", {
       notation: "compact",
@@ -22534,10 +22535,10 @@ function renderCashFlowChart(data) {
     }).format(value);
 
   container.innerHTML = `
-    <div class="flex w-full h-full">
+    <div class="flex w-full min-w-max">
       <!-- Y Axis -->
       <div class="flex flex-col justify-between text-xs text-on-surface-variant pr-3 shrink-0"
-           style="height:${chartHeight}px">
+           style="height:${chartHeight}px; margin-top:0;">
         ${Array.from({ length: steps + 1 }, (_, i) => `
           <span class="text-right whitespace-nowrap">
             ${formatValue(chartMax * (steps - i) / steps)}
@@ -22546,18 +22547,17 @@ function renderCashFlowChart(data) {
       </div>
 
       <!-- Bars -->
-      <div class="flex flex-1 items-end gap-2 overflow-x-auto">
+      <div class="flex flex-1 items-end justify-between gap-8">
         ${data.labels.map((label, index) => {
           const cashIn = Number(data.cashIn[index] || 0);
           const cashOut = Number(data.cashOut[index] || 0);
-          const inHeight = Math.round(cashIn / chartMax * chartHeight);
-          const outHeight = Math.round(cashOut / chartMax * chartHeight);
+          const inHeight = cashIn / chartMax * chartHeight;
+          const outHeight = cashOut / chartMax * chartHeight;
 
           return `
-            <div class="flex flex-col items-center flex-1 min-w-[48px]">
-              <div class="flex items-end justify-center gap-2"
-                   style="height:${chartHeight}px">
-
+            <div class="flex flex-col items-center flex-1">
+              <div class="flex items-end gap-2"
+                style="height:${chartHeight}px">
                 <div class="w-5 bg-primary cursor-pointer hover:opacity-70 transition"
                   style="height:${inHeight}px"
                   onclick="showCashFlowPopup(event, 'Cash In', '${label}', ${cashIn})">
@@ -22579,6 +22579,7 @@ function renderCashFlowChart(data) {
     </div>
   `;
 }
+
 
 function showCashFlowPopup(event, type, label, amount) {
   document.getElementById("cash-flow-popup")?.remove();
