@@ -13833,7 +13833,7 @@
 	    <!-- Legend -->
 	    <div class="flex items-center gap-8 mb-8">
 	      <div class="flex items-center gap-2">
-	        <span class="w-3 h-3 rounded-md  bg-primary">
+	        <span class="w-3 h-3 rounded-md bg-primary animate-pulse">
 	        </span>
 					
 	        <span class="text-xs lg:text-sm text-on-surface-variant">
@@ -13842,7 +13842,7 @@
 	      </div>
 	
 	      <div class="flex items-center gap-2">
-	        <span class="w-3 h-3 rounded-md bg-outline-variant">
+	        <span class="w-3 h-3 rounded-md bg-red-700 animate-pulse">
 	        </span>
 	
 	        <span class="text-xs lg:text-sm text-on-surface-variant">
@@ -13853,15 +13853,12 @@
 	
 	    <!-- Chart -->
 		  <div id="cash-flow-chart"
-				class="h-[390px] pt-8 overflow-x-auto overflow-y-hidden custom-scrollbar">
+				class="h-[380px] pt-8 overflow-x-auto overflow-y-hidden custom-scrollbar">
 			</div>
 			<!-- BREAKDOWN -->
-		  <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-10 pt-8 border-t border-outline-variant">
+		  <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-8 pt-6 border-t border-outline-variant">
 		    <!-- CASH IN -->
 		    <div class="p-2">
-		      <h4 class="font-headline text-xl font-bold tracking-tight mb-8">
-		        Income Sources
-		      </h4>
 		      <div class="space-y-6">
 		        <!-- Sales -->
 		        <div class="space-y-2">
@@ -13918,7 +13915,7 @@
 		            Total In
 		          </span>
 		
-		          <span id="cf-total-in" class="text-xl font-bold text-on-surface">
+		          <span id="cf-total-in" class="font-semibold text-on-surface">
 		            IDR 0
 		          </span>
 		        </div>
@@ -13927,9 +13924,6 @@
 		
 		    <!-- CASH OUT -->
 		    <div class="p-2">
-		      <h4 class="font-headline text-xl font-bold tracking-tight mb-8">
-		       Expense Categories
-		      </h4>
 		     	 <div class="space-y-6">
 		        <!-- Expenses -->
 		        <div class="space-y-2">
@@ -13964,7 +13958,7 @@
 		          <div class="flex justify-between items-center">
 		            <div>
 		              <p class="font-medium">
-		                Ingredient Purchases
+		                Material Purchases
 		              </p>
 									
 		              <p id="cf-purchases"
@@ -13994,7 +13988,7 @@
 		          </span>
 		
 		          <span id="cf-total-out"
-		            class="text-xl font-bold text-on-surface">
+		            class="font-semibold text-on-surface">
 		            IDR 0
 		          </span>
 		        </div>
