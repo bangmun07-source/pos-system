@@ -22537,7 +22537,7 @@ function renderCashFlowChart(data) {
 	container.innerHTML = `
 	  <div class="flex w-full h-full">
 	    <!-- Y Axis: tetap diam -->
-	    <div class="sticky left-0 z-20 flex flex-col justify-between text-xs text-on-surface-variant pr-3 shrink-0"
+	    <div class="sticky left-0 z-20 flex flex-col justify-between text-xs text-on-surface-variant pr-5 shrink-0"
 	        style="height:${chartHeight}px; width:65px;">
 	      ${Array.from({ length: steps + 1 }, (_, i) => `
 	        <span class="text-right whitespace-nowrap">
@@ -22558,8 +22558,7 @@ function renderCashFlowChart(data) {
 			      return `
 			        <div class="flex flex-col items-center shrink-0">
 			          <div class="flex items-end gap-2"
-			               style="height:${chartHeight}px">
-			
+			              style="height:${chartHeight}px">
 			            <div class="w-5 bg-primary cursor-pointer hover:opacity-70 transition"
 			              style="height:${inHeight}px"
 			              onclick="showCashFlowPopup(event, 'Cash In', '${label}', ${cashIn})">
