@@ -14951,143 +14951,151 @@
 			  </div>
 			</section>
 			<!-- ================= ADD NEW ASSET MODAL ================= -->
-	    <div id="addAssetPurchaseModal" 
-	      class="fixed inset-0 z-[100] hidden items-center justify-center  bg-background backdrop-blur-sm p-4"> 
-	      <div class="w-full max-w-2xl rounded-md border border-outline-variant bg-background shadow-[0_2px_10px_rgba(0,0,0,0.15)] overflow-hidden"> 
-	        <!-- HEADER -->
-	        <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant"> 
-	          <div> 
-	            <h3 class="text-lg font-black"> 
-	              Add New Asset
-	            </h3> 
-	
-	            <p class="text-xs text-on-surface-variant mt-1"> 
-	              Create an asset purchase draft.
-	            </p> 
-	          </div> 
-	
-	          <button type="button" 
-	            onclick="closeAddAssetPurchaseModal()" 
-	            class="w-9 h-9 text-on-surface-variant hover:text-on-surface
-	                   flex items-center justify-center"> 
-	            <span class="material-symbols-rounded">
-	              close
-	            </span> 
-	          </button> 
-	        </div> 
-	        <!-- BODY -->
-	        <div class="p-6 space-y-5"> 
-	          <div class="grid grid-cols-1 md:grid-cols-2 gap-4"> 
-	            <!-- ASSET NAME -->
-	            <div class="md:col-span-2"> 
-	              <label class="block text-xs text-on-surface-variant font-semibold uppercase tracking-wider mb-2"> 
-	                Asset Name
-	              </label> 
-	
-	              <input 
-	                id="assetPurchaseName"
-	                type="text" 
-	                placeholder="e.g. Coffee Machine"
-	                class="w-full px-4 py-3 rounded-md text-on-surface bg-background border border-outline-variant outline-none focus:border-primary text-sm">
-	            </div> 
-	
-	            <!-- PURCHASE DATE -->
-	            <div> 
-	              <label class="block text-xs text-on-surface-variant font-semibold uppercase tracking-wider mb-2"> 
-	                Purchase Date
-	              </label> 
-	
-	              <input 
-	                id="assetPurchaseDate"
-	                type="date"
-	                class="w-full px-4 py-3 rounded-md text-on-surface bg-background border border-outline-variant outline-none focus:border-primary text-sm">
-	            </div> 
-	            <!-- PURCHASE COST -->
-	            <div> 
-	              <label class="block text-xs text-on-surface-variant font-semibold uppercase tracking-wider mb-2"> 
-	                Purchase Cost
-	              </label> 
-	
-	              <input id="assetPurchaseCost"
-	                type="number"
-	                min="1"
-	                step="1"
-	                placeholder="0"
-	                class="w-full px-4 py-3 rounded-md text-on-surface bg-background border border-outline-variant outline-none focus:border-primary text-sm">
-	            </div> 
-	
-	            <!-- INTEREST -->
-	            <div> 
-	              <label class="block text-xs text-on-surface-variant font-semibold uppercase tracking-wider mb-2"> 
-	                Interest
-	              </label> 
-	
-	              <input id="assetPurchaseInterest"
-	                type="number"
-	                min="0"
-	                step="1"
-	                value="0"
-	                placeholder="0"
-	                class="w-full px-4 py-3 rounded-md text-on-surface bg-background border border-outline-variantt outline-none focus:border-primary text-sm">
-	            </div> 
-	            <!-- PAYMENT TYPE -->
-	            <div> 
-	              <label class="block text-[10px] text-on-surface-variant font-semibold uppercase tracking-wider mb-2"> 
-	                Payment Type
-	              </label> 
-	
-	              <select id="assetPurchasePaymentType"
-	                class="w-full px-4 py-3 rounded-md text-on-surface bg-background border border-outline-variant outline-none focus:border-primary text-sm"> 
-	                <option value="CASH"> Cash </option>
-	                <option value="BANK"> Bank </option>
-	                <option value="QRIS"> QRIS </option>
-	              </select> 
-	            </div> 
-	            <!-- TOTAL -->
-	            <div class="md:col-span-2"> 
-	              <div class="rounded-md border border-outline-variant  bg-background p-4"> 
-	                <div class="flex items-center justify-between"> 
-	                  <span class="text-xs text-on-surface-variant">
-	                    Total Obligation
-	                  </span> 
-	
-	                  <span id="assetPurchaseTotal"
-	                    class="text-lg text-on-surface-variant font-semibold">
-	                    Rp 0
-	                  </span> 
-	                </div> 
-	              </div> 
-	            </div> 
-	            <!-- NOTE -->
-	            <div class="md:col-span-2"> 
-	              <label class="block text-[10px] text-on-surface-variant uppercase tracking-wider mb-2">
-	                Note
-	              </label> 
-	
-	              <textarea  id="assetPurchaseNote"
-	                rows="3"
-	                placeholder="Optional note..."
-	                class="w-full px-4 py-3 rounded-md text-on-surface bg-background border border-outline-variant outline-none focus:border-primary text-sm resize-none">
-								</textarea> 
-	            </div> 
-	          </div> 
-	        </div> 
-	        <!-- FOOTER -->
-	        <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-outline-variant"> 
-	          <button  type="button"
-	            onclick="closeAddAssetPurchaseModal()"
-	            class="px-4 py-2.5 rounded-md border border-outline-variant text-sm text-on-surface-variant font-semibold hover:text-on-surface">
-	            Cancel
-	          </button> 
-	
-	          <button  type="button"
-	            onclick="saveAssetPurchaseDraft()"
-	            class="px-5 py-2.5 rounded-md bottom-theme text-on-surface text-sm font-semibold transition-all">
-	            Save Draft
-	          </button> 
-	        </div> 
-	      </div>
-	    </div>
+			<div id="addAssetPurchaseModal"
+			  class="fixed inset-0 z-[100] hidden items-center justify-center bg-background px-4">
+			  <div class="w-full max-w-3xl max-h-[90vh] flex flex-col bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+			    <!-- HEADER -->
+			    <div class="p-5 border-b border-outline-variant flex items-center justify-between">
+			      <div>
+			        <h2 class="text-lg font-bold font-headline text-foreground">
+			          Add New Asset
+			        </h2>
+			        <p class="text-xs text-muted mt-1">
+			          Create an asset purchase draft.
+			        </p>
+			      </div>
+			
+			      <button type="button"
+			        onclick="closeAddAssetPurchaseModal()"
+			        class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground rounded-md">
+			        <span class="material-symbols-outlined">close</span>
+			      </button>
+			    </div>
+			
+			    <!-- CONTENT -->
+			    <div class="p-5 space-y-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+			      <!-- ASSET NAME -->
+			      <div>
+			        <label class="block text-xs text-muted mb-2">
+			          Asset Name
+			        </label>
+			        <input
+			          id="assetPurchaseName"
+			          type="text"
+			          placeholder="e.g. Coffee Machine"
+			          class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none">
+			      </div>
+			
+			      <!-- PURCHASE DATE -->
+			      <div>
+			        <label class="block text-xs text-muted mb-2">
+			          Purchase Date
+			        </label>
+			        <input
+			          id="assetPurchaseDate"
+			          type="date"
+			          class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+			      </div>
+			
+			      <!-- PURCHASE COST -->
+			      <div>
+			        <label class="block text-xs text-muted mb-2">
+			          Purchase Cost (IDR)
+			        </label>
+			        <div class="border border-outline-variant rounded-md p-4">
+			          <div class="flex items-center gap-2">
+			            <span class="text-lg font-semibold text-foreground">Rp</span>
+			            <input
+			              id="assetPurchaseCost"
+			              type="number"
+			              min="1"
+			              step="1"
+			              placeholder="0"
+			              class="w-full bg-transparent border-none p-0 text-2xl font-bold text-foreground placeholder:text-muted outline-none focus:ring-0">
+			          </div>
+			        </div>
+			      </div>
+			
+			      <!-- INTEREST -->
+			      <div>
+			        <label class="block text-xs text-muted mb-2">
+			          Interest (IDR)
+			        </label>
+			        <div class="border border-outline-variant rounded-md p-4">
+			          <div class="flex items-center gap-2">
+			            <span class="text-lg font-semibold text-foreground">Rp</span>
+			            <input
+			              id="assetPurchaseInterest"
+			              type="number"
+			              min="0"
+			              step="1"
+			              value="0"
+			              placeholder="0"
+			              class="w-full bg-transparent border-none p-0 text-2xl font-bold text-foreground placeholder:text-muted outline-none focus:ring-0">
+			          </div>
+			        </div>
+			      </div>
+			
+			      <!-- PAYMENT TYPE -->
+			      <div>
+			        <label class="block text-xs text-muted mb-2">
+			          Payment Type
+			        </label>
+			        <select
+			          id="assetPurchasePaymentType"
+			          class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+			          <option value="CASH">Cash</option>
+			          <option value="BANK">Bank</option>
+			          <option value="QRIS">QRIS</option>
+			        </select>
+			      </div>
+			
+			      <!-- TOTAL OBLIGATION -->
+			      <div class="border border-outline-variant rounded-md p-4">
+			        <label class="block text-xs text-muted mb-2">
+			          Total Obligation (IDR)
+			        </label>
+			        <div class="flex items-center gap-2">
+			          <span class="text-lg font-semibold text-foreground">Rp</span>
+			          <span
+			            id="assetPurchaseTotal"
+			            class="text-2xl font-bold text-foreground">
+			            0
+			          </span>
+			        </div>
+			      </div>
+			
+			      <!-- NOTE -->
+			      <div>
+			        <label class="block text-xs text-muted mb-2">
+			          Note
+			        </label>
+			        <textarea
+			          id="assetPurchaseNote"
+			          rows="3"
+			          placeholder="Optional note..."
+			          class="w-full px-3 py-3 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none resize-none"></textarea>
+			      </div>
+			    </div>
+			
+			    <!-- FOOTER -->
+			    <div class="p-5 border-t border-outline-variant flex justify-end gap-3">
+			      <button
+			        type="button"
+			        onclick="closeAddAssetPurchaseModal()"
+			        class="h-10 px-4 text-muted hover:text-foreground text-sm font-medium">
+			        Cancel
+			      </button>
+			
+			      <button
+			        type="button"
+			        onclick="saveAssetPurchaseDraft()"
+			        class="h-10 px-4 rounded-md bottom-theme text-sm font-medium">
+			        Save Draft
+			      </button>
+			    </div>
+			  </div>
+			</div>
 			<!-- ================= ASSET PURCHASE ACTION POPUP ================= -->
 			<div id="assetPurchaseActionModal"
 			  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4"
