@@ -22527,7 +22527,7 @@ function renderCashFlowChart(data) {
   );
   const chartHeight = 300;
   const steps = 5;
-  const chartMax = Math.ceil(max / steps) * steps;
+  const chartMax = Math.ceil((max + 1000000) / steps) * steps;
   const formatValue = (value) =>
     new Intl.NumberFormat("id-ID", {
       notation: "compact",
@@ -22552,7 +22552,6 @@ function renderCashFlowChart(data) {
 			    ${data.labels.map((label, index) => {
 			      const cashIn = Number(data.cashIn[index] || 0);
 			      const cashOut = Number(data.cashOut[index] || 0);
-			
 			      const inHeight = cashIn / chartMax * chartHeight;
 			      const outHeight = cashOut / chartMax * chartHeight;
 			
