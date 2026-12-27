@@ -25706,19 +25706,25 @@ function openAddAssetPurchaseModal() {
   const modal = document.getElementById("addAssetPurchaseModal");
   if (!modal) return;
 
-  // Reset form
+  const branchEl = document.getElementById("assetPurchaseBranchSelect");
   const nameEl = document.getElementById("assetPurchaseName");
   const dateEl = document.getElementById("assetPurchaseDate");
   const costEl = document.getElementById("assetPurchaseCost");
   const interestEl = document.getElementById("assetPurchaseInterest");
-  const paymentTypeEl = document.getElementById("assetPurchasePaymentType");
   const noteEl = document.getElementById("assetPurchaseNote");
 
+  // Ambil opsi dari dropdown branch yang sudah ada
+  const existingBranchEl = document.getElementById("assetBranchFilter");
+  if (branchEl && existingBranchEl) {
+    branchEl.innerHTML = existingBranchEl.innerHTML;
+  }
+
+  // Reset form
+  if (branchEl) branchEl.value = "";
   if (nameEl) nameEl.value = "";
-  if (dateEl) { dateEl.value = new Date().toISOString().slice(0, 10); }
+  if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
   if (costEl) costEl.value = "";
   if (interestEl) interestEl.value = "0";
-  if (paymentTypeEl) { paymentTypeEl.value = "CREDIT"; }
   if (noteEl) noteEl.value = "";
 
   updateAssetPurchaseTotal();
@@ -26591,14 +26597,13 @@ async function saveAssetPurchaseDraft() {
   const sessionId = localStorage.getItem("pos_session_id");
   if (!sessionId) { alert("Session tidak ditemukan."); return; }
 
-	const branchId = document.getElementById("assetBranchFilter")?.value || "";
+	const branchId = document.getElementById("assetPurchaseBranchSelect")?.value || "";
 	if (!branchId) { alert("Pilih branch terlebih dahulu. Asset Purchase tidak boleh menggunakan All Branch."); return; }
 
   const assetName = document.getElementById("assetPurchaseName")?.value.trim();
   const purchaseDate = document.getElementById("assetPurchaseDate")?.value;
   const purchaseCost = Number(document.getElementById("assetPurchaseCost")?.value || 0);
   const interestAmount = Number(document.getElementById("assetPurchaseInterest")?.value || 0);
-  const paymentType = document.getElementById("assetPurchasePaymentType")?.value;
   const note = document.getElementById("assetPurchaseNote")?.value.trim() || null;
   // VALIDATION
   if (!assetName) { alert("Asset name wajib diisi."); return; }
@@ -26626,7 +26631,6 @@ async function saveAssetPurchaseDraft() {
           p_purchase_cost: purchaseCost,
           p_interest_amount: interestAmount,
           p_total_obligation: totalObligation,
-          p_payment_type: paymentType,
           p_note: note
         }
       );
