@@ -26502,8 +26502,8 @@ function payAssetPurchaseFromAction() {
   document.getElementById("assetPurchasePaymentAsset").textContent = purchase.Asset_Name || "-";
 
   const outstanding = Number(purchase.Outstanding_Amount || 0);
-  const principal = Number(purchase.Purchase_Cost || 0);
-  const interest = Number(purchase.Interest_Amount || 0);
+	const principal = Number(purchase.Remaining_Principal || 0);
+	const interest = Number(purchase.Remaining_Interest || 0);
 
   document.getElementById("assetPurchasePaymentOutstanding").textContent = formatRupiah(outstanding);
   document.getElementById("assetPurchasePaymentDate").value = new Date().toISOString().split("T")[0];
