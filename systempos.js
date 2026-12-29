@@ -26522,6 +26522,16 @@ function payAssetPurchaseFromAction() {
   modal.classList.add("flex");
 }
 
+document.getElementById("assetPurchasePaymentPrincipal") ?.addEventListener("input", updateAssetPaymentTotal);
+document.getElementById("assetPurchasePaymentInterest") ?.addEventListener("input", updateAssetPaymentTotal);
+
+function updateAssetPaymentTotal() {
+  const principal = Number(document.getElementById("assetPurchasePaymentPrincipal").value || 0);
+  const interest = Number(document.getElementById("assetPurchasePaymentInterest").value || 0);
+	
+  document.getElementById("assetPurchasePaymentTotal").textContent =formatRupiah(principal + interest);
+}
+
 async function saveAssetPurchasePayment() {
   try {
     const purchaseId = document.getElementById("assetPurchasePaymentId")?.value?.trim();
