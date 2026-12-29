@@ -26492,27 +26492,31 @@ async function deleteAssetPurchaseFromAction() {
 
 function payAssetPurchaseFromAction() {
   if (!activeAssetPurchaseAction) return;
-	
+
   const purchase = activeAssetPurchaseAction;
   const modal = document.getElementById("assetPurchasePaymentModal");
-  if (!modal) { return; }
+  if (!modal) return;
+
   // SET DATA POPUP
   document.getElementById("assetPurchasePaymentId").value = purchase.Purchase_ID || "";
   document.getElementById("assetPurchasePaymentAsset").textContent = purchase.Asset_Name || "-";
 
   const outstanding = Number(purchase.Outstanding_Amount || 0);
+  const principal = Number(purchase.Purchase_Cost || 0);
+  const interest = Number(purchase.Interest_Amount || 0);
 
   document.getElementById("assetPurchasePaymentOutstanding").textContent = formatRupiah(outstanding);
   document.getElementById("assetPurchasePaymentDate").value = new Date().toISOString().split("T")[0];
-  // Default: bayar seluruh outstanding
-  document.getElementById("assetPurchasePaymentPrincipal").value = outstanding;
-  document.getElementById("assetPurchasePaymentInterest").value = 0;
-  document.getElementById("assetPurchasePaymentTotal").textContent = formatRupiah(outstanding);
+  document.getElementById("assetPurchasePaymentPrincipal").value = principal;
+  document.getElementById("assetPurchasePaymentInterest").value = interest;
+  document.getElementById("assetPurchasePaymentTotal").textContent = formatRupiah(principal + interest);
   document.getElementById("assetPurchasePaymentMethod").value = "BANK";
   document.getElementById("assetPurchasePaymentReference").value = "";
   document.getElementById("assetPurchasePaymentNote").value = "";
+
   // Tutup action menu
   closeAssetPurchaseActionMenu();
+
   // Buka payment modal
   modal.classList.remove("hidden");
   modal.classList.add("flex");
