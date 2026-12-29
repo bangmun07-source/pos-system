@@ -15126,141 +15126,164 @@
 			</div>
 			<!-- ================= ASSET PURCHASE PAYMENT MODAL ================= -->
 			<div id="assetPurchasePaymentModal"
-			  class="fixed inset-0 z-[120] hidden items-center justify-center bg-background p-4"
+			  class="fixed inset-0 z-[120] hidden items-center justify-center bg-background px-4"
 			  onclick="if (event.target === this) closeAssetPurchasePaymentModal()">
-			  <div class="w-full max-w-lg rounded-md border border-outline-variant bg-background shadow-[0_2px_10px_rgba(0,0,0,0.15)] ">
-			    <div class="flex items-center justify-between px-5 py-4 border-b border-outline-variant">
+			  <div class="w-full max-w-3xl max-h-[90vh] flex flex-col bg-background border border-outline-variant rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.15)]">
+			    <!-- HEADER -->
+			    <div class="p-5 border-b border-outline-variant flex items-center justify-between">
 			      <div>
-			        <h3 class="text-on-surface font-semibold">
-			          Pembayaran Asset
-			        </h3>
-			
-			        <p id="assetPurchasePaymentAsset"
-			          class="text-sm text-on-surface-variant mt-1">
+			        <h2 class="text-lg font-bold font-headline text-foreground">
+			          Pay Asset
+			        </h2>
+			        <p id="assetPurchasePaymentAsset" class="text-xs text-muted mt-1">
+			          Asset Purchase Payment
 			        </p>
 			      </div>
 			
 			      <button type="button"
 			        onclick="closeAssetPurchasePaymentModal()"
-			        class="text-on-surface-variant hover:text-on-surface">
-			        <span class="material-symbols-outlined">
-			          close
-			        </span>
+			        class="w-9 h-9 flex items-center justify-center text-muted hover:text-foreground rounded-md">
+			        <span class="material-symbols-outlined">close</span>
 			      </button>
 			    </div>
-			    <!-- BODY -->
-			    <div class="p-5 space-y-4">
+			
+			    <!-- CONTENT -->
+			    <div class="p-5 space-y-4 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
 			      <input type="hidden" id="assetPurchasePaymentId">
-			      <div class="rounded-md bg-background border border-outline-variant p-4">
-			        <div class="text-sm text-on-surface-variant">
-			          Outstanding Principal
-			        </div>
+			      <!-- PAYMENT SUMMARY -->
+			      <div class="border border-outline-variant rounded-md p-4 space-y-3">
+			        <p class="text-xs font-semibold text-foreground">
+			          Payment Summary
+			        </p>
 			
-			        <div id="assetPurchasePaymentOutstanding"
-			          class="text-xl font-bold text-on-surface mt-1">
-			          Rp 0
-			        </div>
-			      </div>
-			      <!-- PAYMENT DATE -->
-			      <div>
-			        <label class="block text-xs text-on-surface-variant mb-2">
-			          Tanggal Pembayaran
-			        </label>
-			
-			        <input type="date"
-			          id="assetPurchasePaymentDate"
-			          class="w-full rounded-md bg-background border border-outline-variant px-3 py-2 text-on-surface">
-			      </div>
-			      <!-- PRINCIPAL -->
-			      <div>
-			        <label class="block text-xs text-on-surface-variant mb-2">
-			          Pokok
-			        </label>
-			
-			        <input type="number"
-			          min="0"
-			          step="1"
-			          id="assetPurchasePaymentPrincipal"
-			          class="w-full rounded-md bg-background border border-outline-variant px-3 py-2 text-on-surface">
-			      </div>
-			      <!-- INTEREST -->
-			      <div>
-			        <label class="block text-xs text-on-surface-variant mb-2">
-			          Bunga
-			        </label>
-			
-			        <input type="number"
-			          min="0"
-			          step="1"
-			          value="0"
-			          id="assetPurchasePaymentInterest"
-			          class="w-full rounded-md bg-background border border-outline-variant px-3 py-2 text-on-surface">
-			      </div>
-			      <!-- TOTAL -->
-			      <div class="rounded-md bg-background border border-outline-variant p-4">
 			        <div class="flex items-center justify-between">
-			          <span class="text-sm text-on-surface-variant">
-			            Total Pembayaran
-			          </span>
-			
-			          <span id="assetPurchasePaymentTotal"
-			            class="text-lg font-bold text-on-surface">
-			            Rp 0
+			          <span class="text-xs text-muted">Outstanding Obligation</span>
+			          <span id="assetPurchasePaymentOutstanding"
+			            class="text-lg font-bold text-foreground">
+			            Rp0
 			          </span>
 			        </div>
 			      </div>
-			      <!-- PAYMENT METHOD -->
-			      <div>
-			        <label class="block text-xs text-on-surface-variant mb-2">
-			          Metode Pembayaran
-			        </label>
 			
-			        <select id="assetPurchasePaymentMethod"
-			          class="w-full rounded-md bg-background border border-outline-variant px-3 py-2 text-on-surface">
-			          <option value="CASH"> Cash </option>
-								<option value="BANK"> Bank </option>
-			          <option value="QRIS"> QRIS </option>
-			        </select>
-			      </div>
-			      <!-- REFERENCE -->
-			      <div>
-			        <label class="block text-xs text-on-surface-variant mb-2">
-			          No. Referensi
-			        </label>
+			      <!-- PAYMENT DETAILS -->
+			      <div class="space-y-4">
+			        <p class="text-xs font-semibold text-foreground">
+			          Payment Details
+			        </p>
+			        <!-- PAYMENT DATE -->
+			        <div>
+			          <label class="block text-xs text-muted mb-2">
+			            Payment Date
+			          </label>
 			
-			        <input type="text"
-			          id="assetPurchasePaymentReference"
-			          class="w-full rounded-md bg-background border border-outline-variant px-3 py-2 text-on-surface">
-			      </div>
-			      <!-- NOTE -->
-			      <div>
-			        <label class="block text-xs text-on-surface-variant mb-2">
-			          Catatan
-			        </label>
+			          <input type="date"
+			            id="assetPurchasePaymentDate"
+			            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+			        </div>
+			        <!-- PRINCIPAL -->
+			        <div class="border border-outline-variant rounded-md p-4">
+			          <label class="block text-xs text-muted mb-2">
+			            Principal Payment (IDR)
+			          </label>
 			
-			        <textarea id="assetPurchasePaymentNote"
-			          rows="2"
-			          class="w-full rounded-md bg-background border border-outline-variant px-3 py-2 text-on-surface"></textarea>
-			      </div>
-			      <!-- FOOTER -->
-			      <div class="flex items-center justify-end gap-2 pt-3">
-			        <button type="button"
-			          onclick="closeAssetPurchasePaymentModal()"
-			          class="px-4 py-2 text-on-surface-variant hover:text-on-surface">
-			          Cancel
-			        </button>
+			          <div class="flex items-center gap-2">
+			            <span class="text-lg font-semibold text-foreground">Rp</span>
 			
-			        <button type="button"
-			          id="saveAssetPurchasePaymentBtn"
-			          onclick="saveAssetPurchasePayment()"
-			          class="px-4 py-2 bottom-theme text-on-surface font-medium">
-			          Simpan Pembayaran
-			        </button>
+			            <input type="number"
+			              min="0"
+			              step="1"
+			              id="assetPurchasePaymentPrincipal"
+			              placeholder="0"
+			              class="w-full bg-transparent border-none p-0 text-2xl font-bold text-foreground placeholder:text-muted outline-none focus:ring-0">
+			          </div>
+			        </div>
+			        <!-- INTEREST -->
+			        <div class="border border-outline-variant rounded-md p-4">
+			          <label class="block text-xs text-muted mb-2">
+			            Interest Payment (IDR)
+			          </label>
+			
+			          <div class="flex items-center gap-2">
+			            <span class="text-lg font-semibold text-foreground">Rp</span>
+			
+			            <input type="number"
+			              min="0"
+			              step="1"
+			              value="0"
+			              id="assetPurchasePaymentInterest"
+			              placeholder="0"
+			              class="w-full bg-transparent border-none p-0 text-2xl font-bold text-foreground placeholder:text-muted outline-none focus:ring-0">
+			          </div>
+			        </div>
+			        <!-- TOTAL -->
+			        <div class="border border-outline-variant rounded-md p-4">
+			          <div class="flex items-center justify-between">
+			            <span class="text-xs font-semibold text-foreground">
+			              Total Payment
+			            </span>
+			
+			            <span id="assetPurchasePaymentTotal"
+			              class="text-lg font-bold text-foreground">
+			              Rp0
+			            </span>
+			          </div>
+			        </div>
+			        <!-- PAYMENT METHOD -->
+			        <div>
+			          <label class="block text-xs text-muted mb-2">
+			            Payment Method
+			          </label>
+			
+			          <select id="assetPurchasePaymentMethod"
+			            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground outline-none">
+			            <option value="CASH">Cash</option>
+			            <option value="BANK">Bank</option>
+			            <option value="QRIS">QRIS</option>
+			          </select>
+			        </div>
+			        <!-- REFERENCE -->
+			        <div>
+			          <label class="block text-xs text-muted mb-2">
+			            Reference Number
+			          </label>
+			
+			          <input type="text"
+			            id="assetPurchasePaymentReference"
+			            placeholder="Enter reference number"
+			            class="w-full h-10 px-3 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none">
+			        </div>
+			
+			        <!-- NOTE -->
+			        <div>
+			          <label class="block text-xs text-muted mb-2">
+			            Note (Optional)
+			          </label>
+			
+			          <textarea id="assetPurchasePaymentNote"
+			            rows="2"
+			            placeholder="Enter payment note"
+			            class="w-full px-3 py-2 rounded-md bg-background border border-outline-variant text-sm text-foreground placeholder:text-muted outline-none resize-none"></textarea>
+			        </div>
 			      </div>
+			    </div>
+			    <!-- FOOTER -->
+			    <div class="p-5 border-t border-outline-variant flex justify-end gap-3">
+			      <button type="button"
+			        onclick="closeAssetPurchasePaymentModal()"
+			        class="h-10 px-4 text-muted hover:text-foreground text-sm font-medium">
+			        Cancel
+			      </button>
+			
+			      <button type="button"
+			        id="saveAssetPurchasePaymentBtn"
+			        onclick="saveAssetPurchasePayment()"
+			        class="h-10 px-4 rounded-md bottom-theme text-sm font-medium">
+			        Confirm Payment
+			      </button>
 			    </div>
 			  </div>
 			</div>
-
+		  
 			<!-- ASSET PURCHASE DETAIL MODAL -->
 			<div id="assetPurchaseDetailModal"
 				class="fixed inset-0 z-[110] hidden flex items-center justify-center bg-background p-4 overflow-y-auto">
