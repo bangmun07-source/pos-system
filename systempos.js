@@ -15583,9 +15583,9 @@ function initExpenseSettingPage() {
 	  };
 	}
 	document.getElementById("operationsExpenseSearch") ?.addEventListener("input", filterOperationsExpenseLedger);
-	document.getElementById("operationsExpenseCategory") ?.addEventListener("change", filterOperationsExpenseLedger);
-	document.getElementById("operationsExpenseMethod") ?.addEventListener("change", filterOperationsExpenseLedger);
-	document.getElementById("operationsExpenseBranch") ?.addEventListener("change", filterOperationsExpenseLedger);
+	document.getElementById("operationsExpenseCategory")?.addEventListener("change", () => { filterOperationsExpenseLedger(); filterExpenseTable(); });
+	document.getElementById("operationsExpenseMethod")?.addEventListener("change", () => { filterOperationsExpenseLedger(); filterExpenseTable(); });
+	document.getElementById("operationsExpenseBranch")?.addEventListener("change", () => { filterOperationsExpenseLedger(); filterExpenseTable(); });
 	document.getElementById("expenseStartDate") ?.addEventListener("change", filterOperationsExpenseLedger);
 	document.getElementById("expenseEndDate") ?.addEventListener("change", filterOperationsExpenseLedger);
 	
@@ -18284,22 +18284,20 @@ function filterExpenseTable() {
 	window.currentFilteredData = filtered;
 	paginate(filtered);
 
-	// FILTER OPERATIONS (SUMBER KPI DAN BREAKDOWN)
+	const opCategory = document.getElementById("operationsExpenseCategory")?.value || "";
+	const opMethod = document.getElementById("operationsExpenseMethod")?.value || "";
+	const opBranch = document.getElementById("operationsExpenseBranch")?.value || "";
 	const operations = operationsExpenseData.filter(item => {
-		const itemBranch = String(item.branchId || "").trim().toUpperCase();
-		const filterBranch = String(f.branch || "").trim().toUpperCase();
-		const matchBranch = filterBranch === "ALL" || !filterBranch || itemBranch === filterBranch;
-		const keyword = String(f.keyword || "").trim().toLowerCase();
-		const text = `${item.Description || ""}
-			${item.Category || ""}
-			${item.Ref_ID || ""}`.toLowerCase();
-		const matchSearch = !keyword || text.includes(keyword);
-		const matchCategory = !f.category || f.category === "All Categories" || String(item.Category || "").trim() === String(f.category).trim();
-		const itemDate = item.Tanggal ? new Date(item.Tanggal) : null;
-		const matchStart = !f.startDate || (itemDate && !isNaN(itemDate) && itemDate >= new Date(`${f.startDate}T00:00:00`));
-		const matchEnd = !f.endDate || (itemDate && !isNaN(itemDate) && itemDate <= new Date(`${f.endDate}T23:59:59.999`));
-
-		return matchBranch && matchSearch && matchCategory && matchStart && matchEnd;
+	    const itemBranch = String(item.branchId || "").trim().toUpperCase();
+	    const filterBranch = String(opBranch).trim().toUpperCase();
+	    const matchBranch = !filterBranch || filterBranch === "ALL" || itemBranch === filterBranch;
+	    const matchCategory = !opCategory || String(item.Category || "").trim() === opCategory;
+	    const matchMethod = !opMethod || String(item.Payment_Method || "").trim().toUpperCase() === opMethod.toUpperCase();
+	    const itemDate = item.Tanggal ? new Date(item.Tanggal) : null;
+	    const matchStart = !f.startDate || (itemDate && !isNaN(itemDate) && itemDate >= new Date(`${f.startDate}T00:00:00`));
+	    const matchEnd = !f.endDate || (itemDate && !isNaN(itemDate) && itemDate <= new Date(`${f.endDate}T23:59:59.999`));
+	
+	    return matchBranch && matchCategory && matchMethod && matchStart && matchEnd;
 	});
 
 	// OPERATIONS HANYA BERISI EXPENSE PAID
