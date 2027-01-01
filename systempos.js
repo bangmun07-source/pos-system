@@ -22522,8 +22522,6 @@ function renderCashFlowSummary(data) {
   document.getElementById("cf-asset-purchases-bar").style.width = assetPurchasePercent + "%";
 }
 
-
-
 function renderCashFlowChart(data) {
   const container = document.getElementById("cash-flow-chart");
   if (!container) return;
@@ -39532,7 +39530,6 @@ async function loadTaxObligation() {
 
 document.addEventListener("change", function(event) {
   const id = event.target?.id;
-
   if (
     id !== "taxObligationBranchFilter" &&
     id !== "taxObligationYear" &&
