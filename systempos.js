@@ -41556,7 +41556,7 @@ function openPphBadanRecordMenu(recordId) {
 		if (availableAmount > 0) {
 		  html += `
 		    <button type="button"
-		      onclick="openPph25AllocationModal(pphBadanRecords.find(row => String(row.id) === String(selectedPphBadanRecordId)))"
+		      onclick="openPph25AllocationFromAction()"
 		      class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
 		      <span class="material-symbols-outlined text-lg">account_balance</span>
 		      <div>
@@ -42226,6 +42226,22 @@ function viewPphBadanDetailFromAction() {
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 }
+
+function openPph25AllocationFromAction() {
+  const record = pphBadanRecords.find(
+    row => String(row.id) === String(selectedPphBadanRecordId)
+  );
+
+  if (!record || record.recordType !== "PPH_25") {
+    showToast("Data angsuran PPh 25 tidak ditemukan.", "error");
+    return;
+  }
+
+  closePphBadanActionMenu();
+  openPph25AllocationModal(record);
+}
+
+window.openPph25AllocationFromAction = openPph25AllocationFromAction;
 
 function openPph25AllocationModal(record) {
   if (!record) {
