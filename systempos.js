@@ -42263,14 +42263,44 @@ function openPph25AllocationModal(record) {
     return;
   }
 
-  document.getElementById("pph25AllocationSourceBranch").textContent = record.branchName || record.branchId || "-";
+  // AMBIL DAFTAR OUTLET
+  const branchFilter = document.getElementById("pphBadanBranchFilter");
+  const targetSelect = document.getElementById("pph25AllocationTargetBranch");
+  if (!branchFilter || !targetSelect) {
+    showToast("Daftar outlet tidak ditemukan.", "error");
+    return;
+  }
+
+  const sourceBranchId = String(record.branchId || "");
+  // CARI NAMA OUTLET SUMBER
+  const sourceOption = Array.from(branchFilter.options).find( option => String(option.value) === sourceBranchId );
+  const sourceBranchName = sourceOption?.textContent?.trim() || getTaxOutletName(sourceBranchId) || sourceBranchId;
+
+  document.getElementById("pph25AllocationSourceBranch").textContent = sourceBranchName;
+  // ISI INFORMASI ANGSURAN
   document.getElementById("pph25AllocationTaxYear").textContent = record.taxYear || "-";
   document.getElementById("pph25AllocationInstallmentId").textContent = record.installmentId || record.id || "-";
   document.getElementById("pph25AllocationPaymentAmount").textContent = formatAccountingTaxCurrency(paidAmount);
   document.getElementById("pph25AllocationAlreadyAllocated").textContent = formatAccountingTaxCurrency(allocatedAmount);
   document.getElementById("pph25AllocationAvailableAmount").textContent = formatAccountingTaxCurrency(availableAmount);
   document.getElementById("pph25AllocationMaxAmount").textContent = formatAccountingTaxCurrency(availableAmount);
+  // ISI TARGET OUTLET
+  targetSelect.innerHTML = '<option value="">Pilih outlet tujuan</option>';
 
+  Array.from(branchFilter.options).forEach(option => {
+    const branchId = String(option.value || "").trim();
+    if ( !branchId || branchId === "ALL" || branchId === sourceBranchId
+    ) { return; }
+
+    const targetOption = document.createElement("option");
+    targetOption.value = branchId;
+    targetOption.textContent = option.textContent.trim();
+    targetSelect.appendChild(targetOption);
+  });
+
+  targetSelect.value = "";
+
+  // RESET INPUT
   const amountInput = document.getElementById("pph25AllocationAmount");
   amountInput.value = "";
   amountInput.max = availableAmount;
@@ -42281,7 +42311,6 @@ function openPph25AllocationModal(record) {
   modal.classList.add("flex");
 }
 
-
 function closePph25AllocationModal() {
   const modal = document.getElementById("pph25AllocationModal");
   if (!modal) return;
@@ -42289,7 +42318,6 @@ function closePph25AllocationModal() {
   modal.classList.add("hidden");
   modal.classList.remove("flex");
 }
-
 
 /* === PPH BADAN / PPH 25 PAYMENT HISTORY === */
 let pphPaymentHistoryPage = 1;
