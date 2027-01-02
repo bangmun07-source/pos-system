@@ -26770,6 +26770,179 @@
 	    </div>
 	  </div>
 	</div>
+
+	<!-- PPh 25 Allocation Modal -->
+	<div id="pph25AllocationModal"
+		 class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+	  <div class="w-full max-w-2xl bg-surface border border-outline-variant rounded-md shadow-xl flex flex-col max-h-[90vh]">
+	    <!-- HEADER -->
+	    <div class="p-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+	      <div>
+	        <h3 class="text-base font-semibold">Alokasikan PPh 25</h3>
+	        <p class="text-xs text-muted mt-1">
+	          Alokasikan pembayaran PPh 25 ke outlet lain.
+	        </p>
+	      </div>
+	
+	      <button type="button"
+					onclick="closePph25AllocationModal()"
+					class="w-9 h-9 flex items-center justify-center rounded-md hover:bg-outline-variant">
+	        <span class="material-symbols-outlined">close</span>
+	      </button>
+	    </div>
+	    <!-- CONTENT -->
+	    <div class="p-5 space-y-5 overflow-y-auto custom-scrollbar">
+	      <!-- ALLOCATION INFORMATION -->
+	      <section class="space-y-4">
+	        <div class="border-b border-outline-variant pb-3">
+	          <h4 class="text-sm font-semibold">Allocation Information</h4>
+	          <p class="text-xs text-muted mt-1">
+	            Informasi sumber pembayaran PPh 25.
+	          </p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Source Outlet</label>
+	            <div id="pph25AllocationSourceBranch"
+	                 class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">
+	              -
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Tax Year</label>
+	            <div id="pph25AllocationTaxYear"
+	                 class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">
+	              -
+	            </div>
+	          </div>
+	
+	          <div class="md:col-span-2">
+	            <label class="block text-xs text-muted mb-2">Installment ID</label>
+	            <div id="pph25AllocationInstallmentId"
+	                 class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm break-all">
+	              -
+	            </div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- PAYMENT SUMMARY -->
+	      <section class="space-y-4">
+	        <div class="border-b border-outline-variant pb-3">
+	          <h4 class="text-sm font-semibold">Payment Summary</h4>
+	          <p class="text-xs text-muted mt-1">
+	            Ringkasan nilai pembayaran yang dapat dialokasikan.
+	          </p>
+	        </div>
+	
+	        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Payment Amount</label>
+	            <div id="pph25AllocationPaymentAmount"
+								 class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-medium">
+	              Rp0
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Previously Allocated</label>
+	            <div id="pph25AllocationAlreadyAllocated"
+								 class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm">
+	              Rp0
+	            </div>
+	          </div>
+	
+	          <div>
+	            <label class="block text-xs text-muted mb-2">Available Amount</label>
+	            <div id="pph25AllocationAvailableAmount"
+								 class="min-h-11 px-3 py-3 bg-background border border-outline-variant rounded-md text-sm font-semibold">
+	              Rp0
+	            </div>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- ALLOCATION DETAILS -->
+	      <section class="space-y-4">
+	        <div class="border-b border-outline-variant pb-3">
+	          <h4 class="text-sm font-semibold">Allocation Details</h4>
+	          <p class="text-xs text-muted mt-1">
+	            Tentukan outlet tujuan dan nominal alokasi.
+	          </p>
+	        </div>
+	
+	        <div class="space-y-4">
+	          <div>
+	            <label for="pph25AllocationTargetBranch"
+								 class="block text-xs text-muted mb-2">
+	              Target Outlet <span class="text-error">*</span>
+	            </label>
+	
+	            <select id="pph25AllocationTargetBranch"
+								class="w-full h-11 px-3 bg-background border border-outline-variant rounded-md text-sm">
+	              <option value="">Pilih outlet tujuan</option>
+	            </select>
+	          </div>
+	
+	          <div>
+	            <label for="pph25AllocationAmount"
+								 class="block text-xs text-muted mb-2">
+	              Allocation Amount <span class="text-error">*</span>
+	            </label>
+	
+	            <input id="pph25AllocationAmount"
+								 type="number"
+								 min="1"
+								 step="1"
+								 placeholder="Masukkan nominal alokasi"
+								 class="w-full h-11 px-3 bg-background border border-outline-variant rounded-md text-sm" />
+	
+	            <p class="text-xs text-muted mt-2">
+	              Maksimal alokasi:
+	              <span id="pph25AllocationMaxAmount" class="font-medium">Rp0</span>
+	            </p>
+	          </div>
+	
+	          <div>
+	            <label for="pph25AllocationNote"
+							 	class="block text-xs text-muted mb-2">
+	              Note <span class="text-muted">(Optional)</span>
+	            </label>
+	
+	            <textarea id="pph25AllocationNote"
+								rows="3"
+								placeholder="Tambahkan catatan alokasi..."
+								class="w-full px-3 py-3 bg-background border border-outline-variant rounded-md text-sm resize-y"></textarea>
+	          </div>
+	        </div>
+	      </section>
+	      <!-- INFORMATION -->
+	      <div class="p-4 bg-background border border-outline-variant rounded-md flex gap-3">
+	        <span class="material-symbols-outlined text-muted">info</span>
+	        <p class="text-xs text-muted leading-relaxed">
+	          Alokasi ini hanya mencatat piutang antar-outlet.
+	          Tidak ada perubahan saldo kas atau bank pada proses ini.
+	        </p>
+	      </div>
+	    </div>
+	    <!-- FOOTER -->
+	    <div class="p-5 border-t border-outline-variant flex items-center justify-end gap-3 shrink-0">
+	      <button type="button"
+					onclick="closePph25AllocationModal()"
+					class="h-10 px-4 text-sm font-medium border border-outline-variant rounded-md hover:bg-outline-variant">
+	        Cancel
+	      </button>
+	
+	      <button type="button"
+					id="pph25AllocationSaveButton"
+					onclick="savePph25Allocation()"
+					class="h-10 px-4 text-sm font-medium bg-primary text-on-primary rounded-md hover:opacity-90">
+	        Save Allocation
+	      </button>
+	    </div>
+	  </div>
+	</div>
+	
 	<!-- PPH BADAN FISCAL ADJUSTMENT MODAL -->
 	<div id="pphBadanFiscalAdjustmentModal"
 	  class="fixed inset-0 z-[110] hidden items-center justify-center bg-background p-4"
