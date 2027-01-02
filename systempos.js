@@ -41556,7 +41556,7 @@ function openPphBadanRecordMenu(recordId) {
 		if (availableAmount > 0) {
 		  html += `
 		    <button type="button"
-		      onclick="openPph25AllocationFromAction()"
+		      onclick="openPph25AllocationModal(pphBadanRecords.find(row => String(row.id) === String(selectedPphBadanRecordId)))"
 		      class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
 		      <span class="material-symbols-outlined text-lg">account_balance</span>
 		      <div>
