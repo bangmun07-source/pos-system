@@ -41551,6 +41551,23 @@ function openPphBadanRecordMenu(recordId) {
 	      </div>
 	    </button>
 	  `;
+
+		const availableAmount = Number( record.paidAmount || 0 ) - Number(record.allocatedAmount || 0);
+		if (availableAmount > 0) {
+		  html += `
+		    <button type="button"
+		      onclick="openPph25AllocationFromAction()"
+		      class="w-full flex items-center gap-3 px-4 py-3 rounded-md hover:bg-outline-variant text-left">
+		      <span class="material-symbols-outlined text-lg">account_balance</span>
+		      <div>
+		        <div class="font-medium">Alokasikan PPh 25</div>
+		        <div class="text-xs text-muted">
+		          Alokasikan pembayaran ke outlet lain • ${formatAccountingTaxCurrency(availableAmount)}
+		        </div>
+		      </div>
+		    </button>
+		  `;
+		}
 	
 	  if (status === "DRAFT") {
 	    html += `
@@ -42202,15 +42219,62 @@ function viewPphBadanDetailFromAction() {
     setText("pphBadanDetailUpdatedAt", dateTime(record.updatedAt));
   }
 
-  document .getElementById("pphBadanPaymentDetailContainer")
-    ?.classList.add("hidden");
-  document .getElementById("pph25PaymentDetailContainer")
-    ?.classList.add("hidden");
+  document .getElementById("pphBadanPaymentDetailContainer") ?.classList.add("hidden");
+  document .getElementById("pph25PaymentDetailContainer") ?.classList.add("hidden");
 
   loadPphBadanPaymentHistory(record);
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 }
+
+function openPph25AllocationModal(record) {
+  if (!record) {
+    showToast("Data pembayaran PPh 25 tidak ditemukan.", "error");
+    return;
+  }
+
+  const modal = document.getElementById("pph25AllocationModal");
+  if (!modal) {
+    showToast("Modal alokasi PPh 25 tidak ditemukan.", "error");
+    return;
+  }
+
+  const paidAmount = Number(record.paidAmount || 0);
+  const allocatedAmount = Number(record.allocatedAmount || 0);
+  const availableAmount = Math.max(0, paidAmount - allocatedAmount);
+  if (availableAmount <= 0) {
+    showToast("Pembayaran PPh 25 sudah dialokasikan seluruhnya.", "info");
+    return;
+  }
+
+  document.getElementById("pph25AllocationSourceBranch").textContent = record.branchName || record.branchId || "-";
+  document.getElementById("pph25AllocationTaxYear").textContent = record.taxYear || "-";
+  document.getElementById("pph25AllocationInstallmentId").textContent = record.installmentId || record.id || "-";
+  document.getElementById("pph25AllocationPaymentAmount").textContent = formatAccountingTaxCurrency(paidAmount);
+  document.getElementById("pph25AllocationAlreadyAllocated").textContent = formatAccountingTaxCurrency(allocatedAmount);
+  document.getElementById("pph25AllocationAvailableAmount").textContent = formatAccountingTaxCurrency(availableAmount);
+  document.getElementById("pph25AllocationMaxAmount").textContent = formatAccountingTaxCurrency(availableAmount);
+
+  const amountInput = document.getElementById("pph25AllocationAmount");
+  amountInput.value = "";
+  amountInput.max = availableAmount;
+
+  document.getElementById("pph25AllocationNote").value = "";
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+
+function closePph25AllocationModal() {
+  const modal = document.getElementById("pph25AllocationModal");
+  if (!modal) return;
+
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
+
 /* === PPH BADAN / PPH 25 PAYMENT HISTORY === */
 let pphPaymentHistoryPage = 1;
 const pphPaymentHistoryPerPage = 10;
