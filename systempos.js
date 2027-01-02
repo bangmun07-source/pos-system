@@ -41413,16 +41413,25 @@ async function loadPphBadanRecords() {
 }
 
 function renderPphBadanKPIs() {
+  // Total pembayaran PPh 25 aktual, termasuk yang sudah dialokasikan
   const pph25Total = pphBadanRecords
     .filter(row => row.recordType === "PPH_25")
     .reduce((sum, row) => sum + Number(row.paidAmount || 0), 0);
+  // Pembayaran PPh Badan tahunan
   const pphBadanPaid = pphBadanRecords
     .filter(row => row.recordType === "PPH_BADAN")
     .reduce((sum, row) => sum + Number(row.paidAmount || 0), 0);
+  // Total pajak PPh Badan
   const pphBadanTax = pphBadanRecords
     .filter(row => row.recordType === "PPH_BADAN")
     .reduce((sum, row) => sum + Number(row.taxAmount || 0), 0);
-  const totalPaid = pph25Total + pphBadanPaid;
+  // Kredit PPh 25 yang tersedia untuk outlet ini
+  const pph25Credit = pphBadanRecords
+    .filter(row => row.recordType === "PPH_BADAN")
+    .reduce((sum, row) => sum + Number(row.pph25Credit || 0), 0);
+
+  // Total pembayaran yang benar-benar menjadi kredit PPh Badan
+  const totalPaid = pph25Credit + pphBadanPaid;
   const outstanding = Math.max( pphBadanTax - totalPaid, 0 );
 
   document.getElementById("pphBadanPph25Total").textContent = formatAccountingTaxCurrency(pph25Total);
